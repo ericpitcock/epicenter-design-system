@@ -24,4 +24,4 @@ const Template = (args, { argTypes }) => ({
   `
 })
 
-export const Sidebar = Template.bind({})
+// export const Sidebar = Template.bind({})
