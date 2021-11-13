@@ -3,7 +3,7 @@
     <ep-container
       :fullWidth="true"
       :connected="true"
-      :padding="'60px'"
+      :padding="'30px 40px 40px'"
       v-for="(hue, index) in hues"
       :key="index"
     >
@@ -18,7 +18,7 @@
               :style="{ background: `var(--${hue}-${level})` }"
             ></div>
             <div class="swatch__name">
-              {{ `${hue} ${level}` }}
+              {{ `${hue.replaceAll('-', ' ')} ${level}` }}
             </div>
           </div>
         </div>
@@ -51,11 +51,11 @@
         'fuchsia',
         'pink',
         'rose',
-        'blue-gray',
-        'cool-gray',
-        'gray',
-        'true-gray',
-        'warm-gray'
+        // 'blue-gray',
+        // 'cool-gray',
+        // 'neutral-gray',
+        // 'true-gray',
+        // 'warm-gray'
       ],
       levels: [
         '50',
@@ -82,8 +82,9 @@
   .category {
     display: flex;
     flex-direction: column;
+    gap: 20px;
     &__label {
-      flex: 0 0 140px;
+      // flex: 0 0 40px;
       h1 {
         text-transform: capitalize;
       }
