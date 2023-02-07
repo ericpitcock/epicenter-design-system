@@ -20,8 +20,6 @@
 
 <script>
   import EpButton from '@/components/button/EpButton'
-  import EpContainer from '@/components/container/EpContainer'
-  import EpFlexContainer from '@/components/flexbox/EpFlexContainer'
 
   export default {
     name: 'EpNotification',
@@ -35,7 +33,7 @@
         type: String,
         required: true
       },
-      alertstyle: {
+      alertStyle: {
         type: String,
         default: 'info' // info, success, warning, error
       },
@@ -53,13 +51,11 @@
       }
     },
     components: {
-      EpButton,
-      EpContainer,
-      EpFlexContainer
+      EpButton
     },
     computed: {
       colorStrip() {
-        return this.colors[this.alertstyle]
+        return this.colors[this.alertStyle]
       }
     },
     methods: {
