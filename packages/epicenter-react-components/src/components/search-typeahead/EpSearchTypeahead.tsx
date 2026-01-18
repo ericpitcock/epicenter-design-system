@@ -6,7 +6,7 @@ import React, {
   KeyboardEvent,
   ChangeEvent,
 } from 'react';
-import EpInput from './input/EpInput';
+import { EpInput } from '../input/EpInput';
 
 export interface SearchResult {
   [key: string]: unknown;

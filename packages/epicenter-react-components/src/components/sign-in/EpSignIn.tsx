@@ -1,9 +1,9 @@
 import React, { forwardRef, useState, FormEvent } from 'react';
-import EpContainer from './container/EpContainer';
-import EpInput from './input/EpInput';
-import EpButton from './button/EpButton';
-import EpLoadingState from './loading-state/EpLoadingState';
-import EpicenterLogo from './logo/EpicenterLogo';
+import { EpContainer } from '../container/EpContainer';
+import { EpInput } from '../input/EpInput';
+import { EpButton } from '../button/EpButton';
+import { EpLoadingState } from '../loading-state/EpLoadingState';
+import { EpicenterLogo } from '../logo/EpicenterLogo';
 
 type SignInState = 'signin' | 'loading' | 'message' | 'reset';
 

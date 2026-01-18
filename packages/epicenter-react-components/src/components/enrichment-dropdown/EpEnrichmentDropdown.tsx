@@ -1,11 +1,11 @@
 import React, { forwardRef, useState, ReactNode } from 'react';
-import EpButton from './button/EpButton';
-import EpDropdown from './dropdown/EpDropdown';
-import EpFlex from './flexbox/EpFlex';
-import EpKeyValueTable from './key-value-table/EpKeyValueTable';
-import EpLoadingState from './loading-state/EpLoadingState';
-import EpMenu from './menu/EpMenu';
-import EpMenuItem from './menu/EpMenuItem';
+import { EpButton } from '../button/EpButton';
+import { EpDropdown } from '../dropdown/EpDropdown';
+import { EpFlex } from '../flexbox/EpFlex';
+import { EpKeyValueTable } from '../key-value-table/EpKeyValueTable';
+import { EpLoadingState } from '../loading-state/EpLoadingState';
+import { EpMenu } from '../menu/EpMenu';
+import { EpMenuItem } from '../menu/EpMenuItem';
 
 // Placeholder icons - replace with actual icons when available
 const ArrowUpRight01 = () => (
