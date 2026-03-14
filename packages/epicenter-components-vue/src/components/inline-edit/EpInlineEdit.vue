@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import ArrowTurnBackward from '@ericpitcock/epicenter-icons-vue/ArrowTurnBackward'
-  import { ref, watch } from 'vue'
+  import { ref, useTemplateRef, watch } from 'vue'
 
   import EpFlex from '../flexbox/EpFlex.vue'
 
@@ -17,7 +17,7 @@
 
   const modelValue = defineModel<string>({ required: true })
 
-  const contentRef = ref<HTMLDivElement | null>(null)
+  const contentRef = useTemplateRef<HTMLDivElement>('contentRef')
   const isEditing = ref(false)
   const originalValue = ref('')
   const cancelled = ref(false)
