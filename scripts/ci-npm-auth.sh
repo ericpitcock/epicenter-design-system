@@ -21,6 +21,22 @@
 #   3. No token and no working auth       -> fail loudly, before a confusing 401.
 set -euo pipefail
 
+# On Netlify, NPM_CONFIG_USERCONFIG points at scripts/netlify.npmrc, which reads
+# both tokens from the environment. That is what authenticates Netlify's own
+# install stage, which runs before this script. Writing here would put the raw
+# tokens into that tracked file, so only check the variables are there.
+if [ -n "${NPM_CONFIG_USERCONFIG:-}" ]; then
+  missing=""
+  [ -n "${VITE_APP_GITHUB_TOKEN:-}" ] || missing="$missing VITE_APP_GITHUB_TOKEN"
+  [ -n "${HUGEICONS_NPM_TOKEN:-}" ] || missing="$missing HUGEICONS_NPM_TOKEN"
+  if [ -n "$missing" ]; then
+    echo "ci-npm-auth: NPM_CONFIG_USERCONFIG is set, but these are not:$missing" >&2
+    exit 1
+  fi
+  echo "ci-npm-auth: using $NPM_CONFIG_USERCONFIG, tokens come from the environment"
+  exit 0
+fi
+
 # Hugeicons Pro, the source of the icon artwork, is licensed per seat and lives
 # on Hugeicons' own registry. Same pattern: a token in the environment (CI) is
 # written to the user config; otherwise the developer's own config must have one.
