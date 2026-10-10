@@ -66,7 +66,7 @@ export { iconsData };
 // --- Dynamic icon loading for Storybook controls ---
 
 // Lazy glob import — modules are loaded on demand, not at startup
-const iconModules = import.meta.glob('../../../epicenter-icons-react/*.jsx');
+const iconModules = import.meta.glob('../../../epicenter-icons-react/icons/*.jsx');
 
 // Build a lookup map from component name to glob key (fast O(1) lookups)
 const iconKeyMap: Record<string, string> = {};

@@ -2,18 +2,8 @@
   "name": "@ericpitcock/epicenter-icons",
   "version": "2.0.0-beta",
   "private": true,
-  "description": "Epicenter Icons build pipeline — generates Vue and React icon packages",
+  "description": "Epicenter Icons shared sources: base.scss and the icon catalog used by Storybook",
   "type": "module",
-  "scripts": {
-    "download": "python3 scripts/download_svgs.py",
-    "clean": "python3 scripts/clean_svgs.py",
-    "generate:vue": "python3 scripts/generate_vue_components.py",
-    "generate:vue-types": "node scripts/generate-vue-types.js",
-    "generate:react": "python3 scripts/generate_react_components.py",
-    "generate:react-types": "node scripts/generate-react-types.js",
-    "copy:assets": "cp base.scss ../epicenter-icons-vue/base.scss && cp base.scss ../epicenter-icons-react/base.scss",
-    "build": "npm run generate:vue && npm run generate:vue-types && npm run generate:react && npm run generate:react-types && npm run copy:assets"
-  },
   "author": "Eric Pitcock",
   "license": "MIT"
 }

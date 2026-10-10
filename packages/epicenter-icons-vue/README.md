@@ -1,12 +1,45 @@
 # @ericpitcock/epicenter-icons-vue
 
-Vue 3 icon components for Epicenter Design System. 4,617 stroke-based SVG icons.
+Vue 3 icon components for Epicenter Design System. Over 6,000 stroke-based SVG icons, generated from Hugeicons Pro.
 
 ## Installation
 
-```bash
-npm install @ericpitcock/epicenter-icons-vue
-```
+This package ships the generator, `base.scss` and types, but **no icon
+artwork**. The icons are Hugeicons Pro Stroke Standard, which is licensed per
+seat and may not be redistributed, so you install the artwork yourself under
+your own license and generate the components from it.
+
+1. Add your Hugeicons Pro license key to your npm user config:
+
+   ```bash
+   npm config set @hugeicons-pro:registry=https://npm.hugeicons.com/
+   npm config set //npm.hugeicons.com/:_authToken=<license key>
+   ```
+
+2. Install both packages:
+
+   ```bash
+   npm install @ericpitcock/epicenter-icons-vue @hugeicons-pro/core-stroke-standard
+   ```
+
+3. Generate the components from your project's `postinstall`, so every fresh
+   install regenerates them:
+
+   ```json
+   {
+     "scripts": {
+       "postinstall": "epicenter-icons-vue"
+     }
+   }
+   ```
+
+   Then run `npm run postinstall` once. The components are written into
+   `node_modules/@ericpitcock/epicenter-icons-vue/icons/`, and the package's
+   exports map resolves imports there as usual.
+
+Icon names are Hugeicons' names without the `Icon` suffix (`ArrowRight01Icon`
+becomes `ArrowRight01`). A few older names, such as `Num3dMove`, are kept as
+aliases of the current icon.
 
 ## Usage
 
@@ -86,4 +119,7 @@ import Heart from '@ericpitcock/epicenter-icons-vue/Heart'
 
 ## License
 
-MIT
+The code in this package (the generator, `base.scss` and types) is MIT.
+The icon artwork is not part of it: it comes from your own installation of
+`@hugeicons-pro/core-stroke-standard` and is covered by your
+[Hugeicons Pro license](https://hugeicons.com/license-agreement).

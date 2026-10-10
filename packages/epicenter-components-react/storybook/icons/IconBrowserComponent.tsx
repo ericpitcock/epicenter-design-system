@@ -6,7 +6,7 @@ import '../../../storybook-shared/icon-browser.css'
 import '../../../epicenter-icons-react/base.scss';
 
 // Lazy glob import — modules are loaded on demand, not at startup
-const iconModules = import.meta.glob('../../../epicenter-icons-react/*.jsx');
+const iconModules = import.meta.glob('../../../epicenter-icons-react/icons/*.jsx');
 
 const PROBLEMATIC_ICONS = [
   'Access', 'Advertisiment', 'Affiliate', 'AiBook', 'AiBrain03', 'AiChat02',

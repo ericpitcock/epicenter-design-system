@@ -1,21 +1,22 @@
 {
   "name": "@ericpitcock/epicenter-icons-react",
   "version": "2.0.0-beta.6",
-  "description": "Epicenter Icons for React",
+  "description": "Epicenter Icons for React (generated from your licensed @hugeicons-pro/core-stroke-standard)",
   "type": "module",
   "sideEffects": false,
   "exports": {
     "./*": {
-      "types": "./*.d.ts",
-      "default": "./*.jsx"
+      "types": "./icons/*.d.ts",
+      "default": "./icons/*.jsx"
     },
     "./base.scss": "./base.scss",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "epicenter-icons-react": "./bin/generate.mjs"
+  },
   "files": [
-    "*.js",
-    "*.jsx",
-    "*.d.ts",
+    "bin",
     "base.scss",
     "README.md"
   ],
@@ -23,6 +24,7 @@
     "registry": "https://npm.pkg.github.com/"
   },
   "peerDependencies": {
+    "@hugeicons-pro/core-stroke-standard": "^4.3.4",
     "react": "^18.0.0 || ^19.0.0"
   },
   "keywords": [

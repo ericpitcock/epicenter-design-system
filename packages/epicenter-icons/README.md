@@ -1,54 +1,40 @@
-# Epicenter Icons — Build Pipeline
+# Epicenter Icons — Shared Sources
 
-This package contains the build pipeline that generates the published icon packages:
+Not published (`"private": true`). It holds the two files the icon packages
+share:
 
-- **[@ericpitcock/epicenter-icons-vue](../epicenter-icons-vue/)** — Vue 3 icon components
-- **[@ericpitcock/epicenter-icons-react](../epicenter-icons-react/)** — React icon components
+- **`base.scss`** — the `.ep-icon` styles and the `--ep-icon-*` contract. This
+  is the source of truth; `npm run icons:generate` copies it into
+  `epicenter-icons-vue` and `epicenter-icons-react`.
+- **`icons.json`** — names, tags and categories that the Storybook icon
+  browsers search. It holds no artwork.
 
-This package itself is **not published** to npm (`"private": true`).
+## Where the artwork comes from
 
-## Directory Structure
+The icons are Hugeicons Pro **Stroke Standard**, which is licensed per seat and
+may not be redistributed. So nothing in this repo or in the published packages
+contains icon artwork. Instead, each framework package ships a generator that
+compiles the licensed `@hugeicons-pro/core-stroke-standard` package into
+Epicenter components wherever it is installed:
 
-```
-packages/epicenter-icons/
-├── scripts/
-│   ├── shared.py                      # Shared naming utilities
-│   ├── download_svgs.py               # Download SVGs from CDN
-│   ├── clean_svgs.py                  # Strip/normalize SVG attributes
-│   ├── generate_vue_components.py     # Generate Vue 3 components → ../epicenter-icons-vue/
-│   ├── generate_react_components.py   # Generate React components → ../epicenter-icons-react/
-│   ├── generate-vue-types.js          # Generate Vue .d.ts files
-│   └── generate-react-types.js        # Generate React .d.ts files
-├── icons.json                         # Icon metadata catalog (names, tags, categories)
-├── base.scss                          # Shared icon styles (copied to both packages during build)
-├── downloaded_svgs/                   # Raw SVGs (gitignored)
-└── cleaned_svgs/                      # Processed SVGs (gitignored)
-```
+- [`epicenter-icons-vue/bin/generate.mjs`](../epicenter-icons-vue/bin/generate.mjs)
+- [`epicenter-icons-react/bin/generate.mjs`](../epicenter-icons-react/bin/generate.mjs)
 
-## Build
+In this repo, the root `postinstall` runs `npm run icons:generate`, which copies
+`base.scss` and runs both generators into `packages/epicenter-icons-*`. The
+output is gitignored.
+
+The Pro package installs from `npm.hugeicons.com` with your license key in the
+user npm config (`scripts/ci-npm-auth.sh` writes it from `HUGEICONS_NPM_TOKEN`
+in CI):
 
 ```bash
-# Full build — generates all components, types, and copies assets
-npm run build
-
-# Individual steps
-npm run download          # Download SVGs from CDN → downloaded_svgs/
-npm run clean             # Process SVGs → cleaned_svgs/
-npm run generate:vue      # Generate Vue components → ../epicenter-icons-vue/
-npm run generate:vue-types  # Generate Vue .d.ts files
-npm run generate:react    # Generate React components → ../epicenter-icons-react/
-npm run generate:react-types  # Generate React .d.ts files
-npm run copy:assets       # Copy base.scss to both output packages
+npm config set //npm.hugeicons.com/:_authToken=<license key>
 ```
 
-## Pipeline
+## Names
 
-1. **Download** — `download_svgs.py` reads `icons.json` and fetches SVGs from `cdn.hugeicons.com` into `downloaded_svgs/`
-2. **Clean** — `clean_svgs.py` strips width/height, normalizes fill/stroke attributes, and minifies SVGs into `cleaned_svgs/`
-3. **Generate** — Framework-specific scripts convert cleaned SVGs into Vue (`defineComponent` + `h()`) and React (JSX functional components)
-4. **Types** — TypeScript declaration files are generated for both packages
-5. **Assets** — `base.scss` is copied into both output packages
-
-## Naming
-
-The `shared.py` module contains `svg_filename_to_component_name()` which converts kebab-case SVG filenames to PascalCase component names. It handles numeric prefixes, special characters, and naming conflicts. Both Vue and React generation scripts use this shared function.
+Components take Hugeicons' name without the `Icon` suffix
+(`ArrowRight01Icon` → `ArrowRight01`). Names from the old CDN pipeline that
+Hugeicons has since changed (`Num3dMove`, `Sorting19`, ...) are generated as
+aliases of the current icon, listed in `LEGACY_NAMES` in each generator.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Make sure npm can reach GitHub Packages for the @ericpitcock scope, then get
+# Make sure npm can reach GitHub Packages for the @ericpitcock scope and
+# Hugeicons' registry for @hugeicons-pro, then get
 # out of the way. Safe to run anywhere: CI, a developer machine, the test server.
 #
 # Why this exists rather than an _authToken in a project .npmrc:
@@ -19,6 +20,23 @@
 #   2. No token, but auth already works   -> leave the developer's setup alone.
 #   3. No token and no working auth       -> fail loudly, before a confusing 401.
 set -euo pipefail
+
+# Hugeicons Pro, the source of the icon artwork, is licensed per seat and lives
+# on Hugeicons' own registry. Same pattern: a token in the environment (CI) is
+# written to the user config; otherwise the developer's own config must have one.
+HUGEICONS_REGISTRY="https://npm.hugeicons.com/"
+
+if [ -n "${HUGEICONS_NPM_TOKEN:-}" ]; then
+  npm config set @hugeicons-pro:registry="$HUGEICONS_REGISTRY"
+  npm config set "//npm.hugeicons.com/:_authToken=${HUGEICONS_NPM_TOKEN}"
+  echo "ci-npm-auth: npm user config has the Hugeicons Pro license key"
+elif [ -z "$(npm config get //npm.hugeicons.com/:_authToken 2>/dev/null | grep -v '^undefined$' || true)" ]; then
+  echo "ci-npm-auth: no Hugeicons Pro license key found" >&2
+  echo "  @hugeicons-pro/core-stroke-standard will 401, and no icons can be generated." >&2
+  echo "  CI: set HUGEICONS_NPM_TOKEN (Netlify UI, or the deploy hook's exports)." >&2
+  echo "  Local: npm config set //npm.hugeicons.com/:_authToken=<license key>" >&2
+  exit 1
+fi
 
 REGISTRY="https://npm.pkg.github.com/"
 

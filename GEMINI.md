@@ -9,8 +9,8 @@ This is a monorepo containing multiple packages under `packages/`:
 -   **`epicenter-styles`**: The foundation. SCSS-based styles and YAML-based design tokens.
 -   **`epicenter-components-react`**: React component implementation (TypeScript/TSX).
 -   **`epicenter-components-vue`**: Vue 3 component implementation (TypeScript/SFC).
--   **`epicenter-icons`**: Build pipeline for icons.
--   **`epicenter-icons-react` / `epicenter-icons-vue`**: Generated icon components.
+-   **`epicenter-icons`**: Shared icon sources (`base.scss`, `icons.json`).
+-   **`epicenter-icons-react` / `epicenter-icons-vue`**: Icon generators; components are generated from the licensed `@hugeicons-pro/core-stroke-standard` package.
 -   **`docs`**: VitePress documentation site.
 
 ## 🛠 Tech Stack
@@ -43,10 +43,10 @@ This is a monorepo containing multiple packages under `packages/`:
 4.  **Parity**: Ensure props and event names are as consistent as possible between frameworks.
 
 ### Icon Pipeline
-The icons in this project are generated from a custom pipeline:
-1.  Add icon metadata to `packages/epicenter-icons/icons.json`.
-2.  The pipeline downloads SVGs, cleans them, and generates framework-specific components.
-3.  **Do not** manually edit files in `epicenter-icons-react` or `epicenter-icons-vue`.
+The icons are Hugeicons Pro Stroke Standard, which is licensed per seat and may not be redistributed:
+1.  `@hugeicons-pro/core-stroke-standard` installs from `npm.hugeicons.com` with the license key in the npm user config.
+2.  `npm run icons:generate` (run by the root `postinstall`) compiles it into gitignored components in `epicenter-icons-vue` and `epicenter-icons-react`.
+3.  **Do not** manually edit, commit or publish the generated files.
 
 ### Style Build
 -   The styles package has a `build.mjs` script that converts YAML tokens to SCSS variables.

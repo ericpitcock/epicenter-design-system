@@ -11,7 +11,7 @@ export const useIcons = (leftIconName, rightIconName) => {
         if (!componentCache.has(iconName.value)) {
           componentCache.set(
             iconName.value,
-            defineAsyncComponent(() => import(`../../../epicenter-icons-vue/${iconName.value}.js`))
+            defineAsyncComponent(() => import(`../../../epicenter-icons-vue/icons/${iconName.value}.js`))
           )
         }
         return componentCache.get(iconName.value)
@@ -78,7 +78,7 @@ export const createIconImports = () => {
   const imports = {}
   iconsData.forEach(icon => {
     const componentName = getComponentName(icon.name)
-    imports[componentName] = () => import(`../../../epicenter-icons-vue/${componentName}.js`)
+    imports[componentName] = () => import(`../../../epicenter-icons-vue/icons/${componentName}.js`)
   })
   return imports
 }

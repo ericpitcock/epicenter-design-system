@@ -23,8 +23,12 @@ export default defineConfig({
   resolve: {
     alias: {
       // use packages directly from source
-      '@ericpitcock/epicenter-icons-vue': fileURLToPath(new URL('./packages/epicenter-icons-vue', import.meta.url)),
-      '@ericpitcock/epicenter-icons-react': fileURLToPath(new URL('./packages/epicenter-icons-react', import.meta.url)),
+      // base.scss sits at the package root; generated icons live in icons/.
+      // Order matters: the first matching key wins.
+      '@ericpitcock/epicenter-icons-vue/base.scss': fileURLToPath(new URL('./packages/epicenter-icons-vue/base.scss', import.meta.url)),
+      '@ericpitcock/epicenter-icons-react/base.scss': fileURLToPath(new URL('./packages/epicenter-icons-react/base.scss', import.meta.url)),
+      '@ericpitcock/epicenter-icons-vue': fileURLToPath(new URL('./packages/epicenter-icons-vue/icons', import.meta.url)),
+      '@ericpitcock/epicenter-icons-react': fileURLToPath(new URL('./packages/epicenter-icons-react/icons', import.meta.url)),
       '@ericpitcock/epicenter-styles': fileURLToPath(new URL('./packages/epicenter-styles/dist', import.meta.url)),
     }
   },

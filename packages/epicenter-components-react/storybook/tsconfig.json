@@ -18,9 +18,9 @@
     "typeRoots": ["./node_modules/@types", "./types"],
     "paths": {
       "@ericpitcock/epicenter-components-react": ["../../epicenter-components-react"],
-      "@ericpitcock/epicenter-icons-react/*": ["../../epicenter-icons-react/*"],
+      "@ericpitcock/epicenter-icons-react/*": ["../../epicenter-icons-react/icons/*"],
       "@ericpitcock/epicenter-icons-vue": ["../../epicenter-icons-vue"],
-      "@ericpitcock/epicenter-icons-vue/*": ["../../epicenter-icons-vue/*"]
+      "@ericpitcock/epicenter-icons-vue/*": ["../../epicenter-icons-vue/icons/*"]
     }
   },
   "include": [

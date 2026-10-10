@@ -1,20 +1,22 @@
 {
   "name": "@ericpitcock/epicenter-icons-vue",
   "version": "2.0.0-beta.6",
-  "description": "Epicenter Icons for Vue 3",
+  "description": "Epicenter Icons for Vue 3 (generated from your licensed @hugeicons-pro/core-stroke-standard)",
   "type": "module",
   "sideEffects": false,
   "exports": {
     "./*": {
-      "types": "./*.d.ts",
-      "default": "./*.js"
+      "types": "./icons/*.d.ts",
+      "default": "./icons/*.js"
     },
     "./base.scss": "./base.scss",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "epicenter-icons-vue": "./bin/generate.mjs"
+  },
   "files": [
-    "*.js",
-    "*.d.ts",
+    "bin",
     "base.scss",
     "README.md"
   ],
@@ -22,6 +24,7 @@
     "registry": "https://npm.pkg.github.com/"
   },
   "peerDependencies": {
+    "@hugeicons-pro/core-stroke-standard": "^4.3.4",
     "vue": "^3.0.0"
   },
   "keywords": [

@@ -19,7 +19,7 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@ericpitcock/epicenter-icons-react/*": ["../epicenter-icons-react/*"]
+      "@ericpitcock/epicenter-icons-react/*": ["../epicenter-icons-react/icons/*"]
     }
   },
   "include": ["src"],

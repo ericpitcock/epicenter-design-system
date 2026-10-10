@@ -1,35 +1,63 @@
 # @ericpitcock/epicenter-icons-react
 
-React icon components for Epicenter Design System. 4,617 stroke-based SVG icons with full TypeScript support.
+React icon components for Epicenter Design System. Over 6,000 stroke-based SVG icons, generated from Hugeicons Pro with full TypeScript support.
 
 ## Installation
 
-```bash
-npm install @ericpitcock/epicenter-icons-react
-```
+This package ships the generator, `base.scss` and types, but **no icon
+artwork**. The icons are Hugeicons Pro Stroke Standard, which is licensed per
+seat and may not be redistributed, so you install the artwork yourself under
+your own license and generate the components from it.
+
+1. Add your Hugeicons Pro license key to your npm user config:
+
+   ```bash
+   npm config set @hugeicons-pro:registry=https://npm.hugeicons.com/
+   npm config set //npm.hugeicons.com/:_authToken=<license key>
+   ```
+
+2. Install both packages:
+
+   ```bash
+   npm install @ericpitcock/epicenter-icons-react @hugeicons-pro/core-stroke-standard
+   ```
+
+3. Generate the components from your project's `postinstall`, so every fresh
+   install regenerates them:
+
+   ```json
+   {
+     "scripts": {
+       "postinstall": "epicenter-icons-react"
+     }
+   }
+   ```
+
+   Then run `npm run postinstall` once. The components are written into
+   `node_modules/@ericpitcock/epicenter-icons-react/icons/`, and the package's
+   exports map resolves imports there as usual.
+
+Icon names are Hugeicons' names without the `Icon` suffix (`ArrowRight01Icon`
+becomes `ArrowRight01`). A few older names, such as `Num3dMove`, are kept as
+aliases of the current icon.
 
 ## Usage
 
-### Barrel Import
+Import each icon from its own path. There is no barrel import, which keeps
+builds fast with a set this large.
 
 ```jsx
-import { Heart, Coffee02, ArrowRight01 } from '@ericpitcock/epicenter-icons-react';
+import { Heart } from '@ericpitcock/epicenter-icons-react/Heart';
+import { Coffee02 } from '@ericpitcock/epicenter-icons-react/Coffee02';
 
 function MyComponent() {
   return (
     <div>
       <Heart />
       <Coffee02 />
-      <ArrowRight01 />
     </div>
   );
 }
-```
-
-### Individual Imports
-
-```jsx
-import { Heart } from '@ericpitcock/epicenter-icons-react/Heart';
 ```
 
 ### Custom Props
@@ -52,7 +80,7 @@ All icons support `ref` forwarding for direct DOM access:
 
 ```jsx
 import { useRef } from 'react';
-import { Heart } from '@ericpitcock/epicenter-icons-react';
+import { Heart } from '@ericpitcock/epicenter-icons-react/Heart';
 
 function MyComponent() {
   const iconRef = useRef(null);
@@ -96,12 +124,15 @@ All icons support customization via CSS custom properties:
 Full TypeScript support is included. All icons are typed as `ForwardRefExoticComponent` and wrapped in `memo` for optimal performance.
 
 ```tsx
-import { Heart } from '@ericpitcock/epicenter-icons-react';
-import type { IconComponent } from '@ericpitcock/epicenter-icons-react';
+import type { ComponentProps } from 'react';
+import { Heart } from '@ericpitcock/epicenter-icons-react/Heart';
 
-const icon: IconComponent = Heart;
+type IconProps = ComponentProps<typeof Heart>;
 ```
 
 ## License
 
-MIT
+The code in this package (the generator, `base.scss` and types) is MIT.
+The icon artwork is not part of it: it comes from your own installation of
+`@hugeicons-pro/core-stroke-standard` and is covered by your
+[Hugeicons Pro license](https://hugeicons.com/license-agreement).

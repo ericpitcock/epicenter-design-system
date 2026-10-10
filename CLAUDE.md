@@ -41,9 +41,9 @@ packages/
 ├── epicenter-styles/           # Source of truth for tokens + SCSS → compiled CSS
 ├── epicenter-components-vue/   # Vue 3 components (script setup + TS)
 ├── epicenter-components-react/ # React 18 components (TSX)
-├── epicenter-icons/            # Icon build pipeline (icons.json → SVG download/clean → framework components)
-├── epicenter-icons-vue/        # GENERATED — do not hand-edit
-├── epicenter-icons-react/      # GENERATED — do not hand-edit
+├── epicenter-icons/            # Shared icon sources: base.scss + icons.json (Storybook catalog)
+├── epicenter-icons-vue/        # bin/generate.mjs; icons GENERATED from @hugeicons-pro — do not hand-edit
+├── epicenter-icons-react/      # bin/generate.mjs; icons GENERATED from @hugeicons-pro — do not hand-edit
 └── storybook-shared/           # Helpers shared between both Storybook instances
 ```
 
@@ -68,7 +68,7 @@ When changing a component, apply the change to **both** `epicenter-components-vu
 
 ### Icons
 
-Never edit files in `epicenter-icons-vue/` or `epicenter-icons-react/` — regenerate from `packages/epicenter-icons/icons.json`. Import per-icon from the framework package: `@ericpitcock/epicenter-icons-vue/ArrowDown01`. A helper `scripts/copy-icons-from-npm.sh` runs during Netlify builds to hydrate icon packages from npm.
+The icon artwork is Hugeicons Pro Stroke Standard, licensed per seat and not redistributable, so it is never committed or published. `npm run icons:generate` (run by the root `postinstall`) compiles the licensed `@hugeicons-pro/core-stroke-standard` package into gitignored components in `epicenter-icons-vue/` and `epicenter-icons-react/` using each package's `bin/generate.mjs`; the icon packages publish only that generator and `base.scss`. Never hand-edit generated icons, and never widen those packages' `files` field. Installing needs the Hugeicons license key in the npm user config (`HUGEICONS_NPM_TOKEN` in CI, via `scripts/ci-npm-auth.sh`). Import per-icon from the framework package: `@ericpitcock/epicenter-icons-vue/ArrowDown01`.
 
 ### Naming
 

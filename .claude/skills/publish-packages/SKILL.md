@@ -37,11 +37,11 @@ tracked, and the env var indirection is deliberate (Netlify supplies it in CI).
 | `@ericpitcock/epicenter-styles` | `packages/epicenter-styles` | yes | `dist/` is git-tracked |
 | `@ericpitcock/epicenter-components-vue` | `packages/epicenter-components-vue` | yes | `dist/` is gitignored |
 | `@ericpitcock/epicenter-components-react` | `packages/epicenter-components-react` | yes | `dist/` is gitignored |
-| `@ericpitcock/epicenter-icons-vue` | `packages/epicenter-icons-vue` | generated | ~9,200 files |
-| `@ericpitcock/epicenter-icons-react` | `packages/epicenter-icons-react` | generated | ~9,200 files |
+| `@ericpitcock/epicenter-icons-vue` | `packages/epicenter-icons-vue` | no | generator + `base.scss`, **no artwork** |
+| `@ericpitcock/epicenter-icons-react` | `packages/epicenter-icons-react` | no | generator + `base.scss`, **no artwork** |
 
-**Does not publish:** `packages/epicenter-icons` (`private: true` — it is the
-generator, not a package) and the repo root (`private: true`).
+**Does not publish:** `packages/epicenter-icons` (`private: true` — it holds the
+shared `base.scss` and `icons.json`) and the repo root (`private: true`).
 
 No package depends on another through npm, so publish order is cosmetic. Use
 styles → icons-vue → icons-react → components-vue → components-react.
@@ -88,29 +88,27 @@ The Vue build still regenerates `src/components/index.ts` by globbing every
 component's export means renaming its file and rebuilding — never hand-edit that
 index, it carries a "do not edit directly" header.
 
-## The generated icon packages
+## The icon packages ship no artwork
 
-`epicenter-icons-vue` and `epicenter-icons-react` contain ~9,200 generated files
-each, all gitignored — only `package.json` and `README.md` are tracked. Before
-publishing, confirm the content is actually on disk:
+The icons are Hugeicons Pro Stroke Standard: licensed per seat, not
+redistributable. So `epicenter-icons-vue` and `epicenter-icons-react` publish
+only `bin/generate.mjs`, `base.scss`, `README.md` and `package.json`; consumers
+install `@hugeicons-pro/core-stroke-standard` under their own license and run
+the generator. The `files` whitelist is what keeps the ~12,000 generated files
+in `packages/epicenter-icons-*` (from the root `postinstall`) out of the
+tarball. **Never widen `files` to `*.js`, `*.jsx` or `*.d.ts`.**
+
+Before publishing either icon package, confirm the tarball:
 
 ```bash
-ls packages/epicenter-icons-vue | wc -l
+cd packages/epicenter-icons-vue && npm pack --dry-run
 ```
 
-A number in the thousands means you are fine. If it is ~2, hydrate first, using
-whichever fits:
+It must list exactly four files. Anything more means artwork would ship.
 
-- **Icons unchanged** (the normal case) — copy from the installed npm copy:
-  ```bash
-  bash scripts/copy-icons-from-npm.sh
-  ```
-- **`packages/epicenter-icons/icons.json` changed** — regenerate:
-  ```bash
-  cd packages/epicenter-icons && npm run build
-  ```
-  Needs `python3` and network access to the hugeicons CDN. Only do this when the
-  icon set actually changed; it is slow and network-dependent.
+`base.scss` in those packages is a gitignored copy of
+`packages/epicenter-icons/base.scss`. `npm run icons:generate` at the root
+refreshes it, so run that before publishing if `base.scss` changed.
 
 ## Preflight
 
@@ -220,7 +218,8 @@ with `origin` on GitHub — pushing to the wrong one is easy.
 | `404 Not Found` on publish | missing/mismatched `repository` field, or scope not routed to GitHub Packages | every package needs `repository` pointing at `github.com/ericpitcock/epicenter-design-system`; `publishConfig.registry` should be `https://npm.pkg.github.com/` |
 | Tarball missing files | `files` field too narrow, or a build didn't run | check `npm pack --dry-run` and the `files` array |
 | Tarball has `storybook/`, `tsconfig.json`, stray junk | `files` field absent | add one; every publishable package should have `files` |
-| Icon package publishes with ~2 files | generated content isn't on disk (it's gitignored) | `bash scripts/copy-icons-from-npm.sh`, or regenerate from `packages/epicenter-icons` |
+| Icon package tarball lists thousands of files | `files` was widened to include generated output | restore `files` to `bin`, `base.scss`, `README.md`; generated icons must never publish |
+| `401` from `npm.hugeicons.com` | no Hugeicons Pro license key in the npm user config | `npm config set //npm.hugeicons.com/:_authToken=<license key>`; CI uses `HUGEICONS_NPM_TOKEN` |
 | A renamed component still exports under the old name | `src/components/index.ts` is generated from filenames | rename the `.vue` file itself, then rebuild |
 | `ENOVERSIONS` / `ETARGET … with a date before <date>` right after a successful publish | `min-release-age=3` in `~/.npmrc` blocks anything published in the last 3 days | add `--min-release-age=0` to the verifying install; the publish is fine |
 | Optional peers (`d3`, `highcharts`, `mapbox-gl`, `shiki`, `flatpickr`) install anyway | GitHub Packages strips `peerDependenciesMeta`, `exports`, `sideEffects` and `type` from the packument; npm resolves peers from the packument, so `optional: true` is invisible to it | not fixable from here. Note that only *peer resolution* is affected — `exports`/`sideEffects` are read from the installed tarball, which is intact |

@@ -45,7 +45,9 @@ export default defineConfig({
       alias: {
         '@': fileURLToPath(new URL('../../packages/epicenter-components-vue/src', import.meta.url)),
         // use icons directly from source
-        '@ericpitcock/epicenter-icons-vue': fileURLToPath(new URL('../../packages/epicenter-icons-vue', import.meta.url)),
+        // base.scss sits at the package root; generated icons live in icons/.
+        '@ericpitcock/epicenter-icons-vue/base.scss': fileURLToPath(new URL('../../packages/epicenter-icons-vue/base.scss', import.meta.url)),
+        '@ericpitcock/epicenter-icons-vue': fileURLToPath(new URL('../../packages/epicenter-icons-vue/icons', import.meta.url)),
         '@ericpitcock/epicenter-styles': fileURLToPath(new URL('../../packages/epicenter-styles', import.meta.url)),
       }
     },
