@@ -123,8 +123,9 @@ There is **no unit test suite** — Storybook is the validation environment.
    npm pack --dry-run
    ```
    Expect: styles → `dist/` only; both component packages → `dist/` only, with
-   **no `.vue`/`.tsx` source and no `.stories.*`**; icon packages → thousands of
-   files plus `base.scss` and `README.md`.
+   **no `.vue`/`.tsx` source and no `.stories.*`**; icon packages → exactly 4
+   files (`README.md`, `base.scss`, `bin/generate.mjs`, `package.json`), never
+   any icon artwork.
 5. Visual: `npm run storybook` (Vue, :6006) / `npm run storybook:react` (:6007)
    and look at whatever changed.
 

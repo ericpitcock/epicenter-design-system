@@ -1,6 +1,6 @@
 {
   "name": "@ericpitcock/epicenter-icons-vue",
-  "version": "2.0.0-beta.6",
+  "version": "2.0.0-beta.7",
   "description": "Epicenter Icons for Vue 3 (generated from your licensed @hugeicons-pro/core-stroke-standard)",
   "type": "module",
   "sideEffects": false,
@@ -13,7 +13,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "epicenter-icons-vue": "./bin/generate.mjs"
+    "epicenter-icons-vue": "bin/generate.mjs"
   },
   "files": [
     "bin",
