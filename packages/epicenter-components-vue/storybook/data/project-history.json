@@ -7,7 +7,7 @@
       "Vue"
     ],
     "variant": "primary",
-    "commit": "b62c5592"
+    "commit": "27fed265"
   },
   {
     "date": "2020-09-02",
@@ -16,7 +16,7 @@
     "tags": [
       "Styles"
     ],
-    "commit": "cf8836d0"
+    "commit": "15623483"
   },
   {
     "date": "2021-02-06",
@@ -25,7 +25,7 @@
     "tags": [
       "Tooling"
     ],
-    "commit": "bfabe919"
+    "commit": "df37fdcd"
   },
   {
     "date": "2021-06-12",
@@ -35,7 +35,7 @@
       "Styles"
     ],
     "variant": "warning",
-    "commit": "1590e2f4"
+    "commit": "4d6c65c5"
   },
   {
     "date": "2021-11-15",
@@ -45,7 +45,7 @@
       "Vue"
     ],
     "variant": "primary",
-    "commit": "9dc5106d"
+    "commit": "569cc38c"
   },
   {
     "date": "2021-12-10",
@@ -54,7 +54,7 @@
     "tags": [
       "Components"
     ],
-    "commit": "a72815e9"
+    "commit": "41dd12cc"
   },
   {
     "date": "2021-12-16",
@@ -64,7 +64,7 @@
       "Styles"
     ],
     "variant": "success",
-    "commit": "99b73741"
+    "commit": "956865ee"
   },
   {
     "date": "2023-01-04",
@@ -73,7 +73,7 @@
     "tags": [
       "Structure"
     ],
-    "commit": "0a36d9b7"
+    "commit": "aa8b6157"
   },
   {
     "date": "2023-01-10",
@@ -83,7 +83,7 @@
       "Structure"
     ],
     "variant": "danger",
-    "commit": "2937f775"
+    "commit": "d2e3c0cc"
   },
   {
     "date": "2023-01-13",
@@ -92,7 +92,7 @@
     "tags": [
       "Components"
     ],
-    "commit": "2083c3da"
+    "commit": "475d158c"
   },
   {
     "date": "2023-02-16",
@@ -102,7 +102,7 @@
       "Structure"
     ],
     "variant": "primary",
-    "commit": "4477d7cf"
+    "commit": "935f5c71"
   },
   {
     "date": "2023-02-20",
@@ -112,7 +112,7 @@
       "Styles"
     ],
     "variant": "success",
-    "commit": "b958c4ca"
+    "commit": "22c65f76"
   },
   {
     "date": "2023-02-26",
@@ -121,7 +121,7 @@
     "tags": [
       "Docs"
     ],
-    "commit": "3c086872"
+    "commit": "6e0763ad"
   },
   {
     "date": "2023-05-03",
@@ -131,7 +131,7 @@
       "Release"
     ],
     "variant": "success",
-    "commit": "e383d617"
+    "commit": "a8345044"
   },
   {
     "date": "2024-05-06",
@@ -141,7 +141,7 @@
       "Tooling"
     ],
     "variant": "primary",
-    "commit": "f07b69cc"
+    "commit": "ce72f5fa"
   },
   {
     "date": "2024-05-11",
@@ -150,7 +150,7 @@
     "tags": [
       "Styles"
     ],
-    "commit": "eff82755"
+    "commit": "2367126b"
   },
   {
     "date": "2024-05-26",
@@ -159,7 +159,7 @@
     "tags": [
       "Docs"
     ],
-    "commit": "39f06edb"
+    "commit": "2d10249d"
   },
   {
     "date": "2024-05-27",
@@ -169,7 +169,7 @@
       "Vue"
     ],
     "variant": "primary",
-    "commit": "63d0bf2a"
+    "commit": "cd9a344c"
   },
   {
     "date": "2024-12-04",
@@ -179,7 +179,7 @@
       "React"
     ],
     "variant": "info",
-    "commit": "b7e35674"
+    "commit": "6f3603eb"
   },
   {
     "date": "2024-12-07",
@@ -188,7 +188,7 @@
     "tags": [
       "Tooling"
     ],
-    "commit": "a86535a2"
+    "commit": "78547818"
   },
   {
     "date": "2025-02-03",
@@ -198,7 +198,7 @@
       "Docs"
     ],
     "variant": "success",
-    "commit": "67d06832"
+    "commit": "4e0c78ec"
   },
   {
     "date": "2025-02-05",
@@ -208,7 +208,7 @@
       "React"
     ],
     "variant": "warning",
-    "commit": "a453c2e2"
+    "commit": "378347b0"
   },
   {
     "date": "2025-04-05",
@@ -217,7 +217,7 @@
     "tags": [
       "Vue"
     ],
-    "commit": "cc1cf5a8"
+    "commit": "17ef7106"
   },
   {
     "date": "2025-10-26",
@@ -227,7 +227,7 @@
       "Tooling"
     ],
     "variant": "danger",
-    "commit": "73fab12d"
+    "commit": "8bb01f48"
   },
   {
     "date": "2025-12-04",
@@ -236,7 +236,7 @@
     "tags": [
       "Release"
     ],
-    "commit": "1fba0394"
+    "commit": "f9802b74"
   },
   {
     "date": "2025-12-18",
@@ -246,7 +246,7 @@
       "Styles"
     ],
     "variant": "success",
-    "commit": "b6c84c74"
+    "commit": "7a4e08be"
   },
   {
     "date": "2026-01-18",
@@ -256,7 +256,7 @@
       "React"
     ],
     "variant": "info",
-    "commit": "0c02ea77"
+    "commit": "d5bfb43e"
   },
   {
     "date": "2026-01-18",
@@ -266,7 +266,7 @@
       "Tooling"
     ],
     "variant": "primary",
-    "commit": "49dd7359"
+    "commit": "abef05fd"
   },
   {
     "date": "2026-02-22",
@@ -277,7 +277,7 @@
       "Structure"
     ],
     "variant": "info",
-    "commit": "38eea8ee"
+    "commit": "36a952ea"
   },
   {
     "date": "2026-02-26",
@@ -287,7 +287,7 @@
       "React"
     ],
     "variant": "info",
-    "commit": "0d21446c"
+    "commit": "49f82d94"
   },
   {
     "date": "2026-03-08",
@@ -296,7 +296,7 @@
     "tags": [
       "Tooling"
     ],
-    "commit": "290a66f6"
+    "commit": "e63f36fa"
   },
   {
     "date": "2026-03-14",
@@ -305,7 +305,7 @@
     "tags": [
       "Tooling"
     ],
-    "commit": "b1fa0c6c"
+    "commit": "688ecd3b"
   },
   {
     "date": "2026-03-21",
@@ -315,7 +315,7 @@
       "React"
     ],
     "variant": "info",
-    "commit": "f7a6ddc7"
+    "commit": "d4cfc14d"
   },
   {
     "date": "2026-04-19",
@@ -324,7 +324,7 @@
     "tags": [
       "Docs"
     ],
-    "commit": "31ff4ae1"
+    "commit": "770bda86"
   },
   {
     "date": "2026-08-10",
@@ -334,7 +334,7 @@
       "Release"
     ],
     "variant": "success",
-    "commit": "00068855"
+    "commit": "3113f321"
   },
   {
     "date": "2026-08-23",
@@ -344,7 +344,7 @@
       "Styles"
     ],
     "variant": "success",
-    "commit": "f5d4ce00"
+    "commit": "483f599d"
   },
   {
     "date": "2026-08-25",
@@ -353,7 +353,7 @@
     "tags": [
       "Components"
     ],
-    "commit": "e75b4d38"
+    "commit": "315f4e1b"
   },
   {
     "date": "2026-08-25",
@@ -363,6 +363,6 @@
       "React"
     ],
     "variant": "info",
-    "commit": "a1ee9277"
+    "commit": "8b16a7ea"
   }
 ]
