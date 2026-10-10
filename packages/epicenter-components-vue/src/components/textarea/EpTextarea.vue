@@ -2,6 +2,8 @@
   interface Props {
     autocomplete?: string
     autofocus?: boolean
+    /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
+    autosize?: boolean
     cols?: number
     disabled?: boolean
     id?: string
@@ -19,6 +21,7 @@
   const {
     autocomplete = 'on',
     autofocus = false,
+    autosize = false,
     cols = 20,
     disabled = false,
     id = undefined,
@@ -53,7 +56,7 @@
 </script>
 
 <template>
-  <div class="ep-textarea">
+  <div :class="['ep-textarea', { 'ep-textarea--autosize': autosize }]">
     <textarea
       :id="id"
       v-model="modelValue"

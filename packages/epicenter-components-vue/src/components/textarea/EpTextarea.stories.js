@@ -79,6 +79,12 @@ export default {
         type: 'boolean',
       }
     },
+    autosize: {
+      name: 'autosize',
+      control: {
+        type: 'boolean',
+      }
+    },
     autocomplete: {
       name: 'autocomplete',
       control: {
@@ -131,10 +137,23 @@ Textarea.args = {
   cols: 50,
   readonly: false,
   autofocus: false,
+  autosize: false,
   autocomplete: 'on',
   spellcheck: false,
   wrap: 'soft',
   style: {
     '--ep-textarea-bg-color': 'var(--interface-foreground)',
+  }
+}
+
+export const Autosize = Textarea.bind({})
+
+Autosize.args = {
+  ...Textarea.args,
+  id: 'textarea-autosize',
+  autosize: true,
+  placeholder: 'Grows as you type, then scrolls at the max height',
+  style: {
+    '--ep-textarea-max-height': '10lh',
   }
 }

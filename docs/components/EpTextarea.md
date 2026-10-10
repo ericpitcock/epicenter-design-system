@@ -7,6 +7,7 @@
 |------|-------------|------|---------|
 | `autocomplete` | - | `string` | `-` |
 | `autofocus` | - | `boolean` | `-` |
+| `autosize` | Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. | `boolean` | `-` |
 | `cols` | - | `number` | `-` |
 | `disabled` | - | `boolean` | `-` |
 | `id` | - | `string` | `-` |
@@ -101,6 +102,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   interface Props {
     autocomplete?: string
     autofocus?: boolean
+    /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
+    autosize?: boolean
     cols?: number
     disabled?: boolean
     id?: string
@@ -118,6 +121,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   const {
     autocomplete = 'on',
     autofocus = false,
+    autosize = false,
     cols = 20,
     disabled = false,
     id = undefined,
@@ -152,7 +156,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 </script>
 
 <template>
-  <div class="ep-textarea">
+  <div :class="['ep-textarea', { 'ep-textarea--autosize': autosize }]">
     <textarea
       :id="id"
       v-model="modelValue"
@@ -230,6 +234,22 @@ defaults on its root class, and a declaration on the element beats an inherited 
     // Previously declared but never consumed, so setting it did nothing.
     &:focus-visible {
       border-color: var(--ep-textarea-focus-border-color);
+    }
+  }
+}
+
+// Height follows the content, starting at one line. rows and cols are ignored
+// in this mode, so any floor or ceiling comes from min-height and max-height
+// (border-box, so both include the padding). Dragging the resize
+// handle writes an inline height that stops the growth, hence resize: none.
+// Browsers without field-sizing skip the whole block and keep the rows height.
+@supports (field-sizing: content) {
+  .ep-textarea--autosize {
+    --ep-textarea-height: auto;
+    --ep-textarea-resize: none;
+
+    textarea {
+      field-sizing: content;
     }
   }
 }

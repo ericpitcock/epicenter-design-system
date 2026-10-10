@@ -31,6 +31,10 @@ const meta: Meta<typeof EpTextarea> = {
       control: 'number',
       description: 'Maximum character length'
     },
+    autosize: {
+      control: 'boolean',
+      description: 'Grows with its content; rows and cols are ignored'
+    },
   },
 };
 
@@ -59,6 +63,25 @@ export const Textarea: Story = {
     rows: 4,
     disabled: false,
     required: false,
+    autosize: false,
     maxLength: undefined
   },
+};
+
+export const Autosize: Story = {
+  ...Textarea,
+  args: {
+    ...Textarea.args,
+    autosize: true,
+    placeholder: 'Grows as you type, then scrolls at the max height',
+    className: 'ep-textarea-story--capped',
+  },
+  decorators: [
+    (Story) => (
+      <>
+        <style>{'.ep-textarea-story--capped { --ep-textarea-max-height: 10lh; }'}</style>
+        <Story />
+      </>
+    ),
+  ],
 };

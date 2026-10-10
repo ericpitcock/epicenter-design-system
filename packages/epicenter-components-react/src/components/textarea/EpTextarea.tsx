@@ -5,6 +5,8 @@ export interface EpTextareaProps {
   autoComplete?: 'on' | 'off';
   /** If true, automatically focuses on mount */
   autoFocus?: boolean;
+  /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
+  autosize?: boolean;
   /** Additional CSS classes */
   className?: string;
   /** Number of visible text columns (width) */
@@ -57,6 +59,7 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   minLength,
   readOnly = false,
   autoFocus = false,
+  autosize = false,
   autoComplete = 'on',
   spellCheck = false,
   wrap = 'soft',
@@ -65,8 +68,14 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   onBlur,
   className = '',
 }, ref) => {
+  const computedClasses = [
+    'ep-textarea',
+    autosize && 'ep-textarea--autosize',
+    className,
+  ].filter(Boolean).join(' ');
+
   return (
-    <div className={`ep-textarea${className ? ` ${className}` : ''}`}>
+    <div className={computedClasses}>
       <textarea
         ref={ref}
         id={id}

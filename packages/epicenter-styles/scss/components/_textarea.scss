@@ -50,3 +50,19 @@
     }
   }
 }
+
+// Height follows the content, starting at one line. rows and cols are ignored
+// in this mode, so any floor or ceiling comes from min-height and max-height
+// (border-box, so both include the padding). Dragging the resize
+// handle writes an inline height that stops the growth, hence resize: none.
+// Browsers without field-sizing skip the whole block and keep the rows height.
+@supports (field-sizing: content) {
+  .ep-textarea--autosize {
+    --ep-textarea-height: auto;
+    --ep-textarea-resize: none;
+
+    textarea {
+      field-sizing: content;
+    }
+  }
+}
