@@ -92,7 +92,8 @@ index, it carries a "do not edit directly" header.
 
 The icons are Hugeicons Pro Stroke Standard: licensed per seat, not
 redistributable. So `epicenter-icons-vue` and `epicenter-icons-react` publish
-only `bin/generate.mjs`, `base.scss`, `README.md` and `package.json`; consumers
+only `bin/generate.mjs`, `bin/fingerprints.mjs`, `base.scss`, `README.md` and
+`package.json`; consumers
 install `@hugeicons-pro/core-stroke-standard` under their own license and run
 the generator. The `files` whitelist is what keeps the ~12,000 generated files
 in `packages/epicenter-icons-*` (from the root `postinstall`) out of the
@@ -104,7 +105,8 @@ Before publishing either icon package, confirm the tarball:
 cd packages/epicenter-icons-vue && npm pack --dry-run
 ```
 
-It must list exactly four files. Anything more means artwork would ship.
+It must list exactly five files. Anything more means artwork would ship.
+`bin/fingerprints.mjs` must be identical in both icon packages.
 
 `base.scss` in those packages is a gitignored copy of
 `packages/epicenter-icons/base.scss`. `npm run icons:generate` at the root
@@ -123,9 +125,9 @@ There is **no unit test suite** — Storybook is the validation environment.
    npm pack --dry-run
    ```
    Expect: styles → `dist/` only; both component packages → `dist/` only, with
-   **no `.vue`/`.tsx` source and no `.stories.*`**; icon packages → exactly 4
-   files (`README.md`, `base.scss`, `bin/generate.mjs`, `package.json`), never
-   any icon artwork.
+   **no `.vue`/`.tsx` source and no `.stories.*`**; icon packages → exactly 5
+   files (`README.md`, `base.scss`, `bin/generate.mjs`, `bin/fingerprints.mjs`,
+   `package.json`), never any icon artwork.
 5. Visual: `npm run storybook` (Vue, :6006) / `npm run storybook:react` (:6007)
    and look at whatever changed.
 

@@ -16,10 +16,12 @@ your own license and generate the components from it.
    npm config set //npm.hugeicons.com/:_authToken=<license key>
    ```
 
-2. Install both packages:
+2. Install both packages, pinning the Pro package to an exact version (see
+   [Artwork changes](#artwork-changes)):
 
    ```bash
-   npm install @ericpitcock/epicenter-icons-vue @hugeicons-pro/core-stroke-standard
+   npm install @ericpitcock/epicenter-icons-vue
+   npm install --save-exact @hugeicons-pro/core-stroke-standard
    ```
 
 3. Generate the components from your project's `postinstall`, so every fresh
@@ -40,6 +42,35 @@ your own license and generate the components from it.
 Icon names are Hugeicons' names without the `Icon` suffix (`ArrowRight01Icon`
 becomes `ArrowRight01`). A few older names, such as `Num3dMove`, are kept as
 aliases of the current icon.
+
+## Artwork changes
+
+The components are built from whatever version of the Pro package is
+installed, so when Hugeicons redraws an icon, your app picks it up on the next
+install. Usually that's fine. It isn't when the redraw interacts with a custom
+size or stroke width, as when `MoreVertical`'s dots became circles and merged
+into a bar at a stroke of 4.
+
+So each run records a fingerprint of every icon your project uses in
+`epicenter-icons.lock.json`, in the project root, and compares against it next
+time. That covers the icons your own code imports and the ones
+`@ericpitcock/epicenter-components-*` uses internally. The file holds hashes
+only, never artwork. **Commit it.**
+
+When a fingerprint changes, the generator names the icon:
+
+```
+epicenter-icons-vue: artwork changed for 1 icon this project uses (@hugeicons-pro/core-stroke-standard 4.2.3 → 4.3.4):
+    UserCircle02
+  Check how it renders, especially at custom sizes or stroke widths, then commit epicenter-icons.lock.json.
+```
+
+and the lock file's diff shows the same thing in review. To make artwork change
+only when you choose, pin the Pro package to an exact version (`"4.3.4"`, not
+`"^4.3.4"`) and bump it deliberately.
+
+In CI, `epicenter-icons-vue --check` reports without updating the file
+and exits non-zero if it is out of date.
 
 ## Usage
 

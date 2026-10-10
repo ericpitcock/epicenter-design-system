@@ -8,17 +8,28 @@
  * with its own license and runs this script to compile it into Epicenter's
  * components:
  *
- *   npx epicenter-icons-react [--out <dir>]
+ *   npx epicenter-icons-react [--out <dir>] [--project <dir>] [--check]
  *
  * By default the components are written to this package's icons/ directory,
  * where the `./*` export resolves
  * `@ericpitcock/epicenter-icons-react/ArrowRight01`. Run it from the consuming
  * project's `postinstall` so a fresh install always regenerates them.
+ *
+ * Each run also compares the artwork of the icons the project imports with
+ * the project's epicenter-icons.lock.json and names any that changed (see
+ * fingerprints.mjs). `--check` reports without updating the lock file and
+ * exits non-zero when it is out of date, for CI.
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import {
+  fingerprint,
+  readSourceVersion,
+  reportArtworkChanges,
+} from './fingerprints.mjs'
 
 const SOURCE = '@hugeicons-pro/core-stroke-standard'
 const ICON_FILE = /^([A-Z][A-Za-z0-9]*)Icon\.js$/
@@ -74,7 +85,12 @@ const packageDir = path.resolve(
 
 const parseArgs = argv => {
   const outIndex = argv.indexOf('--out')
+  const projectIndex = argv.indexOf('--project')
   return {
+    check: argv.includes('--check'),
+    projectDir: projectIndex === -1
+      ? process.cwd()
+      : path.resolve(argv[projectIndex + 1] ?? ''),
     // Never the package root: npm always packs root files named LICENSE*,
     // and Hugeicons has an icon called License, so its artwork would publish.
     outDir: outIndex === -1
@@ -154,7 +170,7 @@ const renderAlias = (legacy, target) =>
   `export { ${target} as ${legacy} } from './${target}.jsx';\n`
 
 const run = async () => {
-  const { outDir } = parseArgs(process.argv.slice(2))
+  const { check, outDir, projectDir } = parseArgs(process.argv.slice(2))
   const sourceDir = findSourceDir()
 
   await mkdir(outDir, { recursive: true })
@@ -162,7 +178,7 @@ const run = async () => {
   await Promise.all(stale.map(file => rm(path.join(outDir, file))))
 
   const files = (await readdir(sourceDir)).filter(file => ICON_FILE.test(file))
-  const names = new Set()
+  const fingerprints = new Map()
 
   await Promise.all(
     files.map(async file => {
@@ -170,14 +186,15 @@ const run = async () => {
       const { default: icon } = await import(
         pathToFileURL(path.join(sourceDir, file))
       )
-      names.add(name)
+      fingerprints.set(name, fingerprint(icon))
       await writeFile(path.join(outDir, `${name}.jsx`), renderComponent(name, icon))
       await writeFile(path.join(outDir, `${name}.d.ts`), renderTypes(name))
     }),
   )
 
   const aliases = Object.entries(LEGACY_NAMES).filter(
-    ([legacy, target]) => names.has(target) && !names.has(legacy),
+    ([legacy, target]) =>
+      fingerprints.has(target) && !fingerprints.has(legacy),
   )
 
   await Promise.all(
@@ -190,10 +207,24 @@ const run = async () => {
     }),
   )
 
+  for (const [legacy, target] of aliases) {
+    fingerprints.set(legacy, fingerprints.get(target))
+  }
+
   console.log(
-    `epicenter-icons-react: generated ${names.size} icons and ` +
+    `epicenter-icons-react: generated ${files.length} icons and ` +
       `${aliases.length} legacy aliases from ${SOURCE} into ${outDir}`,
   )
+
+  const ok = await reportArtworkChanges({
+    projectDir,
+    source: SOURCE,
+    version: await readSourceVersion(sourceDir),
+    fingerprints,
+    check,
+    log: message => console.log(`epicenter-icons-react: ${message}`),
+  })
+  if (!ok) process.exitCode = 1
 }
 
 run().catch(error => {
