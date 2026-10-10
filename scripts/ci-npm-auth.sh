@@ -40,13 +40,19 @@ fi
 # Hugeicons Pro, the source of the icon artwork, is licensed per seat and lives
 # on Hugeicons' own registry. Same pattern: a token in the environment (CI) is
 # written to the user config; otherwise the developer's own config must have one.
+#
+# The check asks the registry rather than reading the key: npm refuses to print
+# an _authToken ("option is protected"), so `npm config get` can't tell a set
+# key from a missing one, and a lookup also catches an expired key.
 HUGEICONS_REGISTRY="https://npm.hugeicons.com/"
 
 if [ -n "${HUGEICONS_NPM_TOKEN:-}" ]; then
   npm config set @hugeicons-pro:registry="$HUGEICONS_REGISTRY"
   npm config set "//npm.hugeicons.com/:_authToken=${HUGEICONS_NPM_TOKEN}"
   echo "ci-npm-auth: npm user config has the Hugeicons Pro license key"
-elif [ -z "$(npm config get //npm.hugeicons.com/:_authToken 2>/dev/null | grep -v '^undefined$' || true)" ]; then
+elif npm view @hugeicons-pro/core-stroke-standard name --registry="$HUGEICONS_REGISTRY" >/dev/null 2>&1; then
+  echo "ci-npm-auth: HUGEICONS_NPM_TOKEN unset, but the existing Hugeicons Pro key works — leaving it alone"
+else
   echo "ci-npm-auth: no Hugeicons Pro license key found" >&2
   echo "  @hugeicons-pro/core-stroke-standard will 401, and no icons can be generated." >&2
   echo "  CI: set HUGEICONS_NPM_TOKEN (Netlify UI, or the deploy hook's exports)." >&2
