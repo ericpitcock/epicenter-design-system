@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onMounted, onUpdated, ref, useTemplateRef } from 'vue'
+  import { onMounted, onUpdated, ref, useId, useTemplateRef } from 'vue'
 
   type OverlayType = 'modal' | 'toast'
 
@@ -15,7 +15,13 @@
 
   const modelValue = defineModel<boolean>({ default: false })
 
-  defineOptions({ name: 'EpOverlay' })
+  // The root is a Teleport, which cannot take attributes, so they are passed
+  // to the <dialog> by hand — that is where aria-label and friends belong.
+  defineOptions({ name: 'EpOverlay', inheritAttrs: false })
+
+  // A header names the dialog for assistive tech, so a titled dialog is
+  // announced by its title without the consumer wiring aria-labelledby.
+  const headerId = `ep-dialog-header-${useId()}`
 
   const dialog = useTemplateRef<HTMLDialogElement>('dialog')
   const lastOpenState = ref<boolean | null>(null)
@@ -86,11 +92,14 @@
       :class="['ep-dialog', { 'ep-dialog--panel': $slots.header || $slots.footer }]"
       role="dialog"
       :aria-modal="type === 'modal' ? 'true' : undefined"
+      :aria-labelledby="$slots.header ? headerId : undefined"
+      v-bind="$attrs"
       @click.self="onBackdropClick"
       @close="onClose"
     >
       <header
         v-if="$slots.header"
+        :id="headerId"
         class="ep-dialog__header"
       >
         <!-- @slot Title row, e.g. an <h2> -->

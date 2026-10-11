@@ -23,11 +23,16 @@ This component does not use props, events, slots.
   const { theme, toggleTheme } = useTheme()
 
   const iconComponent = computed(() => theme.value === 'dark' ? Sun02 : Moon02)
+
+  // Icon-only, so the label says what pressing it will do rather than what the
+  // theme is now.
+  const label = computed(() => `Switch to ${theme.value === 'dark' ? 'light' : 'dark'} theme`)
 </script>
 
 <template>
   <ep-button
-    title="Toggle theme"
+    :aria-label="label"
+    :title="label"
     @click="toggleTheme"
   >
     <template #icon-left>

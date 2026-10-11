@@ -1,7 +1,7 @@
-import React, { ReactNode, useEffect, useRef } from 'react'
+import React, { DialogHTMLAttributes, ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-export interface EpOverlayProps {
+export interface EpOverlayProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'children' | 'onClose' | 'open' | 'role'> {
   /**
    * If true, clicking the backdrop will close the overlay.
    * @default true
@@ -43,9 +43,13 @@ export const EpOverlay: React.FC<EpOverlayProps> = ({
   backdropClose = true,
   header,
   footer,
-  children
+  children,
+  ...rest
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  // A header names the dialog for assistive tech, so a titled dialog is
+  // announced by its title without the consumer wiring aria-labelledby.
+  const headerId = `ep-dialog-header-${useId()}`
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -87,10 +91,12 @@ export const EpOverlay: React.FC<EpOverlayProps> = ({
       className={`ep-dialog${isPanel ? ' ep-dialog--panel' : ''}`}
       role="dialog"
       aria-modal={type === 'modal' ? 'true' : undefined}
+      aria-labelledby={header != null ? headerId : undefined}
+      {...rest}
       onClick={handleBackdropClick}
       onClose={handleClose}
     >
-      {header != null && <header className="ep-dialog__header">{header}</header>}
+      {header != null && <header id={headerId} className="ep-dialog__header">{header}</header>}
       {children}
       {footer != null && <footer className="ep-dialog__footer">{footer}</footer>}
     </dialog>,
