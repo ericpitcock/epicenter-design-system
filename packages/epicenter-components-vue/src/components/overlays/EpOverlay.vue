@@ -4,22 +4,16 @@
   type OverlayType = 'modal' | 'toast'
 
   interface Props {
-    autoDismiss?: boolean
     backdropClose?: boolean
-    duration?: number
-    modelValue?: boolean
     type?: OverlayType
   }
 
   const {
     backdropClose = true,
-    modelValue = false,
     type = 'modal',
   } = defineProps<Props>()
 
-  const emit = defineEmits<{
-    'update:modelValue': [value: boolean]
-  }>()
+  const modelValue = defineModel<boolean>({ default: false })
 
   defineOptions({ name: 'EpOverlay' })
 
@@ -29,11 +23,11 @@
   const syncDialogState = (): void => {
     if (!dialog.value) return
 
-    if (lastOpenState.value === modelValue) return
+    if (lastOpenState.value === modelValue.value) return
 
-    lastOpenState.value = modelValue
+    lastOpenState.value = modelValue.value
 
-    if (modelValue === true) {
+    if (modelValue.value) {
       if (type === 'modal') {
         dialog.value.showModal()
       } else {
@@ -50,8 +44,16 @@
   const onBackdropClick = (): void => {
     if (!backdropClose) return
 
-    emit('update:modelValue', false)
     dialog.value?.close()
+  }
+
+  // Every way a dialog can close funnels through here: Escape (the browser
+  // closes a modal natively), a backdrop click, or a `method="dialog"` form.
+  // Without it the model stayed `true` after Escape, so setting it `true`
+  // again changed nothing and the dialog could never be reopened.
+  const onClose = (): void => {
+    lastOpenState.value = false
+    modelValue.value = false
   }
 
   /*
@@ -81,13 +83,28 @@
   <Teleport to="body">
     <dialog
       ref="dialog"
-      class="ep-dialog"
+      :class="['ep-dialog', { 'ep-dialog--panel': $slots.header || $slots.footer }]"
       role="dialog"
       :aria-modal="type === 'modal' ? 'true' : undefined"
       @click.self="onBackdropClick"
+      @close="onClose"
     >
+      <header
+        v-if="$slots.header"
+        class="ep-dialog__header"
+      >
+        <!-- @slot Title row, e.g. an <h2> -->
+        <slot name="header" />
+      </header>
       <!-- @slot Content to display inside the overlay dialog -->
       <slot />
+      <footer
+        v-if="$slots.footer"
+        class="ep-dialog__footer"
+      >
+        <!-- @slot Action row, end-aligned -->
+        <slot name="footer" />
+      </footer>
     </dialog>
   </Teleport>
 </template>

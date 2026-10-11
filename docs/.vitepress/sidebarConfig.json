@@ -30,6 +30,10 @@
       "link": "/components/EpButton"
     },
     {
+      "text": "EpCard",
+      "link": "/components/EpCard"
+    },
+    {
       "text": "EpCarousel",
       "link": "/components/EpCarousel"
     },
@@ -206,6 +210,10 @@
       "link": "/components/EpPagination"
     },
     {
+      "text": "EpProgressBar",
+      "link": "/components/EpProgressBar"
+    },
+    {
       "text": "EpRadio",
       "link": "/components/EpRadio"
     },
@@ -220,6 +228,10 @@
     {
       "text": "EpSearchTypeahead",
       "link": "/components/EpSearchTypeahead"
+    },
+    {
+      "text": "EpSegmentedControl",
+      "link": "/components/EpSegmentedControl"
     },
     {
       "text": "EpSelect",
@@ -280,6 +292,10 @@
     {
       "text": "EpTimeline",
       "link": "/components/EpTimeline"
+    },
+    {
+      "text": "EpToast",
+      "link": "/components/EpToast"
     },
     {
       "text": "EpToggle",

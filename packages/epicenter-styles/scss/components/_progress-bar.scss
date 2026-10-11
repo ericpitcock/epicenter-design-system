@@ -1,0 +1,86 @@
+.ep-progress-bar {
+  // Box
+  --ep-progress-bar-width: 100%;
+  --ep-progress-bar-height: 0.6rem;
+
+  // Surface
+  --ep-progress-bar-bg-color: var(--border-color);
+  --ep-progress-bar-fill-bg-color: var(--primary-color);
+
+  // Border
+  --ep-progress-bar-border-radius: var(--border-radius--full);
+
+  // Effect. The component writes --ep-progress-bar-fill-scale inline from
+  // value / max; it is declared here so the root block stays the complete list.
+  --ep-progress-bar-fill-scale: 0;
+  --ep-progress-bar-fill-transition: transform var(--duration--default) var(--ease--out);
+  --ep-progress-bar-indeterminate-width: 40%;
+  --ep-progress-bar-indeterminate-duration: 1.4s;
+  --ep-progress-bar-indeterminate-opacity: 0.5;
+
+  position: relative;
+  overflow: hidden;
+  width: var(--ep-progress-bar-width);
+  height: var(--ep-progress-bar-height);
+  border-radius: var(--ep-progress-bar-border-radius);
+  background: var(--ep-progress-bar-bg-color);
+
+  &__fill {
+    position: absolute;
+    border-radius: inherit;
+    background: var(--ep-progress-bar-fill-bg-color);
+    inset: 0;
+    // scale, not width: a transform never triggers layout, so a bar updated
+    // many times a second stays off the main thread's layout work.
+    transform: scaleX(var(--ep-progress-bar-fill-scale));
+    transform-origin: left;
+    transition: var(--ep-progress-bar-fill-transition);
+  }
+
+  &--small {
+    --ep-progress-bar-height: 0.4rem;
+  }
+
+  &--large {
+    --ep-progress-bar-height: 1rem;
+  }
+
+  &--success {
+    --ep-progress-bar-fill-bg-color: var(--status-success-color);
+  }
+
+  &--warning {
+    --ep-progress-bar-fill-bg-color: var(--status-warning-color);
+  }
+
+  &--danger {
+    --ep-progress-bar-fill-bg-color: var(--status-danger-color);
+  }
+
+  &--indeterminate &__fill {
+    width: var(--ep-progress-bar-indeterminate-width);
+    animation: ep-progress-bar-indeterminate var(--ep-progress-bar-indeterminate-duration) var(--ease--in-out) infinite;
+    transform: none;
+    transition: none;
+  }
+
+  // A sweeping bar is motion for its own sake. Hold it still at partial
+  // opacity: still reads as "working", without the movement.
+  @media (prefers-reduced-motion: reduce) {
+    &--indeterminate &__fill {
+      width: auto;
+      animation: none;
+      opacity: var(--ep-progress-bar-indeterminate-opacity);
+    }
+  }
+}
+
+@keyframes ep-progress-bar-indeterminate {
+  0% {
+    translate: -100% 0;
+  }
+
+  100% {
+    translate: 250% 0;
+  }
+}

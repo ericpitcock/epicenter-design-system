@@ -4,6 +4,7 @@ export { EpDivider } from './components/divider/EpDivider';
 export { EpStatusIndicator } from './components/status-indicator/EpStatusIndicator';
 export { EpItemCount } from './components/item-count/EpItemCount';
 export { EpLoadingState } from './components/loading-state/EpLoadingState';
+export { EpProgressBar } from './components/progress-bar/EpProgressBar';
 export { EpColorRandomizer } from './components/color-randomizer/EpColorRandomizer';
 
 // Layout
@@ -17,12 +18,14 @@ export { EpicenterLogo } from './components/logo/EpicenterLogo';
 export { EpImage } from './components/image/EpImage';
 export { EpLazyImage } from './components/lazy-image/EpLazyImage';
 export { EpBrowserFrame } from './components/browser-frame/EpBrowserFrame';
+export { EpCard } from './components/card/EpCard';
 
 // Form Inputs
 export { EpCheckbox } from './components/checkbox/EpCheckbox';
 export { EpRadio } from './components/radio/EpRadio';
 export { EpToggle } from './components/toggle/EpToggle';
 export { EpToggleButton } from './components/toggle-button/EpToggleButton';
+export { EpSegmentedControl } from './components/segmented-control/EpSegmentedControl';
 export { EpFieldset } from './components/fieldset/EpFieldset';
 export { EpTextarea } from './components/textarea/EpTextarea';
 export { EpInput } from './components/input/EpInput';
@@ -43,6 +46,7 @@ export { EpEmptyState } from './components/empty-state/EpEmptyState';
 export { EpTooltip } from './components/tooltip/EpTooltip';
 export { EpNotification } from './components/notification/EpNotification';
 export { EpNotifications } from './components/notification/EpNotifications';
+export { EpToast } from './components/toast/EpToast';
 
 // Overlays
 export { EpOverlay } from './components/overlay/EpOverlay';
@@ -180,3 +184,7 @@ export type { EpThemeToggleProps } from './components/theme-toggle/EpThemeToggle
 export type { EpColorRandomizerProps } from './components/color-randomizer/EpColorRandomizer';
 export type { EpInlineEditProps } from './components/inline-edit/EpInlineEdit';
 export type { EpLazyImageProps } from './components/lazy-image/EpLazyImage';
+export type { EpCardProps } from './components/card/EpCard';
+export type { EpProgressBarProps } from './components/progress-bar/EpProgressBar';
+export type { EpSegmentedControlProps, EpSegmentedOption } from './components/segmented-control/EpSegmentedControl';
+export type { EpToastProps, EpToastPlacement } from './components/toast/EpToast';

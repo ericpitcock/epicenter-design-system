@@ -1,6 +1,17 @@
+import type { Component } from 'vue'
+
 /** Option for EpSelect and pagination page-size dropdowns */
 export interface SelectOption {
   disabled?: boolean
+  label: string
+  value: string | number
+}
+
+/** Option for EpSegmentedControl */
+export interface SegmentedOption {
+  disabled?: boolean
+  /** Icon component rendered before the label, e.g. an epicenter-icons-vue import */
+  icon?: Component
   label: string
   value: string | number
 }

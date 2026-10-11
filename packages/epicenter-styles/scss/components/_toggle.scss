@@ -32,7 +32,7 @@
   --ep-toggle-transition: var(--duration--fast) ease;
 
   position: relative;
-  display: flex;
+  display: inline-flex;
   height: var(--ep-toggle-height);
   align-items: center;
   border-radius: var(--ep-toggle-border-radius);
@@ -45,6 +45,8 @@
     position: relative;
     width: var(--ep-toggle-track-width);
     height: var(--ep-toggle-track-height);
+    box-sizing: border-box;
+    flex: none;
     border: var(--ep-toggle-border-width) solid var(--ep-toggle-track-border-color);
     border-radius: var(--ep-toggle-border-radius);
     background-color: var(--ep-toggle-track-bg-color);
@@ -60,6 +62,26 @@
     border-radius: var(--ep-toggle-border-radius);
     background-color: var(--ep-toggle-thumb-bg-color);
     transition: transform var(--ep-toggle-transition);
+  }
+
+  // Sizes reassign the box properties declared above; the thumb travel is
+  // always track width minus thumb size minus both insets.
+  &--small {
+    --ep-toggle-height: 1.6rem;
+    --ep-toggle-gap: 0.8rem;
+    --ep-toggle-track-width: 2.8rem;
+    --ep-toggle-thumb-size: 1.2rem;
+    --ep-toggle-thumb-offset: 1.2rem;
+    --ep-toggle-label-font-size: var(--font-size--xsmall);
+  }
+
+  &--large {
+    --ep-toggle-height: 2.4rem;
+    --ep-toggle-gap: 1.2rem;
+    --ep-toggle-track-width: 4.4rem;
+    --ep-toggle-thumb-size: 2rem;
+    --ep-toggle-thumb-offset: 2rem;
+    --ep-toggle-label-font-size: var(--font-size--default);
   }
 
   &--active {

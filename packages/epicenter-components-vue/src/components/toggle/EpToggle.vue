@@ -6,7 +6,7 @@
     disabled?: boolean
     /** If true, shows the toggle in the active/on state. */
     isActive?: boolean
-    /** Label text displayed next to the toggle. */
+    /** Label text displayed next to the toggle. It is also the switch's accessible name. */
     label?: string
     /** The size variant of the toggle. */
     size?: 'small' | 'default' | 'large'
@@ -16,6 +16,7 @@
     disabled = false,
     isActive = false,
     label = '',
+    size = 'default',
   } = defineProps<Props>()
 
   const emit = defineEmits<{
@@ -26,27 +27,38 @@
 
   const classes = computed(() => {
     return {
+      [`ep-toggle--${size}`]: size !== 'default',
       'ep-toggle--active': isActive,
       'ep-toggle--disabled': disabled,
     }
   })
 
-  const toggle = (): void => {
+  // A native <button> brings focus, Enter and Space with it; role="switch"
+  // plus aria-checked is what tells assistive tech it is an on/off control
+  // rather than a command.
+  const onToggle = (): void => {
     if (disabled) return
     emit('toggle')
   }
 </script>
 
 <template>
-  <div
+  <button
+    type="button"
+    role="switch"
+    :aria-checked="isActive"
+    :disabled="disabled"
     :class="['ep-toggle', classes]"
-    @click="toggle"
+    @click="onToggle"
   >
-    <div class="ep-toggle__track">
-      <div class="ep-toggle__thumb" />
-    </div>
-    <div class="ep-toggle__label">
+    <span class="ep-toggle__track">
+      <span class="ep-toggle__thumb" />
+    </span>
+    <span
+      v-if="label"
+      class="ep-toggle__label"
+    >
       {{ label }}
-    </div>
-  </div>
+    </span>
+  </button>
 </template>

@@ -7,7 +7,7 @@
 |------|-------------|------|---------|
 | `disabled` | If true, disables the toggle interaction. | `boolean` | `-` |
 | `isActive` | If true, shows the toggle in the active/on state. | `boolean` | `-` |
-| `label` | Label text displayed next to the toggle. | `string` | `-` |
+| `label` | Label text displayed next to the toggle. It is also the switch's accessible name. | `string` | `-` |
 | `size` | The size variant of the toggle. | `union` | `-` |
 
 ## Events
@@ -101,7 +101,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     disabled?: boolean
     /** If true, shows the toggle in the active/on state. */
     isActive?: boolean
-    /** Label text displayed next to the toggle. */
+    /** Label text displayed next to the toggle. It is also the switch's accessible name. */
     label?: string
     /** The size variant of the toggle. */
     size?: 'small' | 'default' | 'large'
@@ -111,6 +111,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     disabled = false,
     isActive = false,
     label = '',
+    size = 'default',
   } = defineProps<Props>()
 
   const emit = defineEmits<{
@@ -121,29 +122,40 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   const classes = computed(() => {
     return {
+      [`ep-toggle--${size}`]: size !== 'default',
       'ep-toggle--active': isActive,
       'ep-toggle--disabled': disabled,
     }
   })
 
-  const toggle = (): void => {
+  // A native <button> brings focus, Enter and Space with it; role="switch"
+  // plus aria-checked is what tells assistive tech it is an on/off control
+  // rather than a command.
+  const onToggle = (): void => {
     if (disabled) return
     emit('toggle')
   }
 </script>
 
 <template>
-  <div
+  <button
+    type="button"
+    role="switch"
+    :aria-checked="isActive"
+    :disabled="disabled"
     :class="['ep-toggle', classes]"
-    @click="toggle"
+    @click="onToggle"
   >
-    <div class="ep-toggle__track">
-      <div class="ep-toggle__thumb" />
-    </div>
-    <div class="ep-toggle__label">
+    <span class="ep-toggle__track">
+      <span class="ep-toggle__thumb" />
+    </span>
+    <span
+      v-if="label"
+      class="ep-toggle__label"
+    >
       {{ label }}
-    </div>
-  </div>
+    </span>
+  </button>
 </template>
 
 ```
@@ -185,7 +197,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-toggle-transition: var(--duration--fast) ease;
 
   position: relative;
-  display: flex;
+  display: inline-flex;
   height: var(--ep-toggle-height);
   align-items: center;
   border-radius: var(--ep-toggle-border-radius);
@@ -198,6 +210,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
     position: relative;
     width: var(--ep-toggle-track-width);
     height: var(--ep-toggle-track-height);
+    box-sizing: border-box;
+    flex: none;
     border: var(--ep-toggle-border-width) solid var(--ep-toggle-track-border-color);
     border-radius: var(--ep-toggle-border-radius);
     background-color: var(--ep-toggle-track-bg-color);
@@ -213,6 +227,26 @@ defaults on its root class, and a declaration on the element beats an inherited 
     border-radius: var(--ep-toggle-border-radius);
     background-color: var(--ep-toggle-thumb-bg-color);
     transition: transform var(--ep-toggle-transition);
+  }
+
+  // Sizes reassign the box properties declared above; the thumb travel is
+  // always track width minus thumb size minus both insets.
+  &--small {
+    --ep-toggle-height: 1.6rem;
+    --ep-toggle-gap: 0.8rem;
+    --ep-toggle-track-width: 2.8rem;
+    --ep-toggle-thumb-size: 1.2rem;
+    --ep-toggle-thumb-offset: 1.2rem;
+    --ep-toggle-label-font-size: var(--font-size--xsmall);
+  }
+
+  &--large {
+    --ep-toggle-height: 2.4rem;
+    --ep-toggle-gap: 1.2rem;
+    --ep-toggle-track-width: 4.4rem;
+    --ep-toggle-thumb-size: 2rem;
+    --ep-toggle-thumb-offset: 2rem;
+    --ep-toggle-label-font-size: var(--font-size--default);
   }
 
   &--active {

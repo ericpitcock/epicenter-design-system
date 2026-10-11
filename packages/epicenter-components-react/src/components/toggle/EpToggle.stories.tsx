@@ -1,6 +1,7 @@
 import { EpToggle } from '@ericpitcock/epicenter-components-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
+
 import { centeredSurface } from '../../../storybook/helpers/decorators';
 
 const meta: Meta<typeof EpToggle> = {
@@ -48,5 +49,34 @@ export const Toggle: Story = {
     disabled: false,
     label: 'Enable notifications',
     size: 'default',
+  },
+};
+
+// Each size, wired to its own state. Tab to a switch and press Space or
+// Enter: it is a native button with role="switch", so the keyboard and
+// aria-checked come for free.
+export const Sizes: Story = {
+  render: () => {
+    const [state, setState] = useState<Record<string, boolean>>({
+      small: true,
+      default: false,
+      large: true,
+    });
+    const sizes = ['small', 'default', 'large'] as const;
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.6rem' }}>
+        {sizes.map(size => (
+          <EpToggle
+            key={size}
+            size={size}
+            label={size}
+            isActive={state[size]}
+            onToggle={() => setState(s => ({ ...s, [size]: !s[size] }))}
+          />
+        ))}
+        <EpToggle label="disabled" isActive disabled />
+      </div>
+    );
   },
 };

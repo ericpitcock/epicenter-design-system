@@ -78,6 +78,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
+  import Cancel01 from '@ericpitcock/epicenter-icons-vue/Cancel01'
   import { useTimeAgo } from '@vueuse/core'
 
   import EpButton from '../button/EpButton.vue'
@@ -114,10 +115,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
       </div>
       <ep-button
         class="ep-button-var--ghost"
+        aria-label="Dismiss notification"
         @click.stop="dismissNotification"
       >
         <template #icon-right>
-          close icon
+          <cancel01 />
         </template>
       </ep-button>
     </div>

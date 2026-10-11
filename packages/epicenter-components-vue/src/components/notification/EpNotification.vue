@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Cancel01 from '@ericpitcock/epicenter-icons-vue/Cancel01'
   import { useTimeAgo } from '@vueuse/core'
 
   import EpButton from '../button/EpButton.vue'
@@ -35,10 +36,11 @@
       </div>
       <ep-button
         class="ep-button-var--ghost"
+        aria-label="Dismiss notification"
         @click.stop="dismissNotification"
       >
         <template #icon-right>
-          close icon
+          <cancel01 />
         </template>
       </ep-button>
     </div>

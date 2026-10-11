@@ -84,14 +84,14 @@
   }
 
   @include hover {
-    &:not([class$='--selected']):not(.ep-button--disabled):hover {
+    &:not([class*='--selected']):not(.ep-button--disabled):hover {
       border-color: var(--ep-button-hover-border-color);
       background: var(--ep-button-hover-bg-color);
       color: var(--ep-button-hover-text-color);
     }
   }
 
-  &:not([class$='--selected']):active {
+  &:not([class*='--selected']):active {
     border-color: var(--ep-button-active-border-color);
     background: var(--ep-button-active-bg-color);
     color: var(--ep-button-active-text-color);

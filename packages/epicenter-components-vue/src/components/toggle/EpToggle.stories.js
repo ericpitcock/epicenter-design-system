@@ -1,6 +1,7 @@
 import { EpToggle } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredSurface } from '@sb/helpers/decorators.js'
+import { reactive } from 'vue'
 
 export default {
   title: 'Components/Toggle',
@@ -42,3 +43,30 @@ Toggle.args = {
   label: 'Toggle',
   size: 'default'
 }
+// Each size, wired to its own state. Tab to a switch and press Space or
+// Enter: it is a native button with role="switch", so the keyboard and
+// aria-checked come for free.
+export const Sizes = () => ({
+  components: { EpToggle },
+  setup() {
+    const state = reactive({ small: true, default: false, large: true })
+    return { state }
+  },
+  template: `
+    <div style="display: flex; flex-direction: column; gap: 1.6rem;">
+      <ep-toggle
+        v-for="size in ['small', 'default', 'large']"
+        :key="size"
+        :size="size"
+        :label="size"
+        :is-active="state[size]"
+        @toggle="state[size] = !state[size]"
+      />
+      <ep-toggle
+        label="disabled"
+        is-active
+        disabled
+      />
+    </div>
+  `
+})

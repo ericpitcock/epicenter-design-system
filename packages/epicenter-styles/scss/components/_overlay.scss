@@ -13,12 +13,65 @@
   --ep-overlay-translate-y: -50%;
   --ep-overlay-backdrop-bg-color: var(--overlay-color);
 
-  position: absolute;
+  // Panel: applied only when a header or footer slot is used, so dialogs that
+  // bring their own content box keep rendering exactly as before.
+  --ep-overlay-width: min(48rem, calc(100vw - var(--space--8)));
+  --ep-overlay-max-height: calc(100dvh - var(--space--8));
+  --ep-overlay-padding: var(--space--6);
+  --ep-overlay-gap: var(--space--5);
+  --ep-overlay-bg-color: var(--interface-surface);
+  --ep-overlay-text-color: var(--text-color);
+  --ep-overlay-border-width: var(--border-width--hairline);
+  --ep-overlay-border-style: solid;
+  --ep-overlay-border-color: var(--border-color);
+  --ep-overlay-border-radius: var(--border-radius--large);
+  --ep-overlay-shadow: var(--shadow--modal);
+  --ep-overlay-header-font-size: var(--font-size--large);
+  --ep-overlay-header-font-variation-settings: var(--font-weight--semi-bold);
+  --ep-overlay-footer-gap: var(--space--3);
+
+  // fixed, not absolute: the dialog is teleported to <body>, so absolute
+  // resolved against the initial containing block and a dialog opened on a
+  // scrolled page landed off screen, up where the page started.
+  position: fixed;
   top: var(--ep-overlay-top);
   right: var(--ep-overlay-right);
   bottom: var(--ep-overlay-bottom);
   left: var(--ep-overlay-left);
   transform: translate(var(--ep-overlay-translate-x), var(--ep-overlay-translate-y));
+
+  &--panel {
+    display: none;
+    overflow: auto;
+    width: var(--ep-overlay-width);
+    max-height: var(--ep-overlay-max-height);
+    flex-direction: column;
+    padding: var(--ep-overlay-padding);
+    border-width: var(--ep-overlay-border-width);
+    border-style: var(--ep-overlay-border-style);
+    border-color: var(--ep-overlay-border-color);
+    border-radius: var(--ep-overlay-border-radius);
+    background: var(--ep-overlay-bg-color);
+    box-shadow: var(--ep-overlay-shadow);
+    color: var(--ep-overlay-text-color);
+    gap: var(--ep-overlay-gap);
+
+    &[open] {
+      display: flex;
+    }
+  }
+
+  &__header {
+    font-size: var(--ep-overlay-header-font-size);
+    font-variation-settings: var(--ep-overlay-header-font-variation-settings);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ep-overlay-footer-gap);
+  }
 
   &::backdrop {
     background: var(--ep-overlay-backdrop-bg-color);

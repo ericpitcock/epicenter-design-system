@@ -1,39 +1,49 @@
 .ep-button-group {
   --ep-button-group-margin-inline-start: calc(var(--border-width--hairline) * -1);
-  --ep-button-group-selected-text-color: var(--text-color--loud);
   --ep-button-group-text-color: var(--text-color--subtle);
   display: flex;
 
+  // A button is either a direct child of the group (EpSegmentedControl) or
+  // wrapped one level deep (e.g. by an EpTooltip), so every rule names both.
+  // The old selectors only reached the wrapped case.
+
+  // Neighbours overlap by one border, so the seam between two buttons is a
+  // single line rather than two.
+  > .ep-button:not(:first-child),
   > :not(:first-child) .ep-button {
+    border-end-start-radius: 0;
+    border-start-start-radius: 0;
     margin-inline-start: var(--ep-button-group-margin-inline-start);
   }
 
-  > :first-child .ep-button {
-    border-bottom-right-radius: 0;
-    border-top-right-radius: 0;
-  }
-
-  > :last-child .ep-button {
-    border-bottom-left-radius: 0;
-    border-top-left-radius: 0;
-  }
-
-  > :not(:first-child):not(:last-child) .ep-button {
-    border-radius: 0;
+  > .ep-button:not(:last-child),
+  > :not(:last-child) .ep-button {
+    border-end-end-radius: 0;
+    border-start-end-radius: 0;
   }
 
   .ep-button {
-    &:not(.ep-button--disabled):not(.ep-button-group--selected) {
+    &:not(.ep-button--disabled, .ep-button-group--selected) {
       color: var(--ep-button-group-text-color);
     }
 
-    // Previously declared but never consumed. Its default matches .ep-button's
-    // own text color, so wiring it changes nothing until a consumer sets it.
-    &.ep-button-group--selected {
+    // Raised above its neighbours so its border, and a focus ring, is not
+    // painted over by the next button's overlapping edge.
+    &.ep-button-group--selected,
+    &:focus-visible {
       position: relative;
       z-index: var(--z-index--overlap);
-      color: var(--ep-button-group-selected-text-color);
+    }
+
+    // The selected button keeps the text color of its variant. The group used
+    // to force the theme's loud text color here, which put black text on the
+    // primary fill in the light theme.
+    &.ep-button-group--selected {
       cursor: default;
+    }
+
+    &:focus-visible {
+      z-index: calc(var(--z-index--overlap) + 1);
     }
   }
 }

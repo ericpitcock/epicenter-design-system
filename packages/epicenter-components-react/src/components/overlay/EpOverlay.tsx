@@ -3,11 +3,6 @@ import { createPortal } from 'react-dom'
 
 export interface EpOverlayProps {
   /**
-   * If true, automatically dismisses the overlay after the specified duration.
-   * @default false
-   */
-  autoDismiss?: boolean
-  /**
    * If true, clicking the backdrop will close the overlay.
    * @default true
    */
@@ -17,12 +12,17 @@ export interface EpOverlayProps {
    */
   children?: ReactNode
   /**
-   * Duration in milliseconds before auto-dismissing (when autoDismiss is true).
-   * @default 3000
+   * Action row, end-aligned. Using it (or `header`) renders the dialog as a
+   * panel with its own surface, border and padding.
    */
-  duration?: number
+  footer?: ReactNode
   /**
-   * Handler called when the overlay should be closed
+   * Title row, e.g. an <h2>.
+   */
+  header?: ReactNode
+  /**
+   * Called whenever the dialog closes: Escape, a backdrop click, or a
+   * `method="dialog"` form. Set `visible` to false here.
    */
   onClose?: () => void
   /**
@@ -40,9 +40,9 @@ export const EpOverlay: React.FC<EpOverlayProps> = ({
   type = 'modal',
   visible = false,
   onClose,
-  autoDismiss = false,
-  duration = 3000,
   backdropClose = true,
+  header,
+  footer,
   children
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -52,44 +52,47 @@ export const EpOverlay: React.FC<EpOverlayProps> = ({
     if (!dialog) return
 
     if (visible) {
+      if (dialog.open) return
       if (type === 'modal') {
         dialog.showModal()
       } else {
         dialog.show()
       }
-    } else {
+    } else if (dialog.open) {
       dialog.close()
     }
   }, [visible, type])
 
-  useEffect(() => {
-    if (visible && autoDismiss) {
-      const timer = setTimeout(() => {
-        onClose?.()
-      }, duration)
-      
-      return () => clearTimeout(timer)
-    }
-  }, [visible, autoDismiss, duration, onClose])
-
   const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
     // Only close if clicking directly on the dialog (backdrop)
     if (e.target === dialogRef.current && backdropClose) {
-      onClose?.()
+      dialogRef.current?.close()
     }
+  }
+
+  // Every way a dialog can close funnels through the native `close` event.
+  // Without it, Escape closed the dialog while `visible` stayed true, so the
+  // parent could never open it again.
+  const handleClose = () => {
+    onClose?.()
   }
 
   if (!visible) return null
 
+  const isPanel = header != null || footer != null
+
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="ep-dialog"
+      className={`ep-dialog${isPanel ? ' ep-dialog--panel' : ''}`}
       role="dialog"
       aria-modal={type === 'modal' ? 'true' : undefined}
       onClick={handleBackdropClick}
+      onClose={handleClose}
     >
+      {header != null && <header className="ep-dialog__header">{header}</header>}
       {children}
+      {footer != null && <footer className="ep-dialog__footer">{footer}</footer>}
     </dialog>,
     document.body
   )

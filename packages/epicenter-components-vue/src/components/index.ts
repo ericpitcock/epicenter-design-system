@@ -10,6 +10,7 @@ import EpBasicTable from './basic-table/EpBasicTable.vue'
 import EpBreadcrumbs from './breadcrumbs/EpBreadcrumbs.vue'
 import EpBrowserFrame from './browser-frame/EpBrowserFrame.vue'
 import EpButton from './button/EpButton.vue'
+import EpCard from './card/EpCard.vue'
 import EpCarousel from './carousel/EpCarousel.vue'
 import EpChart from './charts/EpChart.vue'
 import EpDonutChart from './charts/EpDonutChart.vue'
@@ -52,10 +53,12 @@ import EpNotification from './notification/EpNotification.vue'
 import EpNotifications from './notification/EpNotifications.vue'
 import EpOverlay from './overlays/EpOverlay.vue'
 import EpPagination from './pagination/EpPagination.vue'
+import EpProgressBar from './progress-bar/EpProgressBar.vue'
 import EpRadio from './radio/EpRadio.vue'
 import EpResizable from './resizable/EpResizable.vue'
 import EpMultiSearch from './search/EpMultiSearch.vue'
 import EpSearchTypeahead from './search/EpSearchTypeahead.vue'
+import EpSegmentedControl from './segmented-control/EpSegmentedControl.vue'
 import EpSelect from './select/EpSelect.vue'
 import EpSignIn from './sign-in/EpSignIn.vue'
 import EpStatusIndicator from './status-indicator/EpStatusIndicator.vue'
@@ -73,6 +76,7 @@ import EpTabs from './tabs/EpTabs.vue'
 import EpTextarea from './textarea/EpTextarea.vue'
 import EpThemeToggle from './theme-toggle/EpThemeToggle.vue'
 import EpTimeline from './timeline/EpTimeline.vue'
+import EpToast from './toast/EpToast.vue'
 import EpToggle from './toggle/EpToggle.vue'
 import EpTooltip from './tooltip/EpTooltip.vue'
 
@@ -84,6 +88,7 @@ export {
   EpBreadcrumbs,
   EpBrowserFrame,
   EpButton,
+  EpCard,
   EpCarousel,
   EpChart,
   EpDonutChart,
@@ -126,10 +131,12 @@ export {
   EpNotifications,
   EpOverlay,
   EpPagination,
+  EpProgressBar,
   EpRadio,
   EpResizable,
   EpMultiSearch,
   EpSearchTypeahead,
+  EpSegmentedControl,
   EpSelect,
   EpSignIn,
   EpStatusIndicator,
@@ -147,6 +154,7 @@ export {
   EpTextarea,
   EpThemeToggle,
   EpTimeline,
+  EpToast,
   EpToggle,
   EpTooltip
 }
@@ -159,6 +167,7 @@ const components: Record<string, Component> = {
   EpBreadcrumbs,
   EpBrowserFrame,
   EpButton,
+  EpCard,
   EpCarousel,
   EpChart,
   EpDonutChart,
@@ -201,10 +210,12 @@ const components: Record<string, Component> = {
   EpNotifications,
   EpOverlay,
   EpPagination,
+  EpProgressBar,
   EpRadio,
   EpResizable,
   EpMultiSearch,
   EpSearchTypeahead,
+  EpSegmentedControl,
   EpSelect,
   EpSignIn,
   EpStatusIndicator,
@@ -222,6 +233,7 @@ const components: Record<string, Component> = {
   EpTextarea,
   EpThemeToggle,
   EpTimeline,
+  EpToast,
   EpToggle,
   EpTooltip
 }
