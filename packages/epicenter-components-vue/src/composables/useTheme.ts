@@ -26,6 +26,15 @@ const getInitialTheme = (): Theme => {
 let theme: Ref<Theme> | null = null
 let isInitialized = false
 
+/**
+ * Changes the theme without recording it as the user's choice. Writing
+ * `theme.value` persists — that is a choice — so following the OS and
+ * clearing the preference go through this instead. Both used to go through
+ * the setter, which saved the value: the first OS change ended OS-following
+ * for good, and clearThemePreference saved the theme it had just cleared.
+ */
+let applyUnpersisted: ((value: Theme) => void) | null = null
+
 /** Apply theme to DOM */
 const applyTheme = (value: Theme): void => {
   if (typeof document !== 'undefined') {
@@ -43,18 +52,26 @@ export const initializeTheme = (): Ref<Theme> => {
 
   let themeValue = getInitialTheme()
 
-  theme = customRef<Theme>((track, trigger) => ({
-    get() {
-      track()
-      return themeValue
-    },
-    set(value) {
+  theme = customRef<Theme>((track, trigger) => {
+    const update = (value: Theme): void => {
       themeValue = value
       applyTheme(value)
-      if (isBrowser) localStorage.setItem(STORAGE_KEY, value)
       trigger()
     }
-  }))
+
+    applyUnpersisted = update
+
+    return {
+      get() {
+        track()
+        return themeValue
+      },
+      set(value) {
+        update(value)
+        if (isBrowser) localStorage.setItem(STORAGE_KEY, value)
+      }
+    }
+  })
 
   isInitialized = true
 
@@ -65,8 +82,8 @@ export const initializeTheme = (): Ref<Theme> => {
   if (isBrowser && window.matchMedia) {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: light)')
     mediaQuery.addEventListener('change', (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem(STORAGE_KEY) && theme) {
-        theme.value = e.matches ? 'light' : 'dark'
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        applyUnpersisted?.(e.matches ? 'light' : 'dark')
       }
     })
   }
@@ -112,7 +129,7 @@ const clearThemePreference = (): void => {
     return
   }
   if (isBrowser) localStorage.removeItem(STORAGE_KEY)
-  theme.value = getInitialTheme()
+  applyUnpersisted?.(getInitialTheme())
 }
 
 /**

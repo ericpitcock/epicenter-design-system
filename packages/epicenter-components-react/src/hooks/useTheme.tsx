@@ -56,10 +56,11 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
 
-  // Apply theme on mount and when it changes
+  // Apply theme on mount and when it changes. Persisting is not done here:
+  // that saved every visitor's OS theme on first load, so the app never
+  // followed the OS again. Only an explicit toggle or set is a choice.
   useEffect(() => {
     applyTheme(theme);
-    localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
   // Listen for OS preference changes
@@ -79,10 +80,15 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, []);
 
   const toggleTheme = () => {
-    setThemeState((current) => (current === 'light' ? 'dark' : 'light'));
+    setThemeState((current) => {
+      const next = current === 'light' ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEY, next);
+      return next;
+    });
   };
 
   const setTheme = (newTheme: Theme) => {
+    localStorage.setItem(STORAGE_KEY, newTheme);
     setThemeState(newTheme);
   };
 
