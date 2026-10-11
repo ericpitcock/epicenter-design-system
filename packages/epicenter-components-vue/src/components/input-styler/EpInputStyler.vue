@@ -72,11 +72,18 @@
             v-if="$slots['icon-right'] && !clearable"
             name="icon-right"
           />
-          <Cancel01
+          <!-- A real button, so the clear control is reachable by keyboard and
+               announced; a bare icon with a click handler was neither. -->
+          <button
             v-if="clearable && hasInput && !disabled"
+            type="button"
             class="ep-input-styler__icon-right--clickable"
+            aria-label="Clear"
+            title="Clear"
             @click="$emit('click')"
-          />
+          >
+            <Cancel01 />
+          </button>
         </div>
       </div>
       <slot />

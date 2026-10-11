@@ -153,11 +153,18 @@ defaults on its root class, and a declaration on the element beats an inherited 
             v-if="$slots['icon-right'] && !clearable"
             name="icon-right"
           />
-          <Cancel01
+          <!-- A real button, so the clear control is reachable by keyboard and
+               announced; a bare icon with a click handler was neither. -->
+          <button
             v-if="clearable && hasInput && !disabled"
+            type="button"
             class="ep-input-styler__icon-right--clickable"
+            aria-label="Clear"
+            title="Clear"
             @click="$emit('click')"
-          />
+          >
+            <Cancel01 />
+          </button>
         </div>
       </div>
       <slot />
@@ -275,7 +282,14 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 }
 
+// A <button> wrapping the clear icon. It fills the icon slot so the hit area
+// is the whole slot rather than the glyph; the icon keeps the slot's sizing.
 .ep-input-styler__icon-right--clickable {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   pointer-events: auto;
 }

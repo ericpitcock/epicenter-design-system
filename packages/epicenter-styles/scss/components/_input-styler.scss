@@ -98,7 +98,14 @@
   }
 }
 
+// A <button> wrapping the clear icon. It fills the icon slot so the hit area
+// is the whole slot rather than the glyph; the icon keeps the slot's sizing.
 .ep-input-styler__icon-right--clickable {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   pointer-events: auto;
 }

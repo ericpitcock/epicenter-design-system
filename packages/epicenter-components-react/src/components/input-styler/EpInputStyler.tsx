@@ -109,10 +109,17 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
             <div className={`ep-input-styler__icon-right ep-input-styler__icon-right--${size}`}>
               {showIconRight && !showClearButton && iconRight}
               {showClearButton && (
-                <Cancel01
+                // A real button, so the clear control is reachable by keyboard
+                // and announced; a bare icon with a click handler was neither.
+                <button
+                  type="button"
                   className="ep-input-styler__icon-right--clickable"
+                  aria-label="Clear"
+                  title="Clear"
                   onClick={onClear}
-                />
+                >
+                  <Cancel01 />
+                </button>
               )}
             </div>
           )}
