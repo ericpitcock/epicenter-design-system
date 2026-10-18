@@ -7,11 +7,9 @@ export const getComponentName = (iconName: string): string => {
   // map what's in icons.json to the correct component name
   const conflicts: Record<string, string> = {
     'trade-mark': 'TrademarkCircle',
-    'trademark': 'TrademarkRectangle',
     'finger-print-scan': 'FingerprintScan01',
-    'fingerprint-scan': 'FingerprintScan02',
     'four-square': 'FourNumberSquare',
-    'foursquare': 'FoursquareLogo',
+    'printer-3d': 'PrinterThreeD',
     're:': 'ReColon',
     'c++': 'CPlusPlus',
     'rubik\'s-cube': 'RubikQuotesCube',

@@ -1,17 +1,25 @@
 import { computed, defineAsyncComponent } from 'vue'
 
-import iconsData from '../../../epicenter-icons/icons.json'
+import catalog from '../../../epicenter-icons/icons.json'
+
+// Lazy glob import: only icons the generator actually produced are loadable
+const iconModules = import.meta.glob('../../../epicenter-icons-vue/icons/*.js')
+
+const iconLoaders = {}
+for (const [key, loader] of Object.entries(iconModules)) {
+  iconLoaders[key.match(/\/([^/]+)\.js$/)[1]] = loader
+}
 
 const componentCache = new Map()
 
 export const useIcons = (leftIconName, rightIconName) => {
   const getIconComponent = (iconName) => {
     return computed(() => {
-      if (iconName.value && iconName.value !== 'None') {
+      if (iconName.value && iconLoaders[iconName.value]) {
         if (!componentCache.has(iconName.value)) {
           componentCache.set(
             iconName.value,
-            defineAsyncComponent(() => import(`../../../epicenter-icons-vue/icons/${iconName.value}.js`))
+            defineAsyncComponent(iconLoaders[iconName.value])
           )
         }
         return componentCache.get(iconName.value)
@@ -34,11 +42,9 @@ export const getComponentName = (iconName) => {
   // map what's in icons.json to the correct component name
   const conflicts = {
     'trade-mark': 'TrademarkCircle',
-    'trademark': 'TrademarkRectangle',
     'finger-print-scan': 'FingerprintScan01',
-    'fingerprint-scan': 'FingerprintScan02',
     'four-square': 'FourNumberSquare',
-    'foursquare': 'FoursquareLogo',
+    'printer-3d': 'PrinterThreeD',
     're:': 'ReColon',
     'c++': 'CPlusPlus',
     'rubik\'s-cube': 'RubikQuotesCube',
@@ -68,6 +74,10 @@ export const getComponentName = (iconName) => {
   return name
 }
 
+// Catalog entries whose icon the pinned Hugeicons release does not include
+// would fail to import, so leave them out
+const iconsData = catalog.filter(icon => iconLoaders[getComponentName(icon.name)])
+
 // Generate all component names
 export const getAllComponentNames = () => {
   return iconsData.map(icon => getComponentName(icon.name))
@@ -78,7 +88,7 @@ export const createIconImports = () => {
   const imports = {}
   iconsData.forEach(icon => {
     const componentName = getComponentName(icon.name)
-    imports[componentName] = () => import(`../../../epicenter-icons-vue/icons/${componentName}.js`)
+    imports[componentName] = iconLoaders[componentName]
   })
   return imports
 }
