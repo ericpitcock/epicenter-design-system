@@ -8,7 +8,7 @@
 # npm resolves project config from the current directory only — it does not walk
 # up — so the build scripts, which `cd packages/<pkg> && npm install`, never see
 # the repo root's config. The previous fix was a .npmrc per package carrying
-# `_authToken=${VITE_APP_GITHUB_TOKEN}`. That worked in CI and broke every
+# `_authToken=${GITHUB_PACKAGES_TOKEN}`. That worked in CI and broke every
 # developer machine: with the variable unset the substitution resolves to an
 # empty string, and an empty token in project config outranks the real one in
 # ~/.npmrc, so publish and install both 401. Writing to the USER config instead
@@ -27,7 +27,7 @@ set -euo pipefail
 # tokens into that tracked file, so only check the variables are there.
 if [ -n "${NPM_CONFIG_USERCONFIG:-}" ]; then
   missing=""
-  [ -n "${VITE_APP_GITHUB_TOKEN:-}" ] || missing="$missing VITE_APP_GITHUB_TOKEN"
+  [ -n "${GITHUB_PACKAGES_TOKEN:-}" ] || missing="$missing GITHUB_PACKAGES_TOKEN"
   [ -n "${HUGEICONS_NPM_TOKEN:-}" ] || missing="$missing HUGEICONS_NPM_TOKEN"
   if [ -n "$missing" ]; then
     echo "ci-npm-auth: NPM_CONFIG_USERCONFIG is set, but these are not:$missing" >&2
@@ -62,21 +62,21 @@ fi
 
 REGISTRY="https://npm.pkg.github.com/"
 
-if [ -n "${VITE_APP_GITHUB_TOKEN:-}" ]; then
+if [ -n "${GITHUB_PACKAGES_TOKEN:-}" ]; then
   npm config set @ericpitcock:registry="$REGISTRY"
-  npm config set "//npm.pkg.github.com/:_authToken=${VITE_APP_GITHUB_TOKEN}"
+  npm config set "//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}"
   echo "ci-npm-auth: npm user config points at GitHub Packages for @ericpitcock"
   exit 0
 fi
 
 if npm whoami --registry="$REGISTRY" >/dev/null 2>&1; then
-  echo "ci-npm-auth: VITE_APP_GITHUB_TOKEN unset, but existing npm auth works — leaving it alone"
+  echo "ci-npm-auth: GITHUB_PACKAGES_TOKEN unset, but existing npm auth works — leaving it alone"
   exit 0
 fi
 
 echo "ci-npm-auth: cannot authenticate to $REGISTRY" >&2
 echo "  Every @ericpitcock package will 401." >&2
-echo "  CI: set VITE_APP_GITHUB_TOKEN (Netlify UI, or the deploy hook's exports)." >&2
+echo "  CI: set GITHUB_PACKAGES_TOKEN (Netlify UI, or the deploy hook's exports)." >&2
 echo "  Local: put a token with read:packages in ~/.npmrc, e.g." >&2
 echo "    npm config set //npm.pkg.github.com/:_authToken=<token>" >&2
 exit 1

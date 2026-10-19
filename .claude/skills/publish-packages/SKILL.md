@@ -13,11 +13,11 @@ Five packages publish. Everything below assumes the repo root
 The scope resolves to **GitHub Packages, not npmjs.org**. Root `.npmrc` (tracked):
 
 ```
-//npm.pkg.github.com/:_authToken=${VITE_APP_GITHUB_TOKEN}
+//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
 @ericpitcock:registry=https://npm.pkg.github.com/
 ```
 
-`VITE_APP_GITHUB_TOKEN` is exported from `~/.zprofile` and `~/.zshrc`. A
+`GITHUB_PACKAGES_TOKEN` is exported from `~/.zprofile`. A
 **non-interactive shell does not load those**, so npm expands the variable to an
 empty string and every registry call fails with 401/403 — even though the token
 is perfectly valid. Wrap every npm command that touches the registry:
@@ -178,7 +178,7 @@ package whose only releases are prereleases — it resolves `latest` first, and
 there isn't one. That is not a failed publish. Ask the registry directly:
 
 ```bash
-zsh -c '. ~/.zprofile && curl -s -H "Authorization: Bearer $VITE_APP_GITHUB_TOKEN" \
+zsh -c '. ~/.zprofile && curl -s -H "Authorization: Bearer $GITHUB_PACKAGES_TOKEN" \
   "https://npm.pkg.github.com/@ericpitcock%2fepicenter-components-vue" \
   | node -e "let d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{const j=JSON.parse(d);console.log(Object.keys(j.versions),j[\"dist-tags\"])})"'
 ```
@@ -215,7 +215,7 @@ with `origin` on GitHub — pushing to the wrong one is easy.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `401 unauthenticated` / `403 Forbidden` on any registry call | shell didn't load `~/.zprofile`, so `VITE_APP_GITHUB_TOKEN` expanded empty | wrap the command in `zsh -c '. ~/.zprofile && …'` |
+| `401 unauthenticated` / `403 Forbidden` on any registry call | shell didn't load `~/.zprofile`, so `GITHUB_PACKAGES_TOKEN` expanded empty | wrap the command in `zsh -c '. ~/.zprofile && …'` |
 | `403` that persists with the profile sourced | PAT expired or missing `write:packages` | regenerate the PAT on GitHub, update `~/.zprofile` and `~/.zshrc` |
 | `EPUBLISHCONFLICT` | that version already exists on the registry | bump to the next version; you cannot overwrite |
 | `404 Not Found` on publish | missing/mismatched `repository` field, or scope not routed to GitHub Packages | every package needs `repository` pointing at `github.com/ericpitcock/epicenter-design-system`; `publishConfig.registry` should be `https://npm.pkg.github.com/` |
