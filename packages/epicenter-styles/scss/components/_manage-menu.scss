@@ -1,0 +1,119 @@
+// A picker and an actions menu for the selected option. The picker's panel also
+// gives every option its own actions menu, so an option can be acted on without
+// being selected first. The consumer supplies the actions.
+
+// Only the component's own elements are styled here. The EpButtons, EpInputs,
+// menus and dropdowns inside render with their Epicenter defaults and
+// variant classes, never reconfigured.
+.ep-manage-menu {
+  --ep-manage-menu-bar-gap: var(--space--1);
+
+  --ep-manage-menu-indicator-size: 0.8rem;
+  --ep-manage-menu-indicator-bg-color: var(--primary-color);
+  --ep-manage-menu-indicator-disabled-bg-color: var(--text-color--disabled);
+
+  --ep-manage-menu-panel-padding: var(--space--2);
+  --ep-manage-menu-panel-gap: var(--space--1);
+  --ep-manage-menu-panel-bg-color: var(--interface-surface);
+  --ep-manage-menu-panel-border-color: var(--border-color);
+  --ep-manage-menu-panel-border-radius: var(--border-radius--large);
+  --ep-manage-menu-panel-hover-bg-color: var(--interface-surface--accent);
+  --ep-manage-menu-option-padding-inline-start: 0.7rem;
+  --ep-manage-menu-option-button-padding-inline-start: 1rem;
+  --ep-manage-menu-check-size: 1.4rem;
+  --ep-manage-menu-check-text-color: var(--text-color--loud);
+  --ep-manage-menu-check-hover-text-color: var(--text-color--disabled);
+
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.ep-manage-menu__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ep-manage-menu-bar-gap);
+}
+
+.ep-manage-menu__indicator {
+  width: var(--ep-manage-menu-indicator-size);
+  height: var(--ep-manage-menu-indicator-size);
+  flex: none;
+  border-radius: var(--border-radius--full);
+  background: var(--ep-manage-menu-indicator-bg-color);
+
+  .ep-manage-menu--disabled & {
+    background: var(--ep-manage-menu-indicator-disabled-bg-color);
+  }
+}
+
+.ep-manage-menu__panel {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ep-manage-menu-panel-padding);
+  border: var(--border-width--hairline) solid var(--ep-manage-menu-panel-border-color);
+  border-radius: var(--ep-manage-menu-panel-border-radius);
+  background: var(--ep-manage-menu-panel-bg-color);
+  gap: var(--ep-manage-menu-panel-gap);
+}
+
+.ep-manage-menu__rows {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  gap: var(--ep-manage-menu-panel-gap);
+  list-style: none;
+}
+
+.ep-manage-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The panel's ghost buttons — ⋯ and New — hover one at a time, through the
+// button's own property. The option rows hover as a whole, below.
+.ep-manage-menu__panel .ep-button-var--ghost {
+  --ep-button-hover-bg-color: var(--ep-manage-menu-panel-hover-bg-color);
+}
+
+.ep-manage-menu__option {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  border-radius: var(--border-radius--default);
+  cursor: pointer;
+  padding-inline-start: var(--ep-manage-menu-option-padding-inline-start);
+
+  // The hover covers the check and the name together, so the button inside
+  // gives up its own and takes the row's remaining width.
+  &:hover {
+    background: var(--ep-manage-menu-panel-hover-bg-color);
+  }
+
+  > .ep-button {
+    --ep-button-max-width: none;
+    --ep-button-hover-bg-color: transparent;
+    --ep-button-padding-inline-start: var(--ep-manage-menu-option-button-padding-inline-start);
+    flex: 1;
+  }
+}
+
+.ep-manage-menu__check {
+  // --ep-icon-size is declared by the icon's own unlayered rule, which beats
+  // this one; width and height are the properties it reads from outside.
+  --ep-icon-width: var(--ep-manage-menu-check-size);
+  --ep-icon-height: var(--ep-manage-menu-check-size);
+  --ep-icon-text-color: var(--ep-manage-menu-check-text-color);
+  flex: none;
+
+  &--hidden {
+    visibility: hidden;
+  }
+
+  // Hovering an unselected option previews its check, quieter than the real one.
+  .ep-manage-menu__option:hover &--hidden {
+    --ep-icon-text-color: var(--ep-manage-menu-check-hover-text-color);
+    visibility: visible;
+  }
+}

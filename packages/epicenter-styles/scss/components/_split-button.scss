@@ -6,13 +6,17 @@
   justify-content: center;
   gap: var(--ep-split-button-gap);
 
-  > .ep-button {
+  // Each half is a button or a dropdown's own trigger button — never the
+  // buttons inside its menu. Corners square off by position, not by type, so
+  // either half can be a dropdown (EpManageMenu pairs two).
+  > .ep-button:not(:last-child),
+  > .ep-dropdown:not(:last-child) > .ep-button {
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
   }
 
-  // Target the dropdown's own trigger button, not the buttons inside its menu.
-  > .ep-dropdown > .ep-button {
+  > .ep-button:not(:first-child),
+  > .ep-dropdown:not(:first-child) > .ep-button {
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
   }

@@ -15,3 +15,21 @@ export interface MenuItem {
   /** The type of menu item */
   type?: 'item' | 'divider' | 'section'
 }
+
+/** An option in EpManageMenu */
+export interface ManageMenuOption {
+  /** Display name, shown in the bar and the picker */
+  label: string
+  /** Unique identifier, bound with v-model */
+  value: string | number
+}
+
+/** An entry in EpManageMenu's actions menus. The consumer handles each one through the `action` event. */
+export interface ManageMenuAction {
+  /** Disables the item, for every option or per option */
+  disabled?: boolean | ((option: ManageMenuOption) => boolean)
+  /** Identifies the action in the `action` event */
+  key: string
+  /** Text of the menu item */
+  label: string
+}

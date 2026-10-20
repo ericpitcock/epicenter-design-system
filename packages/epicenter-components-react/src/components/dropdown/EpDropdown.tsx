@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, ReactNode, useEffect, useId, useRef, useState, KeyboardEvent } from 'react'
+import React, { createContext, useCallback, useContext, ReactNode, useEffect, useId, useLayoutEffect, useRef, useState, KeyboardEvent } from 'react'
 
 // TS 5.9's lib.dom predates the `source` option on showPopover().
 type PopoverPanel = HTMLElement & {
@@ -25,7 +25,7 @@ interface DropdownContextValue {
   syncFromPopover: (open: boolean) => void
   toggle: () => void
   triggerId: string
-  triggerRef: React.RefObject<HTMLDivElement>
+  triggerRef: React.MutableRefObject<HTMLElement | null>
 }
 
 const DropdownContext = createContext<DropdownContextValue | null>(null)
@@ -56,7 +56,7 @@ export function EpDropdown({ children, autoFocus = true, disabled = false, showO
   const uniqueId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const isOpenRef = useRef(false)
-  const triggerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const pendingMenuFocus = useRef(false)
   const hoverCloseTimer = useRef<ReturnType<typeof setTimeout>>()
@@ -151,12 +151,48 @@ export function EpDropdown({ children, autoFocus = true, disabled = false, showO
 }
 
 // Trigger Component
+
+/** What the render-prop form of EpDropdownTrigger hands its element, as Vue's `#trigger` slot hands `attrs` and `on`. */
+export interface EpDropdownTriggerElementProps {
+  'aria-controls': string
+  'aria-expanded': boolean
+  'aria-haspopup': 'menu'
+  disabled?: boolean
+  id: string
+  onClick: (e: React.MouseEvent) => void
+  onKeyDown: (e: KeyboardEvent) => void
+  onMouseOver: () => void
+  onPointerDown: () => void
+}
+
+export interface EpDropdownTriggerRenderProps {
+  close: () => void
+  isOpen: boolean
+  open: () => void
+  /** Spread onto the element that opens the dropdown. */
+  props: EpDropdownTriggerElementProps
+  toggle: () => void
+}
+
 export interface EpDropdownTriggerProps {
-  children: ReactNode
+  /**
+   * The trigger. A node is wrapped in a focusable element that opens the
+   * dropdown. A function renders the trigger itself, with no wrapper: spread
+   * its `props` onto one element, such as an EpButton, so that element is the
+   * dropdown's button.
+   */
+  children: ReactNode | ((trigger: EpDropdownTriggerRenderProps) => ReactNode)
 }
 
 export function EpDropdownTrigger({ children }: EpDropdownTriggerProps) {
   const { triggerId, contentId, focusFirstMenuItem, isOpen, isOpenRef, disabled, pendingMenuFocus, showOnHover, close, open, toggle, triggerRef } = useDropdown()
+  const rendersItself = typeof children === 'function'
+
+  // A rendered trigger is found by its id: React 18 drops `ref` on function
+  // components, so an EpButton could not hand its element back.
+  useLayoutEffect(() => {
+    if (rendersItself) triggerRef.current = document.getElementById(triggerId)
+  })
 
   // If pointerdown on the trigger light-dismisses the popover, the click that
   // follows must not reopen (or re-close) it — without this guard the click
@@ -205,10 +241,30 @@ export function EpDropdownTrigger({ children }: EpDropdownTriggerProps) {
     }
   }
 
+  if (typeof children === 'function') {
+    return children({
+      close,
+      isOpen,
+      open,
+      toggle,
+      props: {
+        id: triggerId,
+        'aria-haspopup': 'menu',
+        'aria-expanded': isOpen,
+        'aria-controls': contentId,
+        disabled: disabled || undefined,
+        onClick: handleClick,
+        onPointerDown: handlePointerDown,
+        onMouseOver: handleMouseOver,
+        onKeyDown: handleKeyDown,
+      },
+    })
+  }
+
   return (
     <div
       id={triggerId}
-      ref={triggerRef}
+      ref={element => { triggerRef.current = element }}
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-haspopup="menu"

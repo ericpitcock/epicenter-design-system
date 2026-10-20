@@ -1,0 +1,347 @@
+import { Add01 } from '@ericpitcock/epicenter-icons-react/Add01.jsx'
+import { ArrowDown01 } from '@ericpitcock/epicenter-icons-react/ArrowDown01.jsx'
+import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizontal.jsx'
+import { Tick02 } from '@ericpitcock/epicenter-icons-react/Tick02.jsx'
+import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
+
+import { EpButton, type EpButtonProps } from '../button/EpButton'
+import { EpDivider } from '../divider/EpDivider'
+import { EpDropdown, EpDropdownContent, EpDropdownTrigger } from '../dropdown/EpDropdown'
+import { EpInput } from '../input/EpInput'
+import { EpMenu } from '../menu/EpMenu'
+import { EpMenuItem } from '../menu/EpMenuItem'
+import { EpOverlay } from '../overlay/EpOverlay'
+
+/** An option in EpManageMenu */
+export interface ManageMenuOption {
+  /** Display name, shown in the bar and the picker */
+  label: string
+  /** Unique identifier, bound with `value` */
+  value: string | number
+}
+
+/** An entry in EpManageMenu's actions menus. The consumer handles each one through `onAction`. */
+export interface ManageMenuAction {
+  /** Disables the item, for every option or per option */
+  disabled?: boolean | ((option: ManageMenuOption) => boolean)
+  /** Identifies the action in `onAction` */
+  key: string
+  /** Text of the menu item */
+  label: string
+}
+
+type Entry = ManageMenuAction | 'divider'
+
+export interface EpManageMenuProps {
+  /** The actions menu every option carries, in order. `'divider'` separates groups. Each choice calls `onAction`; with none, no actions menu renders. */
+  actions?: Entry[]
+  /** Offer New… in the picker, which creates an option. */
+  creatable?: boolean
+  /** Disables every control. */
+  disabled?: boolean
+  /** Show the dot before the selected option's name. */
+  indicator?: boolean
+  /** What one option is, e.g. "Workspace". Names the control for assistive tech and words its buttons and dialogs. */
+  label?: string
+  /** Called with the key of the chosen action and the option it was chosen for. */
+  onAction?: (key: string, option: ManageMenuOption) => void
+  /** Called with the selected option's value. */
+  onChange?: (value: string | number) => void
+  /** Called with the name of a new option. The consumer adds it, and should also select it. */
+  onCreate?: (label: string) => void
+  /** The options, in order. */
+  options: ManageMenuOption[]
+  /** The size of every control, as on EpButton. */
+  size?: EpButtonProps['size']
+  /** The selected option's value. */
+  value: string | number
+}
+
+/**
+ * EpManageMenu - A picker whose every option carries its own actions menu,
+ * then the selected option's actions. The component owns picking and
+ * creating; the consumer owns the list and every action on an option.
+ */
+export function EpManageMenu({
+  actions = [],
+  creatable = true,
+  disabled = false,
+  indicator = true,
+  label = 'Workspace',
+  onAction,
+  onChange,
+  onCreate,
+  options,
+  size = 'default',
+  value,
+}: EpManageMenuProps) {
+  const [draft, setDraft] = useState('')
+  const [draftOpen, setDraftOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  const selected = options.find(option => option.value === value) ?? options[0]
+  const noun = label.toLowerCase()
+  const draftValid = draft.trim().length > 0
+
+  // Dividers only ever sit between actions: leading, trailing and repeated
+  // ones are dropped.
+  const entries = useMemo(() => {
+    const list: Entry[] = []
+    for (const entry of actions) {
+      if (entry === 'divider' && (list.length === 0 || list[list.length - 1] === 'divider')) continue
+      list.push(entry)
+    }
+    if (list[list.length - 1] === 'divider') list.pop()
+    return list
+  }, [actions])
+
+  const isCurrent = (option: ManageMenuOption) => option.value === selected?.value
+
+  const isDisabled = (action: ManageMenuAction, option: ManageMenuOption | undefined) => {
+    if (!option) return true
+    return typeof action.disabled === 'function' ? action.disabled(option) : Boolean(action.disabled)
+  }
+
+  const releaseFocus = () => {
+    const focused = document.activeElement
+    if (focused instanceof HTMLElement && root.current?.contains(focused)) {
+      focused.blur()
+    }
+  }
+
+  // A dialog the consumer opens for an action (rename, say) hands focus back
+  // to the ⋯ that opened it when it closes, and a close from the keyboard
+  // leaves a focus ring there. Its `close` event can't be used to catch that:
+  // it is queued, and only fires once the page next renders. As with create, let it go. An action that opens
+  // no dialog leaves focus on ⋯.
+  const releaseFocusAfterDialog = () => {
+    setTimeout(() => {
+      const dialog = document.querySelector('dialog:modal')
+      if (!dialog) return
+
+      // Closing removes `open` and restores focus in the same step, so by the
+      // time this sees the change, focus is back on ⋯.
+      const observer = new MutationObserver(() => {
+        if (dialog.hasAttribute('open')) return
+        observer.disconnect()
+        releaseFocus()
+      })
+      observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
+    })
+  }
+
+  const onNew = () => {
+    if (disabled) return
+
+    setDraft('')
+    setDraftOpen(true)
+  }
+
+  const onSave = () => {
+    const name = draft.trim()
+    setDraftOpen(false)
+    if (!name) return
+
+    onCreate?.(name)
+
+    // The closing dialog hands focus back to the button that opened it, but
+    // the new option is somewhere else entirely, so let it go once the dialog
+    // has closed.
+    setTimeout(releaseFocus)
+  }
+
+  // Enter's default is cancelled: saving closes the dialog and returns focus
+  // to a button, which the same keypress would then click. Capture, because an
+  // onKeyDown would replace EpInput's own handler.
+  const onDraftKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    if (draftValid) onSave()
+  }
+
+  // `close` closes every menu the action was chosen from, before the consumer
+  // acts, so a dialog it opens takes focus from a settled page.
+  const choose = (action: ManageMenuAction, option: ManageMenuOption | undefined, close: () => void) => {
+    close()
+    if (!option) return
+
+    onAction?.(action.key, option)
+    releaseFocusAfterDialog()
+  }
+
+  const renderActions = (option: ManageMenuOption | undefined, close: () => void) => (
+    <EpMenu onEscape={close} onTab={close}>
+      {entries.map((entry, index) =>
+        entry === 'divider'
+          ? <EpMenuItem key={`divider-${index}`} type="divider" />
+          : (
+            <EpMenuItem
+              key={entry.key}
+              disabled={isDisabled(entry, option)}
+              onSelect={() => choose(entry, option, close)}
+            >
+              <EpButton
+                className="ep-button--menu-item"
+                size={size}
+                disabled={isDisabled(entry, option)}
+                tabIndex={-1}
+              >
+                {entry.label}
+              </EpButton>
+            </EpMenuItem>
+          ),
+      )}
+    </EpMenu>
+  )
+
+  return (
+    <div
+      ref={root}
+      className={`ep-manage-menu${disabled ? ' ep-manage-menu--disabled' : ''}`}
+    >
+      <div className="ep-manage-menu__bar" role="group" aria-label={label}>
+        {/* The picker and the selected option's actions join as a split button */}
+        <div className="ep-split-button">
+          <EpDropdown disabled={disabled} autoFocus={false}>
+            <EpDropdownTrigger>
+              {({ props }) => (
+                <EpButton
+                  {...props}
+                  className="ep-button-var--primary"
+                  size={size}
+                  disabled={disabled}
+                  iconLeft={indicator ? <span className="ep-manage-menu__indicator" aria-hidden="true" /> : undefined}
+                  iconRight={<ArrowDown01 />}
+                >
+                  {selected?.label}
+                </EpButton>
+              )}
+            </EpDropdownTrigger>
+            <EpDropdownContent>
+              {({ close }) => (
+                <div className="ep-manage-menu__panel">
+                  <ul className="ep-manage-menu__rows">
+                    {options.map(option => (
+                      <li key={option.value} className="ep-manage-menu__row">
+                        {/* The click lives on the wrapper so the check is part of the target;
+                            the button's own click, from pointer or keyboard, bubbles here. */}
+                        <span
+                          className="ep-manage-menu__option"
+                          onClick={() => {
+                            onChange?.(option.value)
+                            close()
+                          }}
+                        >
+                          {/* Always rendered, so every name lines up; only the selected option shows it. */}
+                          <Tick02
+                            className={`ep-manage-menu__check${isCurrent(option) ? '' : ' ep-manage-menu__check--hidden'}`}
+                            aria-hidden="true"
+                          />
+                          <EpButton
+                            className="ep-button-var--ghost"
+                            size={size}
+                            aria-current={isCurrent(option) || undefined}
+                          >
+                            {option.label}
+                          </EpButton>
+                        </span>
+                        {entries.length > 0 && (
+                          <EpDropdown>
+                            <EpDropdownTrigger>
+                              {({ props: rowProps }) => (
+                                <EpButton
+                                  {...rowProps}
+                                  className="ep-button-var--ghost"
+                                  size={size}
+                                  ariaLabel={`More actions for ${option.label}`}
+                                  iconLeft={<MoreHorizontal />}
+                                />
+                              )}
+                            </EpDropdownTrigger>
+                            <EpDropdownContent>
+                              {({ close: closeRow }) => renderActions(option, () => {
+                                closeRow()
+                                close()
+                              })}
+                            </EpDropdownContent>
+                          </EpDropdown>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {creatable && (
+                    <>
+                      <EpDivider />
+                      <EpButton
+                        className="ep-button-var--ghost"
+                        size={size}
+                        iconLeft={<Add01 />}
+                        onClick={() => {
+                          close()
+                          onNew()
+                        }}
+                      >
+                        New {noun}…
+                      </EpButton>
+                    </>
+                  )}
+                </div>
+              )}
+            </EpDropdownContent>
+          </EpDropdown>
+          {/* Quick access to the selected option's actions, the same menu every row has */}
+          {entries.length > 0 && (
+            <EpDropdown disabled={disabled}>
+              <EpDropdownTrigger>
+                {({ props }) => (
+                  <EpButton
+                    {...props}
+                    className="ep-button-var--primary"
+                    size={size}
+                    disabled={disabled}
+                    ariaLabel={`Actions for ${selected?.label}`}
+                    iconLeft={<MoreHorizontal />}
+                  />
+                )}
+              </EpDropdownTrigger>
+              <EpDropdownContent>
+                {({ close }) => renderActions(selected, close)}
+              </EpDropdownContent>
+            </EpDropdown>
+          )}
+        </div>
+      </div>
+
+      {creatable && (
+        <EpOverlay
+          visible={draftOpen}
+          onClose={() => setDraftOpen(false)}
+          header={<h2>New {noun}</h2>}
+          footer={(
+            <>
+              <EpButton className="ep-button-var--secondary" onClick={() => setDraftOpen(false)}>
+                Cancel
+              </EpButton>
+              <EpButton className="ep-button-var--primary" disabled={!draftValid} onClick={onSave}>
+                Create
+              </EpButton>
+            </>
+          )}
+        >
+          <EpInput
+            value={draft}
+            onChange={setDraft}
+            label="Name"
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            placeholder={`${label} name`}
+            onKeyDownCapture={onDraftKeyDown}
+          />
+        </EpOverlay>
+      )}
+    </div>
+  )
+}
+
+EpManageMenu.displayName = 'EpManageMenu'

@@ -81,6 +81,7 @@ export { EpKeyValueTable } from './components/key-value-table/EpKeyValueTable';
 // Charts & Visualization
 export { EpChart } from './components/charts/EpChart';
 export { EpDonutChart } from './components/charts/EpDonutChart';
+export { EpManageMenu } from './components/manage-menu/EpManageMenu';
 export { EpMap } from './components/map/EpMap';
 export { EpCarousel } from './components/carousel/EpCarousel';
 export { EpCodeView } from './components/code-view/EpCodeView';
@@ -153,7 +154,7 @@ export type { EpNotificationProps } from './components/notification/EpNotificati
 export type { EpNotificationsProps } from './components/notification/EpNotifications';
 export type { EpOverlayProps } from './components/overlay/EpOverlay';
 export type { EpDropdownProps } from './components/dropdown/EpDropdown';
-export type { EpDropdownTriggerProps } from './components/dropdown/EpDropdown';
+export type { EpDropdownTriggerElementProps, EpDropdownTriggerProps, EpDropdownTriggerRenderProps } from './components/dropdown/EpDropdown';
 export type { EpDropdownContentProps } from './components/dropdown/EpDropdown';
 export type { EpTabsProps } from './components/tabs/EpTabs';
 export type { EpTabContentProps } from './components/tab-content/EpTabContent';
@@ -172,6 +173,7 @@ export type { EpTableCheckboxFiltersProps } from './components/table/EpTableChec
 export type { EpKeyValueTableProps } from './components/key-value-table/EpKeyValueTable';
 export type { EpChartProps } from './components/charts/EpChart';
 export type { EpDonutChartProps } from './components/charts/EpDonutChart';
+export type { EpManageMenuProps, ManageMenuAction, ManageMenuOption } from './components/manage-menu/EpManageMenu';
 export type { EpMapProps } from './components/map/EpMap';
 export type { EpCarouselProps, CarouselImage } from './components/carousel/EpCarousel';
 export type { EpCodeViewProps } from './components/code-view/EpCodeView';

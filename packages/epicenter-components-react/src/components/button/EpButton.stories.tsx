@@ -557,12 +557,16 @@ const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
       </EpButton>
       <EpDropdown disabled={args.disabled}>
         <EpDropdownTrigger>
-          <EpButton
-            disabled={args.disabled}
-            size={args.size}
-            className="ep-button-var--primary"
-            iconLeft={<ArrowDown01 />}
-          />
+          {({ props }) => (
+            <EpButton
+              {...props}
+              disabled={args.disabled}
+              size={args.size}
+              className="ep-button-var--primary"
+              iconLeft={<ArrowDown01 />}
+              ariaLabel="More versions"
+            />
+          )}
         </EpDropdownTrigger>
         <EpDropdownContent>
           {({ close }) => (

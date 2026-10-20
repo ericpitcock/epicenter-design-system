@@ -3522,6 +3522,14 @@
           "property": "line-height"
         },
         {
+          "name": "--ep-button-max-width",
+          "default": "max-content",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-width"
+        },
+        {
           "name": "--ep-button-padding-inline-end",
           "default": "var(--ep-button-label-padding-inline)",
           "group": "spacing",
@@ -6122,6 +6130,133 @@
           "part": null,
           "state": null,
           "property": "width"
+        }
+      ]
+    },
+    {
+      "block": "manage-menu",
+      "class": ".ep-manage-menu",
+      "file": "packages/epicenter-styles/scss/components/_manage-menu.scss",
+      "properties": [
+        {
+          "name": "--ep-manage-menu-bar-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "bar",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-manage-menu-check-hover-text-color",
+          "default": "var(--text-color--disabled)",
+          "group": "text",
+          "part": "check",
+          "state": "hover",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-manage-menu-check-size",
+          "default": "1.4rem",
+          "group": "box",
+          "part": "check",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-manage-menu-check-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "check",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-manage-menu-indicator-bg-color",
+          "default": "var(--primary-color)",
+          "group": "surface",
+          "part": "indicator",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-indicator-disabled-bg-color",
+          "default": "var(--text-color--disabled)",
+          "group": "surface",
+          "part": "indicator",
+          "state": "disabled",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-indicator-size",
+          "default": "0.8rem",
+          "group": "box",
+          "part": "indicator",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-manage-menu-option-button-padding-inline-start",
+          "default": "1rem",
+          "group": "spacing",
+          "part": "option-button",
+          "state": null,
+          "property": "padding-inline-start"
+        },
+        {
+          "name": "--ep-manage-menu-option-padding-inline-start",
+          "default": "0.7rem",
+          "group": "spacing",
+          "part": "option",
+          "state": null,
+          "property": "padding-inline-start"
+        },
+        {
+          "name": "--ep-manage-menu-panel-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": "panel",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-panel-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "panel",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-manage-menu-panel-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": "panel",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-manage-menu-panel-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "panel",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-manage-menu-panel-hover-bg-color",
+          "default": "var(--interface-surface--accent)",
+          "group": "surface",
+          "part": "panel",
+          "state": "hover",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-panel-padding",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "panel",
+          "state": null,
+          "property": "padding"
         }
       ]
     },

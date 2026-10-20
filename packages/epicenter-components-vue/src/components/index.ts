@@ -46,6 +46,7 @@ import EpLoaderSpin from './loaders/EpLoaderSpin.vue'
 import EpLoaderSquares from './loaders/EpLoaderSquares.vue'
 import EpLoadingState from './loading-state/EpLoadingState.vue'
 import EpicenterLogo from './logo/EpicenterLogo.vue'
+import EpManageMenu from './manage-menu/EpManageMenu.vue'
 import EpMap from './map/EpMap.vue'
 import EpMenu from './menu/EpMenu.vue'
 import EpMenuItem from './menu/EpMenuItem.vue'
@@ -124,6 +125,7 @@ export {
   EpLoaderSquares,
   EpLoadingState,
   EpicenterLogo,
+  EpManageMenu,
   EpMap,
   EpMenu,
   EpMenuItem,
@@ -203,6 +205,7 @@ const components: Record<string, Component> = {
   EpLoaderSquares,
   EpLoadingState,
   EpicenterLogo,
+  EpManageMenu,
   EpMap,
   EpMenu,
   EpMenuItem,
