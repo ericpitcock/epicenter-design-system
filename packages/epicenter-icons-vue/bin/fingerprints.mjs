@@ -37,7 +37,7 @@ const COMPONENT_LIBRARIES = [
 ]
 
 /**
- * Hashes an icon the way the generator emits it: Hugeicons' stroke colour and
+ * Hashes an icon the way the generator emits it: Hugeicons' stroke color and
  * width are dropped and fills become currentColor, so only changes that reach
  * the rendered component count.
  */

@@ -128,7 +128,7 @@ const quote = value => `'${String(value)
   .replace(/'/g, "\\'")}'`
 
 /**
- * Hugeicons puts stroke colour and width on every shape. Epicenter moves both
+ * Hugeicons puts stroke color and width on every shape. Epicenter moves both
  * to the root <svg> through base.scss, so they are stripped here, and any
  * real fill becomes currentColor so `.ep-icon [fill="currentColor"]` can find
  * it.
