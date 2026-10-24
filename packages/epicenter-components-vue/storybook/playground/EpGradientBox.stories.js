@@ -3,6 +3,14 @@ import { useClipboard } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import GradientBox from './GradientBox.vue'
+import {
+  blendModes,
+  buildCssSnippet,
+  buildNoiseSvg,
+  downloadBlob,
+  renderPng,
+  svgToDataUrl,
+} from './noise.js'
 
 // Generate argTypes for gradient stops
 const generateStopArgTypes = (maxStops) => {
@@ -145,6 +153,63 @@ export default {
         category: 'Gradient Settings'
       }
     },
+    noiseEnabled: {
+      name: 'Enabled',
+      control: { type: 'boolean' },
+      table: { category: 'Noise' },
+    },
+    noiseType: {
+      name: 'Type',
+      options: ['fractalNoise', 'turbulence'],
+      control: { type: 'radio' },
+      table: { category: 'Noise' },
+    },
+    noiseBaseFrequency: {
+      name: 'Base Frequency',
+      control: { type: 'range', min: 0.01, max: 2, step: 0.01 },
+      table: { category: 'Noise' },
+    },
+    noiseNumOctaves: {
+      name: 'Octaves',
+      control: { type: 'range', min: 1, max: 8, step: 1 },
+      table: { category: 'Noise' },
+    },
+    noiseSeed: {
+      name: 'Seed',
+      control: { type: 'range', min: 0, max: 1000, step: 1 },
+      table: { category: 'Noise' },
+    },
+    noiseTileSize: {
+      name: 'Tile Size (px)',
+      control: { type: 'range', min: 50, max: 500, step: 10 },
+      table: { category: 'Noise' },
+    },
+    noiseGrayscale: {
+      name: 'Grayscale',
+      control: { type: 'boolean' },
+      table: { category: 'Noise' },
+    },
+    noiseOpacity: {
+      name: 'Opacity',
+      control: { type: 'range', min: 0, max: 100, step: 1 },
+      table: { category: 'Noise' },
+    },
+    noiseBlendMode: {
+      name: 'Blend Mode',
+      options: blendModes,
+      control: { type: 'select' },
+      table: { category: 'Noise' },
+    },
+    exportWidth: {
+      name: 'PNG Width',
+      control: { type: 'number', min: 1, max: 8192, step: 1 },
+      table: { category: 'Export' },
+    },
+    exportHeight: {
+      name: 'PNG Height',
+      control: { type: 'number', min: 1, max: 8192, step: 1 },
+      table: { category: 'Export' },
+    },
     ...generateStopArgTypes(10)
   }
 }
@@ -189,26 +254,135 @@ export const Gradients = (args) => ({
       }
     })
 
-    const source = ref('')
-    const { copy } = useClipboard({ source })
+    const noiseSvg = computed(() => buildNoiseSvg({
+      type: args.noiseType,
+      baseFrequency: args.noiseBaseFrequency,
+      numOctaves: args.noiseNumOctaves,
+      seed: args.noiseSeed,
+      tileSize: args.noiseTileSize,
+      grayscale: args.noiseGrayscale,
+    }))
 
-    const copyGradientToClipboard = () => {
-      copy(gradient.value)
+    const noiseUrl = computed(() => (
+      args.noiseEnabled ? svgToDataUrl(noiseSvg.value) : ''
+    ))
+
+    const noiseOpacity = computed(() => args.noiseOpacity / 100)
+
+    const cssSnippet = computed(() => buildCssSnippet({
+      gradient: gradient.value,
+      noiseUrl: svgToDataUrl(noiseSvg.value),
+      opacity: noiseOpacity.value,
+      blendMode: args.noiseBlendMode,
+      tileSize: args.noiseTileSize,
+    }))
+
+    const { copy, copied } = useClipboard({ legacy: true })
+    const copiedLabel = ref('')
+
+    const copyText = (text, label) => {
+      copy(text)
+      copiedLabel.value = label
     }
 
-    return { args, gradient, copyGradientToClipboard }
+    const copyCss = () => copyText(cssSnippet.value, 'css')
+
+    const copyDataUrl = () => copyText(svgToDataUrl(noiseSvg.value), 'url')
+
+    const downloadSvg = () => {
+      const blob = new Blob([noiseSvg.value], { type: 'image/svg+xml' })
+      downloadBlob(blob, 'gradient-noise.svg')
+    }
+
+    const exporting = ref(false)
+    const exportError = ref('')
+
+    const downloadPng = async () => {
+      exporting.value = true
+      exportError.value = ''
+
+      try {
+        const blob = await renderPng({
+          gradient: gradient.value,
+          noiseUrl: noiseUrl.value,
+          opacity: noiseOpacity.value,
+          blendMode: args.noiseBlendMode,
+          tileSize: args.noiseTileSize,
+          width: args.exportWidth,
+          height: args.exportHeight,
+        })
+        downloadBlob(blob, `gradient-${args.exportWidth}x${args.exportHeight}.png`)
+      } catch (error) {
+        exportError.value = error.message
+      } finally {
+        exporting.value = false
+      }
+    }
+
+    const showCode = ref(false)
+
+    return {
+      args,
+      gradient,
+      noiseUrl,
+      noiseOpacity,
+      cssSnippet,
+      copied,
+      copiedLabel,
+      copyCss,
+      copyDataUrl,
+      downloadSvg,
+      downloadPng,
+      exporting,
+      exportError,
+      showCode,
+    }
   },
   template: `
-    <div style="width: 100%; height: 100vh;">
-      <GradientBox :gradient="gradient" style="width: 100%; height: 100%;"></GradientBox>
-      <!-- <div style="display: flex; flex-direction: column; gap: 10px;">
-        <ep-button class="ep-button-var--primary" @click="copyGradientToClipboard">
-          Copy CSS
-        </ep-button>
-        <code style="padding: 10px; background: rgba(0,0,0,0.1); border-radius: 4px; max-width: 400px; word-break: break-all; font-size: 12px;">
-          {{ gradient }}
-        </code>
-      </div> -->
+    <div style="position: relative; width: 100%; height: 100vh;">
+      <GradientBox
+        :gradient="gradient"
+        :noise="noiseUrl"
+        :noise-opacity="noiseOpacity"
+        :noise-blend-mode="args.noiseBlendMode"
+        :noise-size="args.noiseTileSize"
+        style="width: 100%; height: 100%;"
+      />
+      <div
+        class="gradient-export"
+        style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; max-width: min(480px, calc(100% - 32px)); padding: 12px; background: var(--interface-surface); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);"
+      >
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <ep-button
+            class="ep-button-var--primary"
+            @click="copyCss"
+          >
+            {{ copied && copiedLabel === 'css' ? 'Copied' : 'Copy CSS' }}
+          </ep-button>
+          <ep-button @click="copyDataUrl">
+            {{ copied && copiedLabel === 'url' ? 'Copied' : 'Copy SVG data URL' }}
+          </ep-button>
+          <ep-button @click="downloadSvg">
+            Download .svg
+          </ep-button>
+          <ep-button
+            :disabled="exporting"
+            @click="downloadPng"
+          >
+            {{ exporting ? 'Rendering…' : 'Download PNG' }}
+          </ep-button>
+          <ep-button @click="showCode = !showCode">
+            {{ showCode ? 'Hide CSS' : 'Show CSS' }}
+          </ep-button>
+        </div>
+        <div v-if="exportError" style="color: var(--status-danger-color, red); font-size: 12px;">
+          {{ exportError }}
+        </div>
+        <pre
+          v-if="showCode"
+          style="margin: 0; max-height: 40vh; overflow: auto; padding: 8px; background: rgb(0 0 0 / 0.08); border-radius: 4px; font-size: 11px; white-space: pre-wrap; word-break: break-all;"
+        ><code>{{ cssSnippet }}</code></pre>
+      </div>
     </div>
   `
 })
@@ -220,6 +394,21 @@ Gradients.args = {
   radialShape: 'circle',
   radialSize: 'farthest-corner',
   numberOfStops: 3,
+
+  // Noise overlay
+  noiseEnabled: true,
+  noiseType: 'fractalNoise',
+  noiseBaseFrequency: 0.8,
+  noiseNumOctaves: 4,
+  noiseSeed: 0,
+  noiseTileSize: 200,
+  noiseGrayscale: true,
+  noiseOpacity: 20,
+  noiseBlendMode: 'overlay',
+
+  // Export
+  exportWidth: 1920,
+  exportHeight: 1080,
 
   // Stop 1 - Purple
   stop00Hue: 270,
