@@ -1,19 +1,35 @@
-import { EpButton, EpMenu, EpMenuItem } from '@ericpitcock/epicenter-components-react'
+import { EpButton, EpInput, EpMenu, EpMenuItem } from '@ericpitcock/epicenter-components-react'
+import type { EpMenuProps } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { centeredBg } from '../../../storybook/helpers/decorators'
 
-const meta: Meta<typeof EpMenu> = {
+type MenuStoryArgs = EpMenuProps & {
+  showFooter: boolean
+  showHeader: boolean
+}
+
+const meta: Meta<MenuStoryArgs> = {
   title: 'Components/Menu',
   component: EpMenu,
   decorators: [centeredBg],
   parameters: {
     layout: 'centered'
-  }
+  },
+  argTypes: {
+    showHeader: { name: 'Show Header', control: 'boolean' },
+    showFooter: { name: 'Show Footer', control: 'boolean' },
+    header: { table: { disable: true } },
+    footer: { table: { disable: true } },
+  },
+  args: {
+    showHeader: false,
+    showFooter: false,
+  },
 }
 
 export default meta
-type Story = StoryObj<typeof EpMenu>
+type Story = StoryObj<MenuStoryArgs>
 
 // Simple icon components
 const Analytics01 = (props: React.SVGProps<SVGSVGElement>) => (
@@ -209,14 +225,17 @@ const renderMenuItem = (item: MenuItem, index: number, onSelect: (label: string)
 }
 
 export const Menu: Story = {
-  render: () => {
+  render: ({ showFooter, showHeader }) => {
     const onSelect = (label: string) => {
       console.log('clicked:', label)
     }
 
     return (
       <div style={{ minWidth: '300px' }}>
-        <EpMenu>
+        <EpMenu
+          header={showHeader ? <EpInput placeholder="Search..." /> : undefined}
+          footer={showFooter ? <EpButton size="small" style={{ width: '100%' }}>See all results</EpButton> : undefined}
+        >
           {menuItems.map((item, index) => 
             renderMenuItem(item, index, onSelect)
           )}

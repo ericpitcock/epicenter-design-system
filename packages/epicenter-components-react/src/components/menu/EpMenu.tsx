@@ -5,6 +5,10 @@ export interface EpMenuProps {
   children: React.ReactNode
   /** Additional CSS classes */
   className?: string
+  /** Content rendered below the menu items, outside keyboard navigation */
+  footer?: React.ReactNode
+  /** Content rendered above the menu items, outside keyboard navigation */
+  header?: React.ReactNode
   /** Callback when Escape key is pressed */
   onEscape?: () => void
   /** Callback when Tab key is pressed */
@@ -18,7 +22,7 @@ export interface EpMenuProps {
  * and proper focus management for nested submenus.
  */
 export const EpMenu = React.forwardRef<HTMLDivElement, EpMenuProps>(
-  ({ children, onEscape, onTab, className = '' }, ref) => {
+  ({ children, footer, header, onEscape, onTab, className = '' }, ref) => {
     const menuRef = useRef<HTMLDivElement>(null)
     const currentFocusIndex = useRef(0)
 
@@ -168,10 +172,13 @@ export const EpMenu = React.forwardRef<HTMLDivElement, EpMenuProps>(
       <div
         ref={menuRef}
         className={`ep-menu${className ? ` ${className}` : ''}`}
-        role="menu"
         onKeyDown={handleKeydown}
       >
-        {children}
+        {header && <div className="ep-menu__header">{header}</div>}
+        <div className="ep-menu__items" role="menu">
+          {children}
+        </div>
+        {footer && <div className="ep-menu__footer">{footer}</div>}
       </div>
     )
   }
