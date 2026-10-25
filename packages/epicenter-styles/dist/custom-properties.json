@@ -6171,6 +6171,14 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-manage-menu-header-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "header",
+          "state": null,
+          "property": "gap"
+        },
+        {
           "name": "--ep-manage-menu-indicator-bg-color",
           "default": "var(--primary-color)",
           "group": "surface",

@@ -22,7 +22,9 @@ export interface ManageMenuOption {
 
 /** An entry in EpManageMenu's actions menus. The consumer handles each one through `onAction`. */
 export interface ManageMenuAction {
-  /** Disables the item, for every option or per option */
+  /** Also offer the action on several options at once, from select mode (see `bulkSelect`) */
+  bulk?: boolean
+  /** Disables the item, for every option or per option. In select mode, options it disables are left out. */
   disabled?: boolean | ((option: ManageMenuOption) => boolean)
   /** Identifies the action in `onAction` */
   key: string
@@ -35,6 +37,8 @@ type Entry = ManageMenuAction | 'divider'
 export interface EpManageMenuProps {
   /** The actions menu every option carries, in order. `'divider'` separates groups. Each choice calls `onAction`; with none, no actions menu renders. */
   actions?: Entry[]
+  /** Offer Select in the picker, which checks several options and runs the `bulk` actions on them at once. */
+  bulkSelect?: boolean
   /** Offer New… in the picker, which creates an option. */
   creatable?: boolean
   /** Disables every control. */
@@ -43,15 +47,15 @@ export interface EpManageMenuProps {
   indicator?: boolean
   /** What one option is, e.g. "Workspace". Names the control for assistive tech and words its buttons and dialogs. */
   label?: string
-  /** Called with the key of the chosen action and the option it was chosen for. */
-  onAction?: (key: string, option: ManageMenuOption) => void
+  /** Called with the key of the chosen action and the options it was chosen for: one from a ⋯ menu, or every checked option it applies to from select mode. */
+  onAction?: (key: string, options: ManageMenuOption[]) => void
   /** Called with the selected option's value. */
   onChange?: (value: string | number) => void
   /** Called with the name of a new option. The consumer adds it, and should also select it. */
   onCreate?: (label: string) => void
   /** The options, in order. */
   options: ManageMenuOption[]
-  /** The size of every control, as on EpButton. */
+  /** The size of every control, as on EpButton. Select and the select-mode controls beside it are always small. */
   size?: EpButtonProps['size']
   /** The selected option's value. */
   value: string | number
@@ -64,6 +68,7 @@ export interface EpManageMenuProps {
  */
 export function EpManageMenu({
   actions = [],
+  bulkSelect = false,
   creatable = true,
   disabled = false,
   indicator = true,
@@ -78,6 +83,9 @@ export function EpManageMenu({
   const [draft, setDraft] = useState('')
   const [draftOpen, setDraftOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const [selecting, setSelecting] = useState(false)
+  const [checked, setChecked] = useState<(string | number)[]>([])
 
   const selected = options.find(option => option.value === value) ?? options[0]
   const noun = label.toLowerCase()
@@ -85,21 +93,46 @@ export function EpManageMenu({
 
   // Dividers only ever sit between actions: leading, trailing and repeated
   // ones are dropped.
-  const entries = useMemo(() => {
+  const trimDividers = (source: Entry[]) => {
     const list: Entry[] = []
-    for (const entry of actions) {
+    for (const entry of source) {
       if (entry === 'divider' && (list.length === 0 || list[list.length - 1] === 'divider')) continue
       list.push(entry)
     }
     if (list[list.length - 1] === 'divider') list.pop()
     return list
-  }, [actions])
+  }
+
+  const entries = useMemo(() => trimDividers(actions), [actions])
+  const bulkEntries = useMemo(
+    () => trimDividers(actions.filter(entry => entry === 'divider' || entry.bulk)),
+    [actions],
+  )
 
   const isCurrent = (option: ManageMenuOption) => option.value === selected?.value
+
+  // The selected option can't be checked, so there must be another to check.
+  const checkable = options.filter(option => !isCurrent(option))
+  const canSelect = bulkSelect && bulkEntries.length > 0 && checkable.length > 0
+  const checkedOptions = checkable.filter(option => checked.includes(option.value))
+  const allChecked = checkedOptions.length === checkable.length
+  const someChecked = checkedOptions.length > 0 && !allChecked
+
+  const isChecked = (option: ManageMenuOption) => checked.includes(option.value)
 
   const isDisabled = (action: ManageMenuAction, option: ManageMenuOption | undefined) => {
     if (!option) return true
     return typeof action.disabled === 'function' ? action.disabled(option) : Boolean(action.disabled)
+  }
+
+  // A bulk action runs on the checked options it isn't disabled for.
+  const applicable = (action: ManageMenuAction) =>
+    checkedOptions.filter(option => !isDisabled(action, option))
+
+  // The count goes before a trailing ellipsis: "Delete (2)…".
+  const bulkLabel = (action: ManageMenuAction) => {
+    const [, name, ellipsis = ''] = /^(.*?)(…)?$/.exec(action.label) ?? []
+    return `${name} (${applicable(action).length})${ellipsis}`
   }
 
   const releaseFocus = () => {
@@ -128,6 +161,39 @@ export function EpManageMenu({
       })
       observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
     })
+  }
+
+  const onToggle = (option: ManageMenuOption) => {
+    if (isCurrent(option)) return
+
+    setChecked(list => (list.includes(option.value)
+      ? list.filter(value => value !== option.value)
+      : [...list, option.value]))
+  }
+
+  const onToggleAll = () => {
+    setChecked(allChecked ? [] : checkable.map(option => option.value))
+  }
+
+  const focusIn = (selector: string) => {
+    setTimeout(() => panel.current?.querySelector<HTMLElement>(selector)?.focus())
+  }
+
+  // Entering select mode removes the Select button, so focus moves to the
+  // first option that can be checked; leaving it puts focus back on Select.
+  const startSelecting = () => {
+    setSelecting(true)
+    focusIn('.ep-manage-menu__option:not(.ep-manage-menu__option--disabled) .ep-button')
+  }
+
+  const stopSelecting = () => {
+    setSelecting(false)
+    setChecked([])
+  }
+
+  const onCancel = () => {
+    stopSelecting()
+    focusIn('.ep-manage-menu__select')
   }
 
   const onNew = () => {
@@ -165,7 +231,17 @@ export function EpManageMenu({
     close()
     if (!option) return
 
-    onAction?.(action.key, option)
+    onAction?.(action.key, [option])
+    releaseFocusAfterDialog()
+  }
+
+  const chooseBulk = (action: ManageMenuAction, close: () => void) => {
+    const list = applicable(action)
+    close()
+    stopSelecting()
+    if (!list.length) return
+
+    onAction?.(action.key, list)
     releaseFocusAfterDialog()
   }
 
@@ -194,6 +270,47 @@ export function EpManageMenu({
     </EpMenu>
   )
 
+  // `closeAll` closes the Actions menu and the picker; Escape and Tab close
+  // only the Actions menu.
+  const renderBulkActions = (closeAll: () => void, closeBulk: () => void) => (
+    <EpMenu onEscape={closeBulk} onTab={closeBulk}>
+      {bulkEntries.map((entry, index) =>
+        entry === 'divider'
+          ? <EpMenuItem key={`divider-${index}`} type="divider" />
+          : (
+            <EpMenuItem
+              key={entry.key}
+              disabled={!applicable(entry).length}
+              onSelect={() => chooseBulk(entry, closeAll)}
+            >
+              <EpButton
+                className="ep-button--menu-item"
+                size={size}
+                disabled={!applicable(entry).length}
+                tabIndex={-1}
+              >
+                {bulkLabel(entry)}
+              </EpButton>
+            </EpMenuItem>
+          ),
+      )}
+    </EpMenu>
+  )
+
+  const renderNew = (close: () => void) => (
+    <EpButton
+      className="ep-button-var--ghost ep-manage-menu__new"
+      size={size}
+      iconLeft={<Add01 />}
+      onClick={() => {
+        close()
+        onNew()
+      }}
+    >
+      New {noun}…
+    </EpButton>
+  )
+
   return (
     <div
       ref={root}
@@ -202,7 +319,13 @@ export function EpManageMenu({
       <div className="ep-manage-menu__bar" role="group" aria-label={label}>
         {/* The picker and the selected option's actions join as a split button */}
         <div className="ep-split-button">
-          <EpDropdown disabled={disabled} autoFocus={false}>
+          <EpDropdown
+            disabled={disabled}
+            autoFocus={false}
+            onOpenChange={open => {
+              if (!open) stopSelecting()
+            }}
+          >
             <EpDropdownTrigger>
               {({ props }) => (
                 <EpButton
@@ -219,32 +342,91 @@ export function EpManageMenu({
             </EpDropdownTrigger>
             <EpDropdownContent>
               {({ close }) => (
-                <div className="ep-manage-menu__panel">
+                <div ref={panel} className={`ep-manage-menu__panel${selecting ? ' ep-manage-menu__panel--selecting' : ''}`}>
+                  {/* Select, or in select mode the select-all checkbox and Cancel. Both groups always render, stacked, so switching modes never
+                      changes the panel's width. */}
+                  {canSelect && (
+                    <>
+                      <div className="ep-manage-menu__header">
+                        <div className={`ep-manage-menu__header-group${selecting ? '' : ' ep-manage-menu__header-group--hidden'}`}>
+                          {/* Lines up with the rows' checkboxes; named for assistive tech only */}
+                          <label className="ep-checkbox ep-manage-menu__select-all">
+                            <input
+                              // `indeterminate` is a DOM property with no attribute, so it is set on the element.
+                              ref={input => {
+                                if (input) input.indeterminate = someChecked
+                              }}
+                              type="checkbox"
+                              aria-label="Select all"
+                              checked={allChecked}
+                              onChange={onToggleAll}
+                            />
+                          </label>
+                          <EpButton className="ep-button-var--ghost" size="small" onClick={onCancel}>
+                            Cancel
+                          </EpButton>
+                        </div>
+                        <div className={`ep-manage-menu__header-group${selecting ? ' ep-manage-menu__header-group--hidden' : ''}`}>
+                          <EpButton
+                            className="ep-button-var--ghost ep-manage-menu__select"
+                            size="small"
+                            onClick={startSelecting}
+                          >
+                            Select
+                          </EpButton>
+                        </div>
+                      </div>
+                      <EpDivider />
+                    </>
+                  )}
                   <ul className="ep-manage-menu__rows">
                     {options.map(option => (
                       <li key={option.value} className="ep-manage-menu__row">
                         {/* The click lives on the wrapper so the check is part of the target;
                             the button's own click, from pointer or keyboard, bubbles here. */}
                         <span
-                          className="ep-manage-menu__option"
+                          className={`ep-manage-menu__option${selecting && isCurrent(option) ? ' ep-manage-menu__option--disabled' : ''}`}
                           onClick={() => {
+                            if (selecting) {
+                              onToggle(option)
+                              return
+                            }
                             onChange?.(option.value)
                             close()
                           }}
                         >
-                          {/* Always rendered, so every name lines up; only the selected option shows it. */}
-                          <Tick02
-                            className={`ep-manage-menu__check${isCurrent(option) ? '' : ' ep-manage-menu__check--hidden'}`}
-                            aria-hidden="true"
-                          />
+                          {selecting
+                            ? (
+                              // In select mode the button is the checkbox; the box only shows its state.
+                              <span className="ep-checkbox ep-manage-menu__checkbox" aria-hidden="true">
+                                <input
+                                  type="checkbox"
+                                  tabIndex={-1}
+                                  checked={isChecked(option)}
+                                  disabled={isCurrent(option)}
+                                  readOnly
+                                />
+                              </span>
+                            )
+                            : (
+                              // Always rendered, so every name lines up; only the selected option shows it.
+                              <Tick02
+                                className={`ep-manage-menu__check${isCurrent(option) ? '' : ' ep-manage-menu__check--hidden'}`}
+                                aria-hidden="true"
+                              />
+                            )}
                           <EpButton
                             className="ep-button-var--ghost"
                             size={size}
                             aria-current={isCurrent(option) || undefined}
+                            role={selecting ? 'checkbox' : undefined}
+                            aria-checked={selecting ? isChecked(option) : undefined}
+                            disabled={selecting && isCurrent(option)}
                           >
                             {option.label}
                           </EpButton>
                         </span>
+                        {/* Hidden, not removed, in select mode, so the rows keep their width */}
                         {entries.length > 0 && (
                           <EpDropdown>
                             <EpDropdownTrigger>
@@ -269,20 +451,39 @@ export function EpManageMenu({
                       </li>
                     ))}
                   </ul>
-                  {creatable && (
+                  {/* New…, or in select mode the bulk actions. Both render, stacked, so
+                      switching modes never changes the panel's size. */}
+                  {(creatable || selecting) && (
                     <>
                       <EpDivider />
-                      <EpButton
-                        className="ep-button-var--ghost"
-                        size={size}
-                        iconLeft={<Add01 />}
-                        onClick={() => {
-                          close()
-                          onNew()
-                        }}
-                      >
-                        New {noun}…
-                      </EpButton>
+                      <div className="ep-manage-menu__footer">
+                        {creatable && renderNew(close)}
+                        {canSelect && (
+                          <div className="ep-manage-menu__bulk">
+                            <EpDropdown disabled={!checkedOptions.length}>
+                              <EpDropdownTrigger>
+                                {({ props: bulkProps }) => (
+                                  <EpButton
+                                    {...bulkProps}
+                                    className="ep-button-var--secondary"
+                                    size={size}
+                                    disabled={!checkedOptions.length}
+                                    iconRight={<ArrowDown01 />}
+                                  >
+                                    Actions
+                                  </EpButton>
+                                )}
+                              </EpDropdownTrigger>
+                              <EpDropdownContent>
+                                {({ close: closeBulk }) => renderBulkActions(() => {
+                                  closeBulk()
+                                  close()
+                                }, closeBulk)}
+                              </EpDropdownContent>
+                            </EpDropdown>
+                          </div>
+                        )}
+                      </div>
                     </>
                   )}
                 </div>

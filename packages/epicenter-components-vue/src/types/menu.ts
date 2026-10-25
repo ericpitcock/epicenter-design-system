@@ -26,7 +26,9 @@ export interface ManageMenuOption {
 
 /** An entry in EpManageMenu's actions menus. The consumer handles each one through the `action` event. */
 export interface ManageMenuAction {
-  /** Disables the item, for every option or per option */
+  /** Also offer the action on several options at once, from select mode (see `bulkSelect`) */
+  bulk?: boolean
+  /** Disables the item, for every option or per option. In select mode, options it disables are left out. */
   disabled?: boolean | ((option: ManageMenuOption) => boolean)
   /** Identifies the action in the `action` event */
   key: string

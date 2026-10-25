@@ -23,6 +23,7 @@
   --ep-manage-menu-check-size: 1.4rem;
   --ep-manage-menu-check-text-color: var(--text-color--loud);
   --ep-manage-menu-check-hover-text-color: var(--text-color--disabled);
+  --ep-manage-menu-header-gap: var(--space--1);
 
   display: inline-flex;
   max-width: 100%;
@@ -91,9 +92,21 @@
     background: var(--ep-manage-menu-panel-hover-bg-color);
   }
 
+  // The selected option can't be checked in select mode.
+  &--disabled {
+    cursor: default;
+
+    &:hover {
+      background: none;
+    }
+  }
+
   > .ep-button {
     --ep-button-max-width: none;
     --ep-button-hover-bg-color: transparent;
+    // The selected option's row in select mode only dims, like its checkbox.
+    --ep-button-disabled-bg-color: transparent;
+    --ep-button-disabled-border-color: transparent;
     --ep-button-padding-inline-start: var(--ep-manage-menu-option-button-padding-inline-start);
     flex: 1;
   }
@@ -116,4 +129,60 @@
     --ep-icon-text-color: var(--ep-manage-menu-check-hover-text-color);
     visibility: visible;
   }
+}
+
+// In select mode the check becomes a checkbox. It only shows the row's state:
+// the row's button is the control, so the box takes no pointer or focus.
+.ep-manage-menu__checkbox {
+  --ep-checkbox-size: var(--ep-manage-menu-check-size);
+  flex: none;
+  pointer-events: none;
+}
+
+// Select, or in select mode the select-all checkbox and Cancel.
+// The two groups share one cell, so the header is as wide as the wider of them
+// whichever is showing.
+.ep-manage-menu__header {
+  display: grid;
+}
+
+.ep-manage-menu__header-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-manage-menu-header-gap);
+  grid-area: 1 / 1;
+
+  &--hidden {
+    visibility: hidden;
+  }
+}
+
+// In select mode the rows' ⋯ menus and New… are hidden but keep their space,
+// so the panel stays the same size.
+.ep-manage-menu__panel--selecting {
+  .ep-manage-menu__row > .ep-dropdown,
+  .ep-manage-menu__new {
+    visibility: hidden;
+  }
+}
+
+// New…, or in select mode the bulk actions, sharing one cell.
+.ep-manage-menu__footer {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+}
+
+.ep-manage-menu__panel:not(.ep-manage-menu__panel--selecting) .ep-manage-menu__bulk {
+  visibility: hidden;
+}
+
+// Lines its box up with the rows' checkboxes.
+.ep-manage-menu__select-all {
+  --ep-checkbox-size: var(--ep-manage-menu-check-size);
+  padding-inline-start: var(--ep-manage-menu-option-padding-inline-start);
 }

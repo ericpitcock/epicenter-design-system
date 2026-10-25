@@ -15,6 +15,7 @@ const meta: Meta<typeof EpManageMenu> = {
     indicator: { name: 'Indicator', control: 'boolean' },
     disabled: { name: 'Disabled', control: 'boolean' },
     creatable: { name: 'Creatable', control: 'boolean' },
+    bulkSelect: { name: 'Bulk select', control: 'boolean' },
     options: { table: { disable: true } },
     actions: { table: { disable: true } },
     value: { table: { disable: true } },
@@ -25,6 +26,7 @@ const meta: Meta<typeof EpManageMenu> = {
     indicator: false,
     disabled: false,
     creatable: true,
+    bulkSelect: false,
   },
 }
 
@@ -67,7 +69,8 @@ export const ManageMenu: Story = {
       setNextId(nextId + 1)
     }
 
-    const onAction = (key: string, option: ManageMenuOption) => {
+    // An action always gets a list; a ⋯ menu gives it one option.
+    const onAction = (key: string, [option]: ManageMenuOption[]) => {
       setTarget(option)
       if (key === 'copy-link') {
         navigator.clipboard?.writeText(`https://example.com/workspaces/${option.value}`).catch(() => {})
@@ -170,7 +173,7 @@ export const ManageMenu: Story = {
 export const CustomActions: Story = {
   render: function Render(args) {
     const [selected, setSelected] = useState<string | number>(1)
-    const [log, setLog] = useState('Choose an action')
+    const [log, setLog] = useState('')
 
     const actions: (ManageMenuAction | 'divider')[] = [
       { key: 'open', label: 'Open in new tab' },
@@ -189,9 +192,9 @@ export const CustomActions: Story = {
           options={workspaces()}
           actions={actions}
           creatable={false}
-          onAction={(key, option) => setLog(`${key} → ${option.label}`)}
+          onAction={(key, [option]) => setLog(`${key} → ${option.label}`)}
         />
-        <code>{log}</code>
+        {log && <code>{log}</code>}
       </div>
     )
   },
@@ -209,6 +212,103 @@ export const PickerOnly: Story = {
         options={workspaces()}
         creatable={false}
       />
+    )
+  },
+}
+
+// Bulk select. Select in the picker checks several options at once, and
+// Actions runs any action marked `bulk` on all of them. The action gets the
+// checked options it isn't disabled for: Archive skips options already
+// archived, and its count says how many it will act on. The selected option
+// can't be checked. Rename stays one at a time, in the ⋯ menus only. Select
+// and the bulk actions sit at the top of the panel; New… keeps the bottom.
+export const BulkSelection: Story = {
+  args: {
+    bulkSelect: true,
+  },
+  render: function Render(args) {
+    const [options, setOptions] = useState<ManageMenuOption[]>([
+      { value: 1, label: 'Personal' },
+      { value: 2, label: 'Client work' },
+      { value: 3, label: 'Side projects' },
+      { value: 4, label: 'Archive 2024' },
+      { value: 5, label: 'Archive 2025' },
+      { value: 6, label: 'Scratch' },
+    ])
+    const [selected, setSelected] = useState<string | number>(1)
+    const [nextId, setNextId] = useState(7)
+    const [archived, setArchived] = useState<(string | number)[]>([4, 5])
+    const [log, setLog] = useState('')
+    const [targets, setTargets] = useState<ManageMenuOption[]>([])
+    const [deleteOpen, setDeleteOpen] = useState(false)
+
+    const actions: (ManageMenuAction | 'divider')[] = [
+      { key: 'rename', label: 'Rename…' },
+      { key: 'export', label: 'Export', bulk: true },
+      { key: 'archive', label: 'Archive', bulk: true, disabled: option => archived.includes(option.value) },
+      'divider',
+      { key: 'delete', label: 'Delete…', bulk: true },
+    ]
+
+    const onAction = (key: string, list: ManageMenuOption[]) => {
+      setLog(`${key} → ${list.map(option => option.label).join(', ')}`)
+      if (key === 'archive') {
+        setArchived([...archived, ...list.map(option => option.value)])
+      } else if (key === 'delete') {
+        setTargets(list)
+        setDeleteOpen(true)
+      }
+    }
+
+    const onCreate = (label: string) => {
+      setOptions([...options, { value: nextId, label }])
+      setSelected(nextId)
+      setNextId(nextId + 1)
+    }
+
+    // A ⋯ menu can delete the selected option, which selects a neighbour first.
+    const onDelete = () => {
+      setDeleteOpen(false)
+      const values = targets.map(option => option.value)
+      const remaining = options.filter(o => !values.includes(o.value))
+      if (!remaining.length) return
+      if (values.includes(selected)) setSelected(remaining[0].value)
+      setOptions(remaining)
+    }
+
+    const deleteTitle = targets.length === 1 ? 'Delete workspace?' : `Delete ${targets.length} workspaces?`
+    const names = targets.map(option => `“${option.label}”`).join(', ')
+    const them = targets.length === 1 ? 'it' : 'them'
+
+    return (
+      <>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.6rem', alignItems: 'flex-start' }}>
+          <EpManageMenu
+            {...args}
+            value={selected}
+            onChange={setSelected}
+            options={options}
+            actions={actions}
+            onAction={onAction}
+            onCreate={onCreate}
+          />
+          {log && <code>{log}</code>}
+        </div>
+
+        <EpOverlay
+          visible={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+          header={<h2>{deleteTitle}</h2>}
+          footer={(
+            <>
+              <EpButton className="ep-button-var--secondary" autoFocus onClick={() => setDeleteOpen(false)}>Cancel</EpButton>
+              <EpButton className="ep-button-var--danger" onClick={onDelete}>Delete</EpButton>
+            </>
+          )}
+        >
+          <p>{names} and everything in {them} will be removed. This can’t be undone.</p>
+        </EpOverlay>
+      </>
     )
   },
 }

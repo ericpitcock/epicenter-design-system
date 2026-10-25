@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactNode, forwardRef } from 'react';
+import { ChangeEvent, ReactNode, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 export interface EpCheckboxProps {
   /** Whether the checkbox is checked */
@@ -41,6 +41,15 @@ export const EpCheckbox = forwardRef<HTMLInputElement, EpCheckboxProps>(({
   className = '',
   children,
 }, ref) => {
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement);
+
+  // `indeterminate` is a DOM property with no HTML attribute, so it can't be
+  // rendered; set it on the element.
+  useEffect(() => {
+    if (input.current) input.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+
   const classes = ['ep-checkbox'];
   
   if (checked) classes.push('ep-checkbox--checked');
@@ -51,7 +60,7 @@ export const EpCheckbox = forwardRef<HTMLInputElement, EpCheckboxProps>(({
   return (
     <label htmlFor={id} className={classes.join(' ')}>
       <input
-        ref={ref}
+        ref={input}
         id={id}
         type="checkbox"
         name={name}

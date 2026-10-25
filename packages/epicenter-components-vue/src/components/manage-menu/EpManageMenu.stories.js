@@ -29,6 +29,10 @@ export default {
       name: 'Creatable',
       control: { type: 'boolean' },
     },
+    bulkSelect: {
+      name: 'Bulk select',
+      control: { type: 'boolean' },
+    },
     options: {
       table: { disable: true },
     },
@@ -43,6 +47,7 @@ export default {
     indicator: false,
     disabled: false,
     creatable: true,
+    bulkSelect: false,
   },
 }
 
@@ -84,7 +89,8 @@ export const ManageMenu = args => ({
       selected.value = option.value
     }
 
-    const onAction = (key, option) => {
+    // An action always gets a list; a ⋯ menu gives it one option.
+    const onAction = (key, [option]) => {
       target.value = option
       if (key === 'copy-link') {
         navigator.clipboard?.writeText(`https://example.com/workspaces/${option.value}`).catch(() => {})
@@ -189,7 +195,7 @@ export const CustomActions = args => ({
   setup() {
     const options = ref(workspaces())
     const selected = ref(1)
-    const log = ref('Choose an action')
+    const log = ref('')
 
     const actions = [
       { key: 'open', label: 'Open in new tab' },
@@ -199,7 +205,7 @@ export const CustomActions = args => ({
       { key: 'share', label: 'Share…', disabled: true },
     ]
 
-    const onAction = (key, option) => {
+    const onAction = (key, [option]) => {
       log.value = `${key} → ${option.label}`
     }
 
@@ -215,7 +221,7 @@ export const CustomActions = args => ({
         :creatable="false"
         @action="onAction"
       />
-      <code>{{ log }}</code>
+      <code v-if="log">{{ log }}</code>
     </div>
   `,
 })
@@ -237,3 +243,100 @@ export const PickerOnly = args => ({
     />
   `,
 })
+
+// Bulk select. Select in the picker checks several options at once, and
+// Actions runs any action marked `bulk` on all of them. The action gets the
+// checked options it isn't disabled for: Archive skips options already
+// archived, and its count says how many it will act on. The selected option
+// can't be checked. Rename stays one at a time, in the ⋯ menus only. Select
+// and the bulk actions sit at the top of the panel; New… keeps the bottom.
+export const BulkSelection = args => ({
+  components: { EpButton, EpManageMenu, EpOverlay },
+  setup() {
+    const options = ref([
+      { value: 1, label: 'Personal' },
+      { value: 2, label: 'Client work' },
+      { value: 3, label: 'Side projects' },
+      { value: 4, label: 'Archive 2024' },
+      { value: 5, label: 'Archive 2025' },
+      { value: 6, label: 'Scratch' },
+    ])
+    let nextId = 7
+    const selected = ref(1)
+    const archived = ref([4, 5])
+    const log = ref('')
+    const targets = ref([])
+    const deleteOpen = ref(false)
+
+    const deleteTitle = computed(() =>
+      targets.value.length === 1 ? 'Delete workspace?' : `Delete ${targets.value.length} workspaces?`)
+    const deleteBody = computed(() => {
+      const names = targets.value.map(option => `“${option.label}”`).join(', ')
+      const them = targets.value.length === 1 ? 'it' : 'them'
+      return `${names} and everything in ${them} will be removed. This can’t be undone.`
+    })
+
+    const actions = computed(() => [
+      { key: 'rename', label: 'Rename…' },
+      { key: 'export', label: 'Export', bulk: true },
+      { key: 'archive', label: 'Archive', bulk: true, disabled: option => archived.value.includes(option.value) },
+      'divider',
+      { key: 'delete', label: 'Delete…', bulk: true },
+    ])
+
+    const onAction = (key, list) => {
+      log.value = `${key} → ${list.map(option => option.label).join(', ')}`
+      if (key === 'archive') {
+        archived.value = [...archived.value, ...list.map(option => option.value)]
+      } else if (key === 'delete') {
+        targets.value = list
+        deleteOpen.value = true
+      }
+    }
+
+    const onCreate = label => {
+      const option = { value: nextId++, label }
+      options.value = [...options.value, option]
+      selected.value = option.value
+    }
+
+    // A ⋯ menu can delete the selected option, which selects a neighbour first.
+    const onDelete = () => {
+      deleteOpen.value = false
+      const values = targets.value.map(option => option.value)
+      const remaining = options.value.filter(o => !values.includes(o.value))
+      if (!remaining.length) return
+      if (values.includes(selected.value)) selected.value = remaining[0].value
+      options.value = remaining
+    }
+
+    return { actions, args, deleteBody, deleteOpen, deleteTitle, log, onAction, onCreate, onDelete, options, selected }
+  },
+  template: `
+    <div style="display: flex; flex-direction: column; gap: 1.6rem; align-items: flex-start">
+      <ep-manage-menu
+        v-bind="args"
+        v-model="selected"
+        :options="options"
+        :actions="actions"
+        @action="onAction"
+        @create="onCreate"
+      />
+      <code v-if="log">{{ log }}</code>
+    </div>
+
+    <ep-overlay v-model="deleteOpen">
+      <template #header>
+        <h2>{{ deleteTitle }}</h2>
+      </template>
+      <p>{{ deleteBody }}</p>
+      <template #footer>
+        <ep-button class="ep-button-var--secondary" autofocus @click="deleteOpen = false">Cancel</ep-button>
+        <ep-button class="ep-button-var--danger" @click="onDelete">Delete</ep-button>
+      </template>
+    </ep-overlay>
+  `,
+})
+BulkSelection.args = {
+  bulkSelect: true,
+}
