@@ -35,11 +35,11 @@
     "pinia": "^2.1.7",
     "react-router-dom": "^7.18.0",
     "vitepress": "^1.2.2",
-    "vue": "^3.5.0",
+    "vue": "^3.5.42",
     "vue-router": "^4.3.0"
   },
   "devDependencies": {
-    "@faker-js/faker": "^8.4.1",
+    "@faker-js/faker": "^10.6.0",
     "@hugeicons-pro/core-stroke-standard": "4.3.4",
     "@modyfi/vite-plugin-yaml": "^1.1.1",
     "@storybook/addon-a11y": "10.6.3",
@@ -66,8 +66,16 @@
     "storybook": "10.6.3",
     "svgo": "^3.3.2",
     "typescript": "^5.9.3",
-    "vite": "^5.2.8",
+    "vite": "^6.4.5",
     "vite-svg-loader": "^5.1.0",
     "vue-docgen-api": "^4.79.2"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "$vite"
+    },
+    "@modyfi/vite-plugin-yaml": {
+      "js-yaml": "^4.3.2"
+    }
   }
 }
