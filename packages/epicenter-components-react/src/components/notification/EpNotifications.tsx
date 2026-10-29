@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 
 import { EpButton } from '../button/EpButton'
 import { EpContainer } from '../container/EpContainer'
@@ -48,9 +48,7 @@ export const EpNotifications: React.FC<EpNotificationsProps> = ({
   onRemoveNotification,
   onClearNotifications
 }) => {
-  const isNotificationsEmpty = useMemo(() => {
-    return notifications.length === 0
-  }, [notifications.length])
+  const isNotificationsEmpty = notifications.length === 0
 
   return (
     <EpContainer className="ep-container-default ep-container--sticky-header">

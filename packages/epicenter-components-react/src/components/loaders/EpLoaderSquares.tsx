@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderSquares: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--squares"
     viewBox="0 0 50 50"
@@ -20,5 +21,7 @@ export const EpLoaderSquares: React.FC = () => (
     </rect>
   </svg>
 )
+
+export const EpLoaderSquares: React.FC = () => loader
 
 EpLoaderSquares.displayName = 'EpLoaderSquares'

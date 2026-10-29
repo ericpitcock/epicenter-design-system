@@ -44,7 +44,7 @@ export const EpSearchTypeahead = forwardRef<HTMLDivElement, EpSearchTypeaheadPro
     const rootRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const resultsListRef = useRef<HTMLDivElement>(null);
-    const debounceTimerRef = useRef<ReturnType<typeof setTimeout>>();
+    const debounceTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     const id = useId();
     const listboxId = `${id}-listbox`;

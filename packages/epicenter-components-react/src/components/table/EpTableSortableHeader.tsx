@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 
 import type { Column } from './EpTable'
 
@@ -32,13 +32,9 @@ export const EpTableSortableHeader: React.FC<EpTableSortableHeaderProps> = ({
   sortOrder,
   onSort
 }) => {
-  const headerClass = useMemo(() => {
-    const classes = ['ep-table-sortable-header']
-    if (sortColumn === column.key) {
-      classes.push('ep-table-sortable-header--active')
-    }
-    return classes.join(' ')
-  }, [sortColumn, column.key])
+  const headerClass = sortColumn === column.key
+    ? 'ep-table-sortable-header ep-table-sortable-header--active'
+    : 'ep-table-sortable-header'
 
   const isSorted = column.sortable && sortColumn === column.key
 

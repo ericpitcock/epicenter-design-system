@@ -22,16 +22,19 @@ export interface EpBreadcrumbsProps {
   separator?: ReactNode
 }
 
+// Static markup, built once at module load rather than on every render
+const chevron = (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+)
+
 export const EpBreadcrumbs: React.FC<EpBreadcrumbsProps> = ({
   items = [],
   separator,
   renderItem
 }) => {
-  const defaultSeparator = separator || (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-      <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  )
+  const defaultSeparator = separator || chevron
 
   return (
     <nav aria-label="Breadcrumb">

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 
 import type { Column } from './EpTable'
 
@@ -17,15 +17,10 @@ export interface EpTableCellProps {
  * Renders table cell content with optional value formatting via column.formatter.
  */
 export const EpTableCell: React.FC<EpTableCellProps> = ({ row, column }) => {
-  const cellContent = useMemo(() => {
-    const value = row[column.key]
-    const formatter = column.formatter
-
-    if (formatter) {
-      return formatter(value, row)
-    }
-    return value
-  }, [row, column])
+  // Not memoized: rows and columns are usually new objects each render, so
+  // the memo never hit, and a formatter call is cheap
+  const value = row[column.key]
+  const cellContent = column.formatter ? column.formatter(value, row) : value
 
   return <span className={column.class}>{cellContent}</span>
 }

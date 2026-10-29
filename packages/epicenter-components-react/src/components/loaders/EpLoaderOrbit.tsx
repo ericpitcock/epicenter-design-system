@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderOrbit: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--orbit"
     viewBox="0 0 50 50"
@@ -12,5 +13,7 @@ export const EpLoaderOrbit: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderOrbit: React.FC = () => loader
 
 EpLoaderOrbit.displayName = 'EpLoaderOrbit'

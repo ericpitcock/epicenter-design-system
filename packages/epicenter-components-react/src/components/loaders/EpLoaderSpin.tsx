@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderSpin: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--spin"
     viewBox="0 0 50 50"
@@ -11,5 +12,7 @@ export const EpLoaderSpin: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderSpin: React.FC = () => loader
 
 EpLoaderSpin.displayName = 'EpLoaderSpin'

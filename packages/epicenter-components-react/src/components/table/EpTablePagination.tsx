@@ -29,6 +29,19 @@ const resultsPerPageOptions = [
   { label: '100', value: 100 }
 ]
 
+// Static markup, built once at module load rather than on every render
+const previousIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
+const nextIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
 /**
  * EpTablePagination - Pagination controls for tables
  * 
@@ -107,11 +120,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
         disabled={currentPage === 1}
         aria-label="Previous page"
         onClick={prevPage}
-        iconLeft={
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-          </svg>
-        }
+        iconLeft={previousIcon}
       />
       {showPages && (
         <>
@@ -149,11 +158,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
         aria-label="Next page"
         disabled={currentPage === totalPages}
         onClick={nextPage}
-        iconRight={
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-          </svg>
-        }
+        iconRight={nextIcon}
       />
     </EpFlex>
   )

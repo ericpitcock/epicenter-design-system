@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderPulse: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--pulse"
     viewBox="0 0 50 50"
@@ -16,5 +17,7 @@ export const EpLoaderPulse: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderPulse: React.FC = () => loader
 
 EpLoaderPulse.displayName = 'EpLoaderPulse'
