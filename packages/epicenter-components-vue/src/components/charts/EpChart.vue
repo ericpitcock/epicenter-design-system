@@ -32,6 +32,7 @@
     },
   }
   const chartId = `ep-chart-${useId()}`
+  let unmounted = false
 
   // Styled mode cycles series colors modulo colorCount, so a chart with more
   // series than that repeats a color. The stylesheet publishes how many
@@ -44,6 +45,9 @@
 
   const drawChart = async (): Promise<void> => {
     const Highcharts = (await import('highcharts')).default
+    // Unmounted while highcharts loaded: there is nothing left to draw into
+    if (unmounted) return
+
     const element = document.getElementById(chartId)!
 
     // A shallow spread would let an options object that names `chart` drop
@@ -71,6 +75,7 @@
   })
 
   onBeforeUnmount(() => {
+    unmounted = true
     if (chart.value) {
       chart.value.destroy()
     }
