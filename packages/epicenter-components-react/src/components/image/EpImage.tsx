@@ -42,17 +42,20 @@ export const EpImage: React.FC<EpImageProps> = ({
   lazy = true,
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [shouldLoad, setShouldLoad] = useState(!lazy);
+  const [inView, setInView] = useState(false);
   const imageRef = useRef<HTMLDivElement>(null);
+  // Derived rather than seeded once, so a parent that turns `lazy` off before
+  // the image scrolls into view (as EpCarousel does) still gets it loaded.
+  const shouldLoad = !lazy || inView;
 
   useEffect(() => {
-    if (!lazy) return;
+    if (!lazy || inView) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setShouldLoad(true);
+            setInView(true);
             observer.disconnect();
           }
         });
@@ -67,7 +70,7 @@ export const EpImage: React.FC<EpImageProps> = ({
     return () => {
       observer.disconnect();
     };
-  }, [lazy]);
+  }, [lazy, inView]);
 
   const placeholderStyle: CSSProperties = {
     width,

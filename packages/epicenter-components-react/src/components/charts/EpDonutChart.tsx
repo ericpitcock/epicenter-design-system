@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 
 export interface EpDonutChartProps {
   /** If true, animates the chart on initial render */
@@ -33,7 +33,6 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
   height = 200,
   margin = 0,
   data,
-  labels,
   value = 'Value',
   valueTextClass = 'font-size--jumbo',
   className = ''
@@ -41,15 +40,18 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   const epDonutRef = useRef<HTMLDivElement>(null)
-  const [tooltipVisible, setTooltipVisible] = useState(false)
-  const [tooltipStyles, setTooltipStyles] = useState({ top: 0, left: 0 })
-  const [tooltipText, setTooltipText] = useState('tooltip')
+  // Parents usually pass `data` as a fresh array literal. Keying the draw on its
+  // contents keeps a re-render with the same numbers from replaying the
+  // 700ms entrance animation.
+  const dataKey = data.join(',')
 
   useEffect(() => {
+    let cancelled = false
+
     const drawChart = async () => {
       const d3 = await import('d3')
-      
-      if (!epDonutRef.current || !containerRef.current || !tooltipRef.current) return
+
+      if (cancelled || !epDonutRef.current || !containerRef.current || !tooltipRef.current) return
 
       // Clear any existing SVG
       d3.select(epDonutRef.current).selectAll('*').remove()
@@ -81,10 +83,16 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
         .sort(null)
         .value((d) => d)
 
+      // The tooltip follows the pointer on every mousemove, so it is written
+      // straight to the DOM rather than through state, which would re-render
+      // the component per pixel. Showing it before measuring gives the first
+      // hover a real size to place against.
       const handleMouseOver = (event: MouseEvent, d: any) => {
-        setTooltipVisible(true)
+        const tooltip = tooltipRef.current!
+        tooltip.textContent = String(d.data)
+        tooltip.style.display = 'block'
         const containerRect = containerRef.current!.getBoundingClientRect()
-        const tooltipRect = tooltipRef.current!.getBoundingClientRect()
+        const tooltipRect = tooltip.getBoundingClientRect()
         const x = event.clientX - containerRect.left
         const y = event.clientY - containerRect.top
         let tooltipX = x + 10
@@ -99,15 +107,12 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
         } else {
           tooltipY = y - tooltipRect.height - 10
         }
-        setTooltipStyles({
-          top: tooltipY,
-          left: tooltipX
-        })
-        setTooltipText(String(d.data))
+        tooltip.style.top = `${tooltipY}px`
+        tooltip.style.left = `${tooltipX}px`
       }
 
       const handleMouseOut = () => {
-        setTooltipVisible(false)
+        tooltipRef.current!.style.display = 'none'
       }
 
       const arcs = g.selectAll('arc')
@@ -141,7 +146,12 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
     }
 
     drawChart()
-  }, [data, labels, animate, width, height, margin])
+
+    return () => {
+      cancelled = true
+    }
+    // `data` is read through `dataKey`; see above.
+  }, [dataKey, animate, width, height, margin])
 
   return (
     <div
@@ -152,15 +162,8 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
       <div
         ref={tooltipRef}
         className="ep-donut-chart__tooltip"
-        style={{
-          display: tooltipVisible ? 'block' : 'none',
-          top: `${tooltipStyles.top}px`,
-          left: `${tooltipStyles.left}px`,
-          position: 'absolute'
-        }}
-      >
-        {tooltipText}
-      </div>
+        style={{ display: 'none', position: 'absolute' }}
+      />
       <div ref={epDonutRef} />
       <div className={`ep-donut-chart__value ${valueTextClass}`}>
         {value}

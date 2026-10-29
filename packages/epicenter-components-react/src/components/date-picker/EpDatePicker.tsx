@@ -6,6 +6,8 @@ import {
   InputHTMLAttributes,
 } from 'react';
 
+import { useLatest } from '../../hooks/useLatest';
+
 type FlatpickrInstance = {
   destroy: () => void;
   setDate: (date: Date | string | Date[] | string[], triggerChange?: boolean) => void;
@@ -53,6 +55,15 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
     const inputRef = useRef<HTMLInputElement>(null);
     const flatpickrRef = useRef<FlatpickrInstance | null>(null);
 
+    // Flatpickr's hooks are bound when the instance is built. Reading the
+    // callbacks and value through refs means a parent passing inline handlers,
+    // or the value it just received from onChange, does not tear down and
+    // rebuild the picker (closing an open calendar) on every render.
+    const onChangeRef = useLatest(onChange);
+    const onOpenRef = useLatest(onOpen);
+    const valueRef = useLatest(value);
+    const valueKey = Array.isArray(value) ? value.join('|') : value ?? '';
+
     useImperativeHandle(ref, () => ({
       get flatpickr() {
         return flatpickrRef.current;
@@ -60,6 +71,7 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
     }));
 
     useEffect(() => {
+      let cancelled = false;
 
       const initFlatpickr = async () => {
         if (!inputRef.current) return;
@@ -68,6 +80,7 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
           // Dynamic import of Flatpickr
           const module = await import('flatpickr');
           const flatpickr = module.default;
+          if (cancelled || !inputRef.current) return;
 
           // Stylesheet intentionally left to the consumer — a consumer's bundler cannot
           // resolve a *subpath* of an optional peer it has not installed. See the Vue
@@ -102,15 +115,15 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
             position,
             clickOpens: true,
             onChange: (selectedDates, dateStr) => {
-              onChange?.(selectedDates, dateStr);
+              onChangeRef.current?.(selectedDates, dateStr);
               if (enableCloseOnSelect && flatpickrRef.current) {
                 flatpickrRef.current.close();
               }
             },
             onOpen: () => {
-              onOpen?.();
+              onOpenRef.current?.();
             },
-            defaultDate: value,
+            defaultDate: valueRef.current,
           });
         } catch (error) {
           console.error('Failed to load Flatpickr:', error);
@@ -120,12 +133,19 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
       initFlatpickr();
 
       return () => {
+        cancelled = true;
         if (flatpickrRef.current) {
           flatpickrRef.current.destroy();
           flatpickrRef.current = null;
         }
       };
-    }, [mode, dateFormat, positionX, positionY, enableCloseOnSelect, onChange, onOpen, value]);
+    }, [mode, dateFormat, positionX, positionY, enableCloseOnSelect]);
+
+    // A new value updates the existing instance. Passing false keeps setDate
+    // from firing onChange, so echoing a value back does not loop.
+    useEffect(() => {
+      flatpickrRef.current?.setDate(valueRef.current ?? [], false);
+    }, [valueKey]);
 
     const mergedInputProps = {
       placeholder: 'Select date...',
