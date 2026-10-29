@@ -1,0 +1,57 @@
+.ep-zoom-control {
+  --ep-zoom-control-bg-color: var(--interface-surface);
+  --ep-zoom-control-border-color: var(--border-color);
+  --ep-zoom-control-border-radius: var(--border-radius--large);
+  --ep-zoom-control-padding: var(--space--1);
+  --ep-zoom-control-level-min-width: 6rem;
+  --ep-zoom-control-shortcut-text-color: var(--text-color--subtle);
+  --ep-zoom-control-shortcut-gap: var(--space--6);
+
+  display: flex;
+  align-items: center;
+  padding: var(--ep-zoom-control-padding);
+  border: var(--border-width--hairline) solid
+    var(--ep-zoom-control-border-color);
+  border-radius: var(--ep-zoom-control-border-radius);
+  background: var(--ep-zoom-control-bg-color);
+  box-shadow: var(--shadow--dropdown);
+}
+
+.ep-zoom-control__level {
+  min-width: var(--ep-zoom-control-level-min-width);
+  font-variant-numeric: tabular-nums;
+
+  // EpButton's label grows to fill the button and is left-aligned.
+  .ep-button__label {
+    text-align: center;
+  }
+}
+
+// Centred on the level; near the bottom of the window it flips above.
+.ep-zoom-control .ep-dropdown {
+  // span-all, not center: a center cell is only as wide as the level, so
+  // the wider panel overflows every fallback and never flips.
+  --ep-dropdown-position-area: block-end span-all;
+}
+
+.ep-zoom-control__menu {
+  --ep-menu-padding: 1rem 0;
+
+  box-shadow: var(--shadow--dropdown);
+}
+
+.ep-zoom-control__shortcut {
+  color: var(--ep-zoom-control-shortcut-text-color);
+  font-family: inherit;
+  font-size: inherit;
+  margin-inline-start: var(--ep-zoom-control-shortcut-gap);
+  white-space: nowrap;
+}
+
+// The hint follows its item's colour when hovered (the menu's contrast
+// colour) and when disabled (dimmed).
+.ep-menu__item:hover .ep-zoom-control__shortcut,
+.ep-menu__item:focus-visible .ep-zoom-control__shortcut,
+.ep-menu__item[aria-disabled='true'] .ep-zoom-control__shortcut {
+  color: inherit;
+}

@@ -9090,6 +9090,69 @@
           "property": "z-index"
         }
       ]
+    },
+    {
+      "block": "zoom-control",
+      "class": ".ep-zoom-control",
+      "file": "packages/epicenter-styles/scss/components/_zoom-control.scss",
+      "properties": [
+        {
+          "name": "--ep-zoom-control-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-zoom-control-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-zoom-control-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-zoom-control-level-min-width",
+          "default": "6rem",
+          "group": "box",
+          "part": "level",
+          "state": null,
+          "property": "min-width"
+        },
+        {
+          "name": "--ep-zoom-control-padding",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-zoom-control-shortcut-gap",
+          "default": "var(--space--6)",
+          "group": "spacing",
+          "part": "shortcut",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-zoom-control-shortcut-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "shortcut",
+          "state": null,
+          "property": "text-color"
+        }
+      ]
     }
   ]
 }

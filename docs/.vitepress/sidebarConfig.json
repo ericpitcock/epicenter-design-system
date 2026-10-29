@@ -304,6 +304,10 @@
     {
       "text": "EpTooltip",
       "link": "/components/EpTooltip"
+    },
+    {
+      "text": "EpZoomControl",
+      "link": "/components/EpZoomControl"
     }
   ]
 }

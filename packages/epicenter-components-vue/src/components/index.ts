@@ -80,6 +80,7 @@ import EpTimeline from './timeline/EpTimeline.vue'
 import EpToast from './toast/EpToast.vue'
 import EpToggle from './toggle/EpToggle.vue'
 import EpTooltip from './tooltip/EpTooltip.vue'
+import EpZoomControl from './zoom-control/EpZoomControl.vue'
 
 export {
   EpAppImage,
@@ -158,7 +159,8 @@ export {
   EpTimeline,
   EpToast,
   EpToggle,
-  EpTooltip
+  EpTooltip,
+  EpZoomControl
 }
 
 const components: Record<string, Component> = {
@@ -238,7 +240,8 @@ const components: Record<string, Component> = {
   EpTimeline,
   EpToast,
   EpToggle,
-  EpTooltip
+  EpTooltip,
+  EpZoomControl
 }
 
 export default components
