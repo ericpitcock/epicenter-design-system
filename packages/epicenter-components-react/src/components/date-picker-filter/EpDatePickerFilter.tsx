@@ -22,10 +22,12 @@ export const EpDatePickerFilter = forwardRef<
       onChange,
       className = '',
       style,
-      ...props
     },
     ref
   ) => {
+    // filterKey (and appliedFilters, where unused) are for the table that
+    // hosts the filter; they used to fall through a rest spread onto <input>
+    // as unknown DOM attributes.
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
       const newValue = e.target.value;
       onChange?.({ [columnKey]: newValue });
@@ -38,7 +40,6 @@ export const EpDatePickerFilter = forwardRef<
           type="date"
           value={value || (appliedFilters[columnKey] as string) || ''}
           onChange={handleChange}
-          {...props}
         />
       </div>
     );

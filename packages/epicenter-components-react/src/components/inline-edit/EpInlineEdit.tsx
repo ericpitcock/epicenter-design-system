@@ -14,6 +14,28 @@ export interface EpInlineEditProps {
   iconLeft?: ReactNode;
 }
 
+const escKeyIcon = (
+  <svg
+    width="21"
+    height="12"
+    viewBox="0 0 28 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect x="0.5" y="0.5" width="27" height="15" rx="2" stroke="currentColor" />
+    <text
+      x="14"
+      y="11.5"
+      textAnchor="middle"
+      fill="currentColor"
+      fontSize="9"
+      fontFamily="sans-serif"
+      fontWeight="500"
+      letterSpacing="1"
+    >ESC</text>
+  </svg>
+);
+
 /**
  * EpInlineEdit - An inline editable text component
  */
@@ -73,10 +95,11 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
     }
   }, [onChange]);
 
+  // Blurring is what saves (see onBlur); calling save() here as well fired
+  // onSave and onChange twice.
   const onSaveClick = useCallback(() => {
-    save();
     contentRef.current?.blur();
-  }, [save]);
+  }, []);
 
   const onCancelClick = useCallback(() => {
     cancelledRef.current = true;
@@ -104,7 +127,7 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
 
   return (
     <div className={classes}>
-      {iconLeft && (
+      {iconLeft != null && (
         <span className="ep-inline-edit__icon">{iconLeft}</span>
       )}
       <div
@@ -134,25 +157,7 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
             onMouseDown={(e) => { e.preventDefault(); onCancelClick(); }}
           >
             Cancel
-            <svg
-              width="21"
-              height="12"
-              viewBox="0 0 28 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect x="0.5" y="0.5" width="27" height="15" rx="2" stroke="currentColor" />
-              <text
-                x="14"
-                y="11.5"
-                textAnchor="middle"
-                fill="currentColor"
-                fontSize="9"
-                fontFamily="sans-serif"
-                fontWeight="500"
-                letterSpacing="1"
-              >ESC</text>
-            </svg>
+            {escKeyIcon}
           </div>
         </div>
       )}

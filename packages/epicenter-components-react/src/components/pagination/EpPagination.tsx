@@ -1,6 +1,6 @@
 import { ArrowLeft01 } from '@ericpitcock/epicenter-icons-react/ArrowLeft01.jsx'
 import { ArrowRight01 } from '@ericpitcock/epicenter-icons-react/ArrowRight01.jsx'
-import React, { ReactNode, useMemo } from 'react'
+import React, { ReactNode, useId, useMemo } from 'react'
 
 import { EpButton } from '../button/EpButton'
 import { EpFlex } from '../flexbox/EpFlex'
@@ -85,14 +85,11 @@ export const EpPagination: React.FC<EpPaginationProps> = ({
   onResultsPerPageChange
 }) => {
   const truncationThreshold = 9
+  // Unique per instance: a fixed id collided when a page had two paginations
+  const resultsPerPageId = `${useId()}-results-per-page`
 
-  const shouldShowStartEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage > 3
-  }, [totalPages, currentPage])
-
-  const shouldShowEndEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage < totalPages - 2
-  }, [totalPages, currentPage])
+  const shouldShowStartEllipsis = totalPages > truncationThreshold && currentPage > 3
+  const shouldShowEndEllipsis = totalPages > truncationThreshold && currentPage < totalPages - 2
 
   const pageRange = useMemo(() => {
     const range: number[] = []
@@ -142,7 +139,7 @@ export const EpPagination: React.FC<EpPaginationProps> = ({
             <EpFlex className="justify-end align-center gap-10">
               <div style={{ '--ep-input-styler-width': 'fit-content' } as React.CSSProperties}>
                 <EpSelect
-                  selectId="resultsPerPage"
+                  selectId={resultsPerPageId}
                   options={resultsPerPageOptions}
                   value={resultsPerPage}
                   onChange={(value) => onResultsPerPageChange?.(Number(value))}

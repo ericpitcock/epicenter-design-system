@@ -1,5 +1,5 @@
 import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import { EpButton } from '../button/EpButton'
 
@@ -54,10 +54,14 @@ const useTimeAgo = (timestamp: string): string => {
 
 export const EpNotification: React.FC<EpNotificationProps> = ({
   message,
-  timestamp = new Date().toISOString(),
+  timestamp,
   onDismiss
 }) => {
-  const timeAgo = useTimeAgo(timestamp)
+  // Without a timestamp the notification is dated when it first mounts. A
+  // default parameter was re-evaluated every render, so it read "just now"
+  // forever.
+  const [mountedAt] = useState(() => new Date().toISOString())
+  const timeAgo = useTimeAgo(timestamp ?? mountedAt)
 
   const handleDismiss = (e: React.MouseEvent) => {
     e.stopPropagation()

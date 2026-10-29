@@ -72,21 +72,24 @@ export const EpAsyncButton: React.FC<EpAsyncButtonProps> = ({
     return label
   })()
 
-  const updateWidth = () => {
+  // Also runs on mount
+  useEffect(() => {
     if (!preserveWidth) return
-    setTimeout(() => {
-      if (buttonRef.current) {
-        setButtonWidth(`${buttonRef.current.offsetWidth}px`)
-      }
+
+    const timeout = setTimeout(() => {
+      const button = buttonRef.current
+      if (!button) return
+
+      // Unpin before measuring, or a changed label reads back the old width.
+      // Written straight back as well: if the width comes out the same, the
+      // state update is a no-op and React would not restore the style.
+      button.style.width = ''
+      const width = `${button.offsetWidth}px`
+      button.style.width = width
+      setButtonWidth(width)
     }, 0)
-  }
 
-  useEffect(() => {
-    updateWidth()
-  }, [])
-
-  useEffect(() => {
-    updateWidth()
+    return () => clearTimeout(timeout)
   }, [label, successMessage, failureMessage, preserveWidth])
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {

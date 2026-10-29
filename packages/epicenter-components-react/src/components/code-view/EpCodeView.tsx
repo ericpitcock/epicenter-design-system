@@ -11,6 +11,12 @@ export interface EpCodeViewProps {
   theme?: string
 }
 
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+
 /**
  * EpCodeView - Syntax-highlighted code viewer
  * 
@@ -25,6 +31,9 @@ export const EpCodeView: React.FC<EpCodeViewProps> = ({
   const [highlightedCode, setHighlightedCode] = useState('')
 
   useEffect(() => {
+    // A slower highlight for older code must not land over a newer one
+    let stale = false
+
     const highlightCode = async () => {
       try {
         const { codeToHtml } = await import('shiki')
@@ -35,15 +44,20 @@ export const EpCodeView: React.FC<EpCodeViewProps> = ({
             '#282c34': 'var(--interface-surface)'
           }
         })
-        setHighlightedCode(html)
+        if (!stale) setHighlightedCode(html)
       } catch (error) {
         console.error('Error highlighting code:', error)
-        // Fallback to plain text
-        setHighlightedCode(code)
+        // Fallback to plain text. It goes through innerHTML like the
+        // highlighted markup, so it has to be escaped or it renders as HTML.
+        if (!stale) setHighlightedCode(`<pre><code>${escapeHtml(code)}</code></pre>`)
       }
     }
 
     highlightCode()
+
+    return () => {
+      stale = true
+    }
   }, [code, language, theme])
 
   return (

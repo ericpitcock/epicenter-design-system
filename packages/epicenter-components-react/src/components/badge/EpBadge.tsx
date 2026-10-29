@@ -15,7 +15,7 @@ export interface EpBadgeProps {
 export const EpBadge = ({ label = '', children, className = '' }: EpBadgeProps) => {
   return (
     <div className={`ep-badge${className ? ` ${className}` : ''}`}>
-      {children || label}
+      {children != null && children !== false && children !== '' ? children : label}
     </div>
   );
 };

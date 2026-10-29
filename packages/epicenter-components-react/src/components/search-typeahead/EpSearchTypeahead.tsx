@@ -84,7 +84,7 @@ export const EpSearchTypeahead = forwardRef<HTMLDivElement, EpSearchTypeaheadPro
 
     const syncSearchQueryToResult = (result?: SearchResult) => {
       if (result) {
-        setSearchQuery(String(result[resultsKey] || ''));
+        setSearchQuery(String(result[resultsKey] ?? ''));
       }
     };
 
@@ -246,7 +246,7 @@ export const EpSearchTypeahead = forwardRef<HTMLDivElement, EpSearchTypeaheadPro
                   onClick={() => handleSelection(result)}
                   onMouseEnter={() => handleMouseEnter(index)}
                 >
-                  {String(result[resultsKey] || '')}
+                  {String(result[resultsKey] ?? '')}
                 </li>
               ))}
             </ul>

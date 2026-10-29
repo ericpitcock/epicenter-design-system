@@ -56,9 +56,14 @@ export const EpTabs: React.FC<EpTabsProps> = ({
       ArrowRight: () => focusTab((index + 1) % tabs.length),
       ArrowLeft: () => focusTab((index - 1 + tabs.length) % tabs.length),
       Home: () => focusTab(0),
-      End: () => focusTab(tabs.length - 1),
-      Enter: () => onTabClick?.({ item: tabs[index], index }),
-      ' ': () => onTabClick?.({ item: tabs[index], index })
+      End: () => focusTab(tabs.length - 1)
+    }
+
+    // Router-link tabs keep the link's own Enter, which navigates;
+    // intercepting it blocked navigation without selecting anything.
+    if (!tabs[index].to) {
+      keyActions.Enter = () => handleClick(tabs[index], index)
+      keyActions[' '] = () => handleClick(tabs[index], index)
     }
 
     if (keyActions[event.key]) {

@@ -56,7 +56,7 @@ export const EpBasicTable: React.FC<EpBasicTableProps> = ({
         </thead>
         <tbody>
           {data.map((row, rowIndex) => (
-            <tr key={row.id || rowIndex}>
+            <tr key={row.id != null ? `id:${row.id}` : `row:${rowIndex}`}>
               {columns.map((column) => (
                 <td key={column.key}>{row[column.key]}</td>
               ))}

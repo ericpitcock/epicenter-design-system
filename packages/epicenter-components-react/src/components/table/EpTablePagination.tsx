@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useId, useMemo } from 'react'
 
 import { EpButton } from '../button/EpButton'
 import { EpFlex } from '../flexbox/EpFlex'
@@ -45,14 +45,11 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
   className = ''
 }) => {
   const truncationThreshold = 9
+  // Unique per instance: a fixed id collided when a page had two paginations
+  const resultsPerPageId = `${useId()}-results-per-page`
 
-  const shouldShowStartEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage > 3
-  }, [totalPages, currentPage])
-
-  const shouldShowEndEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage < totalPages - 2
-  }, [totalPages, currentPage])
+  const shouldShowStartEllipsis = totalPages > truncationThreshold && currentPage > 3
+  const shouldShowEndEllipsis = totalPages > truncationThreshold && currentPage < totalPages - 2
 
   const pageRange = useMemo(() => {
     const range: number[] = []
@@ -96,7 +93,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
       <div style={{ '--ep-input-styler-width': '7.5rem' } as React.CSSProperties}>
         <EpSelect
           value={resultsPerPage}
-          selectId="resultsPerPage"
+          selectId={resultsPerPageId}
           options={resultsPerPageOptions}
           onChange={(value) => onResultsPerPageChange(Number(value))}
         />

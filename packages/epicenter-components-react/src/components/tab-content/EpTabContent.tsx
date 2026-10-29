@@ -21,7 +21,13 @@ export const EpTabContent: React.FC<EpTabContentProps> = ({
   items,
   children
 }) => {
-  const childArray = React.Children.toArray(children)
+  // Not Children.toArray: it drops null and false, so a panel rendered
+  // conditionally would shift every later panel onto the wrong tab.
+  // Children.forEach still flattens arrays but visits empty slots.
+  const childArray: React.ReactNode[] = []
+  React.Children.forEach(children, (child) => {
+    childArray.push(child)
+  })
 
   return (
     <div className="ep-tab-content">
