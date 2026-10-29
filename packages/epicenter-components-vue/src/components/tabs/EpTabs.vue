@@ -16,7 +16,7 @@
   const { activeTabIndex = 0, items = [], variant = 'default' } = defineProps<Props>()
 
   const emit = defineEmits<{
-    'tab-click': [payload: { item: TabItem; index: number } | number]
+    'tab-click': [payload: { item: TabItem; index: number }]
   }>()
 
   defineOptions({ name: 'EpTabs' })
@@ -32,13 +32,14 @@
   }
 
   const onTabKeydown = (index: number, event: KeyboardEvent): void => {
+    // Enter and Space are left to the element: a button fires click (see
+    // onClick) and a router-link navigates. Emitting here as well sent a
+    // second tab-click with a bare index, and one for router-link tabs.
     const keyActions: Record<string, () => void> = {
       ArrowRight: () => focusTab((index + 1) % tabs.value.length),
       ArrowLeft: () => focusTab((index - 1 + tabs.value.length) % tabs.value.length),
       Home: () => focusTab(0),
       End: () => focusTab(tabs.value.length - 1),
-      Enter: () => emit('tab-click', index),
-      ' ': () => emit('tab-click', index),
     }
 
     if (keyActions[event.key]) {
