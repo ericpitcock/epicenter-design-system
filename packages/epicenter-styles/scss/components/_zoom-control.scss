@@ -17,6 +17,13 @@
   box-shadow: var(--shadow--dropdown);
 }
 
+// − and + sit on the pill's own surface: disabled at a zoom limit, they dim
+// their icon without drawing a box of their own.
+.ep-zoom-control > .ep-button {
+  --ep-button-disabled-bg-color: transparent;
+  --ep-button-disabled-border-color: transparent;
+}
+
 .ep-zoom-control__level {
   min-width: var(--ep-zoom-control-level-min-width);
   font-variant-numeric: tabular-nums;
