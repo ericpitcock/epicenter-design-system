@@ -69,8 +69,9 @@
     }
   }
 
+  // Blurring is what saves (see onBlur); calling save() here as well emitted
+  // save twice.
   const onSaveClick = (): void => {
-    save()
     contentRef.value?.blur()
   }
 
