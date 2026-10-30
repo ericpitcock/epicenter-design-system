@@ -34,7 +34,7 @@ export default {
     theme: {
       table: { disable: true }
     },
-  
+
     ...cssPropArgTypes('code-view'),
   }
 }
@@ -65,6 +65,7 @@ export const CodeView = args => ({
       <ep-container
         sticky-header
         :style="{
+          '--ep-container-min-width': '100vw',
           '--ep-container-height': '100%',
           '--ep-container-padding': '0 3rem 3rem',
           '--ep-container-content-padding': '3rem 0 0 0',

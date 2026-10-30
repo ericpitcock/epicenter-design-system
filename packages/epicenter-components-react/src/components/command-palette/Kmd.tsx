@@ -3,6 +3,8 @@ import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLatest } from '../../hooks/useLatest';
+
 import './Kmd.css';
 
 interface Command {
@@ -29,16 +31,27 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Reset state when opening
+  const commandsRef = useLatest(commands);
+
+  // Reset state when opening. Only on open: a parent passing `commands` as an
+  // inline array would otherwise wipe the query and submenu on every render.
   useEffect(() => {
-    if (open) {
-      setStack([commands]);
-      setPath([]);
-      setSearchQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [open, commands]);
+    if (!open) return;
+
+    setStack([commandsRef.current]);
+    setPath([]);
+    setSearchQuery('');
+    setSelectedIndex(0);
+    const timeout = setTimeout(() => inputRef.current?.focus(), 50);
+
+    return () => clearTimeout(timeout);
+  }, [open]);
+
+  // New top-level commands replace the root of the stack, leaving any open
+  // submenu where it is.
+  useEffect(() => {
+    setStack((prev) => (prev[0] === commands ? prev : [commands, ...prev.slice(1)]));
+  }, [commands]);
 
   // Current commands to display
   const currentCommands = stack[stack.length - 1];
@@ -53,23 +66,28 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
     );
   }, [currentCommands, searchQuery]);
 
-  // Group commands by section
-  const groupedCommands = useMemo(() => {
-    const groups: { [key: string]: Command[] } = {};
+  // Group commands by section, then number them in the order they are shown,
+  // so the arrow keys walk the list top to bottom even when sections
+  // interleave in the source array.
+  const { groupedCommands, flatCommands } = useMemo(() => {
+    const groups = new Map<string, Command[]>();
     filteredCommands.forEach((cmd) => {
       const section = cmd.section || 'Commands';
-      if (!groups[section]) groups[section] = [];
-      groups[section].push(cmd);
+      const group = groups.get(section);
+      if (group) {
+        group.push(cmd);
+      } else {
+        groups.set(section, [cmd]);
+      }
     });
-    return groups;
-  }, [filteredCommands]);
 
-  // Flatten for keyboard navigation
-  const flatCommands = useMemo(() => filteredCommands, [filteredCommands]);
+    const flat: Command[] = [];
+    const grouped = Array.from(groups, ([section, cmds]) => ({
+      section,
+      items: cmds.map((cmd) => ({ cmd, index: flat.push(cmd) - 1 })),
+    }));
 
-  // Reset selection when filtered results change
-  useEffect(() => {
-    setSelectedIndex(0);
+    return { groupedCommands: grouped, flatCommands: flat };
   }, [filteredCommands]);
 
   // Auto-scroll selected item into view
@@ -83,48 +101,52 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
     }
   }, [selectedIndex]);
 
-  // Keyboard navigation
+  // Keyboard navigation. Rebuilt every render so it sees current state; the
+  // document listener reads it through a ref and is only attached while open.
+  const handleKeyDown = (e: KeyboardEvent) => {
+    switch (e.key) {
+      case 'Escape':
+        if (stack.length > 1) {
+          // Go back
+          setStack((prev) => prev.slice(0, -1));
+          setPath((prev) => prev.slice(0, -1));
+          setSearchQuery('');
+          setSelectedIndex(0);
+        } else {
+          onClose();
+        }
+        e.preventDefault();
+        break;
+
+      case 'ArrowDown':
+        setSelectedIndex((prev) =>
+          prev < flatCommands.length - 1 ? prev + 1 : prev
+        );
+        e.preventDefault();
+        break;
+
+      case 'ArrowUp':
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : 0));
+        e.preventDefault();
+        break;
+
+      case 'Enter':
+        if (flatCommands[selectedIndex]) {
+          handleSelectCommand(flatCommands[selectedIndex]);
+        }
+        e.preventDefault();
+        break;
+    }
+  };
+  const handleKeyDownRef = useLatest(handleKeyDown);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!open) return;
+    if (!open) return;
 
-      switch (e.key) {
-        case 'Escape':
-          if (stack.length > 1) {
-            // Go back
-            setStack((prev) => prev.slice(0, -1));
-            setPath((prev) => prev.slice(0, -1));
-            setSearchQuery('');
-          } else {
-            onClose();
-          }
-          e.preventDefault();
-          break;
-
-        case 'ArrowDown':
-          setSelectedIndex((prev) =>
-            prev < flatCommands.length - 1 ? prev + 1 : prev
-          );
-          e.preventDefault();
-          break;
-
-        case 'ArrowUp':
-          setSelectedIndex((prev) => (prev > 0 ? prev - 1 : 0));
-          e.preventDefault();
-          break;
-
-        case 'Enter':
-          if (flatCommands[selectedIndex]) {
-            handleSelectCommand(flatCommands[selectedIndex]);
-          }
-          e.preventDefault();
-          break;
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, flatCommands, selectedIndex, stack.length, onClose]);
+    const listener = (e: KeyboardEvent) => handleKeyDownRef.current(e);
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, [open]);
 
   const handleSelectCommand = (cmd: Command) => {
     if (cmd.children && cmd.children.length > 0) {
@@ -146,8 +168,8 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
     }
   };
 
-  if (!open) return null;
-
+  // No early return when closed: AnimatePresence has to stay mounted to play
+  // the exit animation.
   return (
     <AnimatePresence>
       {open && (
@@ -187,7 +209,10 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
                 ref={inputRef}
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSelectedIndex(0);
+                }}
                 placeholder="Search for commands..."
                 className="kmd-input"
               />
@@ -206,7 +231,7 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
                   exit={{ x: -20, opacity: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  {Object.entries(groupedCommands).map(([section, cmds]) => (
+                  {groupedCommands.map(({ section, items }) => (
                     <div key={section}>
                       {/* Section Header */}
                       <div className="kmd-section-header">
@@ -216,8 +241,7 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
                       </div>
 
                       {/* Commands in Section */}
-                      {cmds.map((cmd) => {
-                        const globalIndex = flatCommands.indexOf(cmd);
+                      {items.map(({ cmd, index: globalIndex }) => {
                         const isSelected = globalIndex === selectedIndex;
 
                         return (
@@ -229,7 +253,7 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
                             className={`kmd-command-item ${isSelected ? 'selected' : ''}`}
                           >
                             {/* Icon */}
-                            {cmd.icon && (
+                            {cmd.icon != null && (
                               <div className="kmd-command-icon">
                                 {cmd.icon}
                               </div>

@@ -89,7 +89,7 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
   ].filter(Boolean).join(' ')
 
   const showClearButton = clearable && hasInput && !disabled
-  const showIconRight = iconRight && (!clearable || iconRightVisible)
+  const showIconRight = iconRight != null && iconRight !== false && (!clearable || iconRightVisible)
 
   return (
     <div className="ep-input-styler__container">
@@ -100,7 +100,7 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
       )}
       <div className={stylerClasses}>
         <div className="ep-input-styler__inner">
-          {iconLeft && (
+          {iconLeft != null && iconLeft !== false && (
             <div className={`ep-input-styler__icon-left ep-input-styler__icon-left--${size}`}>
               {iconLeft}
             </div>

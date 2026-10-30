@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, ReactNode } from 'react';
+import React, { useEffect, useState, ReactNode } from 'react';
 
 export interface EpColorRandomizerProps {
   /** Array of color values to randomly assign. */
@@ -9,7 +9,6 @@ export interface EpColorRandomizerProps {
 
 // --- Shared state across all instances (module-level) ---
 const bags = new Map<string, string[]>();
-const instanceColors = new Map<symbol, string>();
 
 function shuffled(arr: string[]): string[] {
   const copy = [...arr];
@@ -35,17 +34,12 @@ export const EpColorRandomizer: React.FC<EpColorRandomizerProps> = ({
   colors,
   children,
 }) => {
-  const instanceId = useRef(Symbol());
   const [assignedColor, setAssignedColor] = useState('');
 
+  // Drawn in an effect rather than a lazy initializer on purpose: a random
+  // pick during render would differ between server and client markup.
   useEffect(() => {
-    const color = drawColor(colors);
-    setAssignedColor(color);
-    instanceColors.set(instanceId.current, color);
-
-    return () => {
-      instanceColors.delete(instanceId.current);
-    };
+    setAssignedColor(drawColor(colors));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderScale: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--scale"
     viewBox="0 0 60 20"
@@ -17,5 +18,7 @@ export const EpLoaderScale: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderScale: React.FC = () => loader
 
 EpLoaderScale.displayName = 'EpLoaderScale'

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useId, useMemo } from 'react'
 
 import { EpButton } from '../button/EpButton'
 import { EpFlex } from '../flexbox/EpFlex'
@@ -29,6 +29,19 @@ const resultsPerPageOptions = [
   { label: '100', value: 100 }
 ]
 
+// Static markup, built once at module load rather than on every render
+const previousIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
+const nextIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
 /**
  * EpTablePagination - Pagination controls for tables
  * 
@@ -45,14 +58,11 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
   className = ''
 }) => {
   const truncationThreshold = 9
+  // Unique per instance: a fixed id collided when a page had two paginations
+  const resultsPerPageId = `${useId()}-results-per-page`
 
-  const shouldShowStartEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage > 3
-  }, [totalPages, currentPage])
-
-  const shouldShowEndEllipsis = useMemo(() => {
-    return totalPages > truncationThreshold && currentPage < totalPages - 2
-  }, [totalPages, currentPage])
+  const shouldShowStartEllipsis = totalPages > truncationThreshold && currentPage > 3
+  const shouldShowEndEllipsis = totalPages > truncationThreshold && currentPage < totalPages - 2
 
   const pageRange = useMemo(() => {
     const range: number[] = []
@@ -96,7 +106,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
       <div style={{ '--ep-input-styler-width': '7.5rem' } as React.CSSProperties}>
         <EpSelect
           value={resultsPerPage}
-          selectId="resultsPerPage"
+          selectId={resultsPerPageId}
           options={resultsPerPageOptions}
           onChange={(value) => onResultsPerPageChange(Number(value))}
         />
@@ -110,11 +120,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
         disabled={currentPage === 1}
         aria-label="Previous page"
         onClick={prevPage}
-        iconLeft={
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-          </svg>
-        }
+        iconLeft={previousIcon}
       />
       {showPages && (
         <>
@@ -152,11 +158,7 @@ export const EpTablePagination: React.FC<EpTablePaginationProps> = ({
         aria-label="Next page"
         disabled={currentPage === totalPages}
         onClick={nextPage}
-        iconRight={
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-          </svg>
-        }
+        iconRight={nextIcon}
       />
     </EpFlex>
   )

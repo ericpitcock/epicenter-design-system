@@ -59,7 +59,7 @@ export function EpDropdown({ children, autoFocus = true, disabled = false, showO
   const triggerRef = useRef<HTMLElement | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const pendingMenuFocus = useRef(false)
-  const hoverCloseTimer = useRef<ReturnType<typeof setTimeout>>()
+  const hoverCloseTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const onOpenChangeRef = useRef(onOpenChange)
   onOpenChangeRef.current = onOpenChange
 
@@ -109,6 +109,9 @@ export function EpDropdown({ children, autoFocus = true, disabled = false, showO
     setIsOpen(next)
     onOpenChangeRef.current?.(next)
   }, [])
+
+  // A pending hover close must not fire into an unmounted dropdown
+  useEffect(() => () => clearTimeout(hoverCloseTimer.current), [])
 
   const handleMouseLeave = () => {
     if (!disabled && showOnHover) {

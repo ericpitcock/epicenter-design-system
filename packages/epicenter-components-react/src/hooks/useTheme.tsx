@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, ReactNode } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -13,16 +13,47 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+// Storage can be missing (server render) or throw (blocked cookies, some
+// private modes). A theme preference is a nicety: failing to read or save one
+// must not take down the provider, and with it the app.
+const storage = {
+  get(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(value: Theme) {
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch {
+      // Not persisted; the theme still applies for this session
+    }
+  },
+  remove() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Nothing stored to remove
+    }
+  },
+};
+
+// The class has to be on <html> before first paint, or a light-theme visitor
+// sees one dark frame. useLayoutEffect warns during React 18 server renders.
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 // Get initial theme based on priority: localStorage > OS preference > default (dark)
 function getInitialTheme(): Theme {
   // Check localStorage first
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored && (stored === 'light' || stored === 'dark')) {
-    return stored as Theme;
+  const stored = storage.get();
+  if (stored === 'light' || stored === 'dark') {
+    return stored;
   }
 
   // Check OS preference
-  if (window.matchMedia) {
+  if (typeof window !== 'undefined' && window.matchMedia) {
     const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
     const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -59,7 +90,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   // Apply theme on mount and when it changes. Persisting is not done here:
   // that saved every visitor's OS theme on first load, so the app never
   // followed the OS again. Only an explicit toggle or set is a choice.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
@@ -70,7 +101,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
     const handleChange = (e: MediaQueryListEvent) => {
       // Only update if user hasn't set a preference
-      if (!localStorage.getItem(STORAGE_KEY)) {
+      if (!storage.get()) {
         setThemeState(e.matches ? 'light' : 'dark');
       }
     };
@@ -79,30 +110,32 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  const toggleTheme = () => {
-    setThemeState((current) => {
-      const next = current === 'light' ? 'dark' : 'light';
-      localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
-  };
+  // Persisting happens outside the state updater, which must stay pure:
+  // StrictMode calls updaters twice.
+  const toggleTheme = useCallback(() => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    storage.set(next);
+    setThemeState(next);
+  }, [theme]);
 
-  const setTheme = (newTheme: Theme) => {
-    localStorage.setItem(STORAGE_KEY, newTheme);
+  const setTheme = useCallback((newTheme: Theme) => {
+    storage.set(newTheme);
     setThemeState(newTheme);
-  };
+  }, []);
 
-  const clearThemePreference = () => {
-    localStorage.removeItem(STORAGE_KEY);
+  const clearThemePreference = useCallback(() => {
+    storage.remove();
     setThemeState(getInitialTheme());
-  };
+  }, []);
 
-  const value: ThemeContextValue = {
+  // Every useTheme consumer re-renders when this value changes identity, so
+  // it only does when the theme does.
+  const value = useMemo<ThemeContextValue>(() => ({
     theme,
     toggleTheme,
     setTheme,
     clearThemePreference,
-  };
+  }), [theme, toggleTheme, setTheme, clearThemePreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

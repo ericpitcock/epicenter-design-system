@@ -30,13 +30,14 @@ export function useValidation<T extends Record<string, any>>(
   rules: ValidationRules<T>,
   conditionalRules?: (model: T) => ValidationRules<T>
 ): UseValidationReturn {
-  // Initialize errors object based on rules
-  const initialErrors = Object.keys(rules).reduce<ValidationErrors>((acc, field) => {
+  // Initialize errors object based on rules. A function, so the reduce only
+  // runs when it is needed rather than on every render.
+  const makeInitialErrors = () => Object.keys(rules).reduce<ValidationErrors>((acc, field) => {
     acc[field] = false;
     return acc;
   }, {});
 
-  const [errors, setErrors] = useState<ValidationErrors>(initialErrors);
+  const [errors, setErrors] = useState<ValidationErrors>(makeInitialErrors);
   const [submitted, setSubmitted] = useState(false);
 
   /**
@@ -99,7 +100,7 @@ export function useValidation<T extends Record<string, any>>(
    */
   const resetValidation = () => {
     setSubmitted(false);
-    setErrors(initialErrors);
+    setErrors(makeInitialErrors());
   };
 
   return {

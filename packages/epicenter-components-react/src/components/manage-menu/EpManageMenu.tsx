@@ -61,13 +61,31 @@ export interface EpManageMenuProps {
   value: string | number
 }
 
+// A shared default: a fresh [] per render would re-run the entry memos below
+const NO_ACTIONS: Entry[] = []
+
+// Splits an action label from a trailing ellipsis
+const TRAILING_ELLIPSIS = /^(.*?)(…)?$/
+
+// Dividers only ever sit between actions: leading, trailing and repeated
+// ones are dropped.
+const trimDividers = (source: Entry[]) => {
+  const list: Entry[] = []
+  for (const entry of source) {
+    if (entry === 'divider' && (list.length === 0 || list[list.length - 1] === 'divider')) continue
+    list.push(entry)
+  }
+  if (list[list.length - 1] === 'divider') list.pop()
+  return list
+}
+
 /**
  * EpManageMenu - A picker whose every option carries its own actions menu,
  * then the selected option's actions. The component owns picking and
  * creating; the consumer owns the list and every action on an option.
  */
 export function EpManageMenu({
-  actions = [],
+  actions = NO_ACTIONS,
   bulkSelect = false,
   creatable = true,
   disabled = false,
@@ -91,18 +109,6 @@ export function EpManageMenu({
   const noun = label.toLowerCase()
   const draftValid = draft.trim().length > 0
 
-  // Dividers only ever sit between actions: leading, trailing and repeated
-  // ones are dropped.
-  const trimDividers = (source: Entry[]) => {
-    const list: Entry[] = []
-    for (const entry of source) {
-      if (entry === 'divider' && (list.length === 0 || list[list.length - 1] === 'divider')) continue
-      list.push(entry)
-    }
-    if (list[list.length - 1] === 'divider') list.pop()
-    return list
-  }
-
   const entries = useMemo(() => trimDividers(actions), [actions])
   const bulkEntries = useMemo(
     () => trimDividers(actions.filter(entry => entry === 'divider' || entry.bulk)),
@@ -114,11 +120,13 @@ export function EpManageMenu({
   // The selected option can't be checked, so there must be another to check.
   const checkable = options.filter(option => !isCurrent(option))
   const canSelect = bulkSelect && bulkEntries.length > 0 && checkable.length > 0
-  const checkedOptions = checkable.filter(option => checked.includes(option.value))
+  // Looked up once per option per render, in several places
+  const checkedSet = new Set(checked)
+  const checkedOptions = checkable.filter(option => checkedSet.has(option.value))
   const allChecked = checkedOptions.length === checkable.length
   const someChecked = checkedOptions.length > 0 && !allChecked
 
-  const isChecked = (option: ManageMenuOption) => checked.includes(option.value)
+  const isChecked = (option: ManageMenuOption) => checkedSet.has(option.value)
 
   const isDisabled = (action: ManageMenuAction, option: ManageMenuOption | undefined) => {
     if (!option) return true
@@ -131,7 +139,7 @@ export function EpManageMenu({
 
   // The count goes before a trailing ellipsis: "Delete (2)…".
   const bulkLabel = (action: ManageMenuAction) => {
-    const [, name, ellipsis = ''] = /^(.*?)(…)?$/.exec(action.label) ?? []
+    const [, name, ellipsis = ''] = TRAILING_ELLIPSIS.exec(action.label) ?? []
     return `${name} (${applicable(action).length})${ellipsis}`
   }
 

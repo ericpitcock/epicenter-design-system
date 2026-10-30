@@ -1,4 +1,4 @@
-import { type ReactNode, type ElementType, type Ref, type MouseEvent, type HTMLAttributes } from 'react';
+import { forwardRef, type ReactNode, type ElementType, type Ref, type MouseEvent, type HTMLAttributes } from 'react';
 
 type ButtonSize = 'small' | 'default' | 'large' | 'xlarge';
 type ButtonType = 'button' | 'submit';
@@ -34,8 +34,11 @@ export type EpButtonProps = {
 
 /**
  * EpButton - A versatile button component that can render as a button, link, or router link
+ *
+ * forwardRef because React 18, which the peer range still allows, strips
+ * `ref` from props: destructuring it only works on 19.
  */
-export function EpButton({
+export const EpButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Omit<EpButtonProps, 'ref'>>(function EpButton({
   as,
   size = 'default',
   ariaLabel,
@@ -48,9 +51,8 @@ export function EpButton({
   children,
   className = '',
   onClick,
-  ref,
   ...rest
-}: EpButtonProps) {
+}, ref) {
   const Element: ElementType = as ?? (href ? 'a' : 'button');
 
   const computedClasses = [
@@ -87,19 +89,19 @@ export function EpButton({
 
   return (
     <Element {...elementProps}>
-      {iconLeft && (
+      {iconLeft != null && iconLeft !== false && (
         <span className="ep-button__icon ep-button__icon--left">
           {iconLeft}
         </span>
       )}
-      {children && (
+      {children != null && children !== false && children !== '' && (
         <span className="ep-button__label">{children}</span>
       )}
-      {iconRight && (
+      {iconRight != null && iconRight !== false && (
         <span className="ep-button__icon ep-button__icon--right">
           {iconRight}
         </span>
       )}
     </Element>
   );
-}
+});

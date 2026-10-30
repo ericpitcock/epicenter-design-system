@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
+import { useLatest } from '../../hooks/useLatest'
+
 export interface PinLocation {
   lat: number
   lng: number
@@ -41,6 +43,10 @@ export interface EpMapProps {
   scrollZoom?: boolean
 }
 
+// Shared references so an omitted prop is the same array on every render.
+const SEATTLE: [number, number] = [-122.3321, 47.6062]
+const NO_PINS: PinLocation[] = []
+
 /**
  * EpMap - Mapbox GL wrapper component
  * 
@@ -49,12 +55,12 @@ export interface EpMapProps {
  */
 export const EpMap: React.FC<EpMapProps> = ({
   accessToken,
-  mapCenter = [-122.3321, 47.6062],
+  mapCenter = SEATTLE,
   mapZoom = 12,
   mapStyle = 'mapbox://styles/mapbox/streets-v11',
   mapSource = null,
   mapLayer = null,
-  pinLocations = [],
+  pinLocations = NO_PINS,
   scrollZoom = true,
   navigationControl = true,
   fitToBounds = false,
@@ -67,11 +73,24 @@ export const EpMap: React.FC<EpMapProps> = ({
   const markersRef = useRef<any[]>([])
   const mapboxglRef = useRef<any>(null)
   const [init, setInit] = useState(true)
+  // The map's own listeners are bound once, at load; these keep them reading
+  // the current props instead of the ones from the first render.
+  const pinLocationsRef = useLatest(pinLocations)
+  const onCenterChangeRef = useLatest(onCenterChange)
+
+  // Parents tend to pass coordinates as inline literals. Watching the numbers
+  // rather than the array keeps a re-render from flying the map back to a
+  // center the user has since dragged away from.
+  const [centerLng, centerLat] = mapCenter
+  const pinsKey = pinLocations.map(({ lat, lng }) => `${lng},${lat}`).join(';')
 
   // Load map
   useEffect(() => {
+    let cancelled = false
+
     const loadMap = async () => {
       const mapboxgl = (await import('mapbox-gl')).default
+      if (cancelled) return
       // Stylesheet intentionally left to the consumer — a consumer's bundler cannot
       // resolve a *subpath* of an optional peer it has not installed. See the Vue
       // EpMap note for the full reasoning.
@@ -99,24 +118,24 @@ export const EpMap: React.FC<EpMapProps> = ({
           fitBoundsToSource(getBounds(mapSource.source.data.geometry.coordinates))
         }
         // if pin locations exist, add them
-        if (pinLocations.length) addMarkers()
+        if (pinLocationsRef.current.length) addMarkers()
         setInit(false)
       })
 
       mapRef.current.on('dragend', () => {
         const center = mapRef.current.getCenter()
-        onCenterChange?.([center.lng, center.lat])
+        onCenterChangeRef.current?.([center.lng, center.lat])
       })
     }
 
     loadMap()
 
     return () => {
+      cancelled = true
       if (mapRef.current) {
         removeMarkers()
-        if (mapRef.current.getLayer('test')) mapRef.current.removeLayer('test')
-        if (mapRef.current.getSource('test')) mapRef.current.removeSource('test')
         mapRef.current.remove()
+        mapRef.current = null
       }
     }
   }, [])
@@ -127,7 +146,7 @@ export const EpMap: React.FC<EpMapProps> = ({
       onCenterChange?.(mapCenter)
       flyTo(mapCenter, mapZoom)
     }
-  }, [mapCenter])
+  }, [centerLng, centerLat])
 
   // Watch for map zoom changes
   useEffect(() => {
@@ -150,7 +169,7 @@ export const EpMap: React.FC<EpMapProps> = ({
       removeMarkers()
       addMarkers()
     }
-  }, [pinLocations])
+  }, [pinsKey])
 
   // Watch for scroll zoom changes
   useEffect(() => {
@@ -184,7 +203,7 @@ export const EpMap: React.FC<EpMapProps> = ({
 
   const addMarkers = () => {
     if (!mapboxglRef.current || !mapRef.current) return
-    pinLocations.forEach((location) => {
+    pinLocationsRef.current.forEach((location) => {
       const marker = new mapboxglRef.current.Marker()
         .setLngLat([location.lng, location.lat])
         .addTo(mapRef.current)

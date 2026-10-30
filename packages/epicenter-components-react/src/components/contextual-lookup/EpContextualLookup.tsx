@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState, ReactNode } from 'react';
+import React, { forwardRef, useRef, useState, ReactNode } from 'react';
 
 import { ArrowUpRight01 } from '@ericpitcock/epicenter-icons-react/ArrowUpRight01.jsx';
 import { Asterisk02 } from '@ericpitcock/epicenter-icons-react/Asterisk02.jsx';
@@ -59,16 +59,19 @@ export const EpContextualLookup = forwardRef<HTMLDivElement, EpContextualLookupP
     const resolvedValue = value || label;
 
     // Mirrors the Vue onUpdated hook: a new lookup value invalidates all
-    // requested/previewed state.
-    const previousResolvedValue = useRef(resolvedValue);
-    useEffect(() => {
-      if (previousResolvedValue.current === resolvedValue) return;
-
-      previousResolvedValue.current = resolvedValue;
+    // requested/previewed state. Reset during render, not in an effect, so the
+    // old preview is never committed alongside the new value.
+    const [previousResolvedValue, setPreviousResolvedValue] = useState(resolvedValue);
+    if (previousResolvedValue !== resolvedValue) {
+      setPreviousResolvedValue(resolvedValue);
       setRequestedSources(new Set());
       setHoveredItem(null);
       setShowPreview(false);
-    }, [resolvedValue]);
+    }
+
+    // What has been asked for, readable before a re-render: two hovers in the
+    // same frame both saw the old requestedSources state and looked up twice.
+    const requestedRef = useRef({ value: resolvedValue, labels: new Set<string>() });
 
     const currentSourceData = hoveredItem && enrichmentData
       ? enrichmentData[hoveredItem.label]
@@ -89,7 +92,12 @@ export const EpContextualLookup = forwardRef<HTMLDivElement, EpContextualLookupP
       setShowPreview(true);
 
       if (enrichmentData?.[item.label]) return;
-      if (requestedSources.has(item.label)) return;
+
+      if (requestedRef.current.value !== resolvedValue) {
+        requestedRef.current = { value: resolvedValue, labels: new Set() };
+      }
+      if (requestedRef.current.labels.has(item.label)) return;
+      requestedRef.current.labels.add(item.label);
 
       setRequestedSources((previous) => new Set(previous).add(item.label));
       onLookup?.(item, resolvedValue);

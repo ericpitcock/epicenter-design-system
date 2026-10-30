@@ -53,9 +53,14 @@ export const EpBanner: React.FC<EpBannerProps> = ({
             </div>
           )}
         </div>
-        {dismiss && React.cloneElement(dismiss as React.ReactElement, {
-          onClick: handleDismiss
-        })}
+        {React.isValidElement<{ onClick?: (event: React.MouseEvent) => void }>(dismiss) &&
+          React.cloneElement(dismiss, {
+            // Run the element's own handler too; overwriting it dropped it
+            onClick: (event: React.MouseEvent) => {
+              dismiss.props.onClick?.(event)
+              handleDismiss()
+            }
+          })}
       </div>
     </div>
   )

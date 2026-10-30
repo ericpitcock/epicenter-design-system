@@ -49,7 +49,6 @@ export const Badge = args => ({
   },
   template: `
     <ep-badge
-      v-bind="args"
       :class="args.classes"
     >
       {{ args.label }}

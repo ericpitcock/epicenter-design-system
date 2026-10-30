@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useCallback, useRef } from 'react'
 
 export interface Column {
   class?: string
@@ -101,6 +101,16 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
       onRowClick?.(row)
     }
 
+    // Stable, so React does not detach and reattach the ref on every render
+    const setContainerRef = useCallback((node: HTMLDivElement | null) => {
+      tableContainerRef.current = node
+      if (typeof ref === 'function') {
+        ref(node)
+      } else if (ref) {
+        ref.current = node
+      }
+    }, [ref])
+
     const handleScroll = () => {
       if (!fixedHeader || !tableContainerRef.current) return
       onContainerScroll?.(tableContainerRef.current.scrollLeft)
@@ -118,14 +128,7 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
 
     return (
       <div
-        ref={(node) => {
-          tableContainerRef.current = node
-          if (typeof ref === 'function') {
-            ref(node)
-          } else if (ref) {
-            ref.current = node
-          }
-        }}
+        ref={setContainerRef}
         className="ep-table-container"
         onScroll={handleScroll}
       >
@@ -168,7 +171,7 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
           )}
           <tbody>
             {data.map((row, rowIndex) => (
-              <tr key={row.id || rowIndex} onClick={() => handleRowClick(row)}>
+              <tr key={row.id != null ? `id:${row.id}` : `row:${rowIndex}`} onClick={() => handleRowClick(row)}>
                 {visibleColumns.map((column) => (
                   <td key={`body-${column.key}`}>
                     {renderCell ? (

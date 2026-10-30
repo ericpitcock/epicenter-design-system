@@ -1,4 +1,4 @@
-import React, { forwardRef, useState, FormEvent } from 'react';
+import React, { forwardRef, useEffect, useRef, useState, FormEvent } from 'react';
 
 import { EpButton } from '../button/EpButton';
 import { EpContainer } from '../container/EpContainer';
@@ -40,6 +40,10 @@ export const EpSignIn = forwardRef<HTMLDivElement, EpSignInProps>(
     const footerText =
       state === 'reset' ? 'Back to sign in' : 'Forgot your password?';
 
+    // Unmounting mid sign-in must not still call onSignIn or set state
+    const signInTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(signInTimer.current), []);
+
     const handleButtonClick = (e: FormEvent) => {
       e.preventDefault();
 
@@ -54,7 +58,7 @@ export const EpSignIn = forwardRef<HTMLDivElement, EpSignInProps>(
       setLoadingMessage('Signing in…');
 
       // Simulate async sign-in
-      setTimeout(() => {
+      signInTimer.current = setTimeout(() => {
         setState('signin');
         onSignIn?.(email, password);
       }, 1500);

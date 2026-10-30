@@ -47,20 +47,20 @@ export const EpLazyImage: React.FC<EpLazyImageProps> = ({
   src,
   width = '100%',
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [inView, setInView] = useState(false);
   const imageRef = useRef<HTMLDivElement>(null);
+  // Derived during render: setting it from an effect when `lazy` is off
+  // painted one frame of placeholder first.
+  const isLoaded = !lazy || inView;
 
   useEffect(() => {
-    if (!lazy) {
-      setIsLoaded(true);
-      return;
-    }
+    if (isLoaded) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setIsLoaded(true);
+            setInView(true);
             observer.unobserve(entry.target);
           }
         });
@@ -75,7 +75,7 @@ export const EpLazyImage: React.FC<EpLazyImageProps> = ({
     return () => {
       observer.disconnect();
     };
-  }, [lazy, rootMargin]);
+  }, [isLoaded, rootMargin]);
 
   const placeholderStyle: CSSProperties = {
     width,

@@ -1,5 +1,5 @@
 import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
-import { type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { type FocusEvent, type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { EpButton } from '../button/EpButton'
@@ -61,6 +61,8 @@ export const EpToast = ({
   const startedAt = useRef(0)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const hovered = useRef(false)
+  const focused = useRef(false)
 
   const clearTimer = useCallback(() => {
     clearTimeout(timer.current)
@@ -86,6 +88,8 @@ export const EpToast = ({
       startTimer(duration)
     } else {
       clearTimer()
+      hovered.current = false
+      focused.current = false
     }
     return clearTimer
   }, [visible, duration, startTimer, clearTimer])
@@ -106,6 +110,31 @@ export const EpToast = ({
     startTimer(Math.max(remaining.current, 1000))
   }
 
+  // Hover and focus are tracked apart so that the pointer leaving does not
+  // restart the clock while focus is still inside, and the reverse.
+  const onPointerEnter = () => {
+    hovered.current = true
+    pause()
+  }
+
+  const onPointerLeave = () => {
+    hovered.current = false
+    if (!focused.current) resume()
+  }
+
+  const onFocus = () => {
+    focused.current = true
+    pause()
+  }
+
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    // Focus moving between the toast's own buttons is still inside it
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+
+    focused.current = false
+    if (!hovered.current) resume()
+  }
+
   const classes = [
     'ep-toast',
     `ep-toast--${placement}`,
@@ -119,10 +148,10 @@ export const EpToast = ({
       role="status"
       aria-live="polite"
       aria-label={ariaLabel}
-      onPointerEnter={pause}
-      onPointerLeave={resume}
-      onFocus={pause}
-      onBlur={resume}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onFocus={onFocus}
+      onBlur={onBlur}
     >
       {(header != null || dismissible) && (
         <header className="ep-toast__header">

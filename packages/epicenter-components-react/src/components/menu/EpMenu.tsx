@@ -163,10 +163,12 @@ export const EpMenu = React.forwardRef<HTMLDivElement, EpMenuProps>(
     }, [getFocusableItems, resetFocus])
 
     // Expose resetFocus via ref
+    // Shape unchanged for now (a copy of the element's own properties plus
+    // resetFocus); deps stop it being rebuilt on every render.
     React.useImperativeHandle(ref, () => ({
       ...menuRef.current!,
       resetFocus
-    }))
+    }), [resetFocus])
 
     return (
       <div

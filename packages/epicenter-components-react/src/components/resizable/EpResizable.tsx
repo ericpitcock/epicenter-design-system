@@ -1,4 +1,6 @@
-import React, { useRef, useState, useMemo } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+
+import { useLatest } from '../../hooks/useLatest'
 
 export type ResizableDirection = 'column' | 'row'
 export type DragEdge = 'left' | 'right' | 'top' | 'bottom'
@@ -39,25 +41,24 @@ export const EpResizable: React.FC<EpResizableProps> = ({
   className = ''
 }) => {
   const resizablePaneRef = useRef<HTMLDivElement>(null)
-  const isDraggingRef = useRef(false)
   const [hasBeenDragged, setHasBeenDragged] = useState(false)
   const startPosRef = useRef(0)
   const currentSizeRef = useRef<number | null>(null)
+  // Removes the document listeners of the drag in progress, if any
+  const stopDraggingRef = useRef<(() => void) | null>(null)
+  // The listeners live for a whole drag, across renders; read props fresh
+  const latestRef = useLatest({ direction, minSize, maxSize, onResize })
 
   // Dynamically determine the correct drag edge
-  const dragEdge = useMemo<DragEdge>(
-    () => (direction === 'row' ? 'right' : 'bottom'),
-    [direction]
-  )
+  const dragEdge: DragEdge = direction === 'row' ? 'right' : 'bottom'
 
   // Maintain initialSize until first drag, then convert to px
-  const computedSize = useMemo(
-    () =>
-      hasBeenDragged && currentSizeRef.current !== null
-        ? `0 0 ${currentSizeRef.current}px`
-        : `0 0 ${initialSize}`,
-    [hasBeenDragged, initialSize]
-  )
+  const computedSize = hasBeenDragged && currentSizeRef.current !== null
+    ? `0 0 ${currentSizeRef.current}px`
+    : `0 0 ${initialSize}`
+
+  // Unmounting mid-drag must not leave listeners calling onResize
+  useEffect(() => () => stopDraggingRef.current?.(), [])
 
   const handleDragStart = (event: React.MouseEvent | React.TouchEvent) => {
     if (!resizablePaneRef.current) return
@@ -69,48 +70,52 @@ export const EpResizable: React.FC<EpResizableProps> = ({
     }
 
     setHasBeenDragged(true)
-    isDraggingRef.current = true
-    
+
     const clientPos = 'touches' in event ? event.touches[0] : event
     startPosRef.current = direction === 'row' ? clientPos.clientX : clientPos.clientY
 
-    document.addEventListener('mousemove', handleDragging)
-    document.addEventListener('mouseup', handleDragEnd)
-    document.addEventListener('touchmove', handleDragging)
-    document.addEventListener('touchend', handleDragEnd)
-  }
+    const handleDragging = (event: MouseEvent | TouchEvent) => {
+      if (currentSizeRef.current === null) return
 
-  const handleDragging = (event: MouseEvent | TouchEvent) => {
-    if (!isDraggingRef.current || currentSizeRef.current === null) return
+      const { direction, minSize, maxSize, onResize } = latestRef.current
+      const clientPos = 'touches' in event ? event.touches[0] : event
+      const currentPos = direction === 'row' ? clientPos.clientX : clientPos.clientY
 
-    const clientPos = 'touches' in event ? event.touches[0] : event
-    const currentPos = direction === 'row' ? clientPos.clientX : clientPos.clientY
+      // The handle is always on the trailing edge (right or bottom), so moving
+      // toward it grows the pane
+      let newSize = currentSizeRef.current + currentPos - startPosRef.current
 
-    let delta = currentPos - startPosRef.current
-    if (dragEdge === 'left' || dragEdge === 'top') delta = -delta
+      // Enforce min/max constraints
+      newSize = Math.max(minSize, Math.min(maxSize, newSize))
 
-    let newSize = currentSizeRef.current + delta
+      currentSizeRef.current = newSize
+      onResize?.(newSize)
 
-    // Enforce min/max constraints
-    newSize = Math.max(minSize, Math.min(maxSize, newSize))
+      // Directly update DOM for smooth dragging (refs don't trigger re-renders)
+      if (resizablePaneRef.current) {
+        resizablePaneRef.current.style.flex = `0 0 ${newSize}px`
+      }
 
-    currentSizeRef.current = newSize
-    onResize?.(newSize)
-
-    // Directly update DOM for smooth dragging (refs don't trigger re-renders)
-    if (resizablePaneRef.current) {
-      resizablePaneRef.current.style.flex = `0 0 ${newSize}px`
+      startPosRef.current = currentPos
     }
 
-    startPosRef.current = currentPos
-  }
+    const handleDragEnd = () => {
+      document.removeEventListener('mousemove', handleDragging)
+      document.removeEventListener('mouseup', handleDragEnd)
+      document.removeEventListener('touchmove', handleDragging)
+      document.removeEventListener('touchend', handleDragEnd)
+      document.removeEventListener('touchcancel', handleDragEnd)
+      stopDraggingRef.current = null
+    }
 
-  const handleDragEnd = () => {
-    isDraggingRef.current = false
-    document.removeEventListener('mousemove', handleDragging)
-    document.removeEventListener('mouseup', handleDragEnd)
-    document.removeEventListener('touchmove', handleDragging)
-    document.removeEventListener('touchend', handleDragEnd)
+    stopDraggingRef.current?.()
+    stopDraggingRef.current = handleDragEnd
+
+    document.addEventListener('mousemove', handleDragging)
+    document.addEventListener('mouseup', handleDragEnd)
+    document.addEventListener('touchmove', handleDragging, { passive: true })
+    document.addEventListener('touchend', handleDragEnd)
+    document.addEventListener('touchcancel', handleDragEnd)
   }
 
   return (

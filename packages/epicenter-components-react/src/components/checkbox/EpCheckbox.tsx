@@ -70,7 +70,7 @@ export const EpCheckbox = forwardRef<HTMLInputElement, EpCheckboxProps>(({
         required={required}
         onChange={onChange}
       />
-      {children || label}
+      {children != null && children !== false && children !== '' ? children : label}
     </label>
   );
 });

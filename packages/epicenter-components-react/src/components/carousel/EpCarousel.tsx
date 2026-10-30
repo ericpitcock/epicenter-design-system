@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 
+import { useLatest } from '../../hooks/useLatest'
 import { EpButton } from '../button/EpButton'
 import { EpImage } from '../image/EpImage'
 
@@ -25,6 +26,20 @@ export interface EpCarouselProps {
   onSlideChange?: (params: { image: CarouselImage; index: number }) => void
 }
 
+const NO_IMAGES: CarouselImage[] = []
+
+const previousIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
+const nextIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
+  </svg>
+)
+
 /**
  * EpCarousel - Feature-rich carousel with center-snap behavior
  * 
@@ -32,7 +47,7 @@ export interface EpCarouselProps {
  * flexible caption positioning, and dot navigation indicators.
  */
 export const EpCarousel: React.FC<EpCarouselProps> = ({
-  images = [],
+  images = NO_IMAGES,
   onImageClick,
   onSlideChange,
   className = ''
@@ -41,18 +56,27 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
   const carouselTrackRef = useRef<HTMLDivElement>(null)
   const itemRefsRef = useRef<(HTMLDivElement | null)[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [, setShouldLoadImages] = useState(false)
+  const [shouldLoadImages, setShouldLoadImages] = useState(false)
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Read by the resize observer and the debounced scroll handler, which
+  // outlive the render that created them.
+  const currentIndexRef = useLatest(currentIndex)
 
-  // Reset to first image when images prop changes
+  // Compared by content, as the Vue carousel does: a parent passing an inline
+  // array must not snap back to the first slide on every render. Also runs on
+  // mount, which is the initial centering.
+  const imagesSignature = JSON.stringify(images)
+
   useEffect(() => {
     setCurrentIndex(0)
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       if (itemRefsRef.current[0] && carouselTrackRef.current) {
         scrollToImage(0)
       }
     }, 0)
-  }, [images])
+
+    return () => clearTimeout(timeout)
+  }, [imagesSignature])
 
   const handleScroll = () => {
     // Debounce scroll handling
@@ -86,7 +110,7 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
       }
     })
 
-    if (currentIndex !== closestIndex) {
+    if (currentIndexRef.current !== closestIndex) {
       setCurrentIndex(closestIndex)
       onSlideChange?.({ index: closestIndex, image: images[closestIndex] })
     }
@@ -171,7 +195,7 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
 
     // Set up resize observer to re-center active image
     const resizeObserver = new ResizeObserver(() => {
-      const item = itemRefsRef.current[currentIndex]
+      const item = itemRefsRef.current[currentIndexRef.current]
       if (!item || !carouselTrackRef.current) return
 
       const trackRect = carouselTrackRef.current.getBoundingClientRect()
@@ -191,13 +215,6 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
     if (carouselContainerRef.current) {
       resizeObserver.observe(carouselContainerRef.current)
     }
-
-    // Scroll to first image on mount
-    setTimeout(() => {
-      if (itemRefsRef.current[0] && carouselTrackRef.current) {
-        scrollToImage(0)
-      }
-    }, 0)
 
     return () => {
       if (scrollTimeoutRef.current) {
@@ -222,7 +239,9 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
         {images.map((image, index) => (
           <div
             key={image?.src ?? index}
-            ref={(el) => (itemRefsRef.current[index] = el)}
+            ref={(el) => {
+              itemRefsRef.current[index] = el
+            }}
             className={`carousel-item${currentIndex === index ? ' is-active' : ''}`}
             role="button"
             tabIndex={0}
@@ -240,6 +259,7 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
                 src={image.src}
                 alt={image.alt}
                 aspectRatio={image.aspectRatio}
+                lazy={!shouldLoadImages}
                 style={getImageStyle(image)}
               />
               {image.caption && (
@@ -260,11 +280,7 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
           aria-label="Previous slide"
           disabled={currentIndex === 0}
           onClick={() => scrollToImage(currentIndex - 1)}
-          iconLeft={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M10 12l-4-4 4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-            </svg>
-          }
+          iconLeft={previousIcon}
         />
         <div className="carousel-dots">
           {images.map((_image, index) => (
@@ -282,11 +298,7 @@ export const EpCarousel: React.FC<EpCarouselProps> = ({
           aria-label="Next slide"
           disabled={currentIndex === images.length - 1}
           onClick={() => scrollToImage(currentIndex + 1)}
-          iconLeft={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M6 12l4-4-4-4" stroke="currentColor" strokeWidth="2" fill="none" />
-            </svg>
-          }
+          iconLeft={nextIcon}
         />
       </div>
     </div>

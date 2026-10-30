@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderBounce: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--bounce"
     viewBox="0 0 60 20"
@@ -17,5 +18,7 @@ export const EpLoaderBounce: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderBounce: React.FC = () => loader
 
 EpLoaderBounce.displayName = 'EpLoaderBounce'

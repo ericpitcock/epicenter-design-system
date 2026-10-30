@@ -25,10 +25,12 @@ export const EpRangeInputFilter = forwardRef<
       onChange,
       className = '',
       style,
-      ...props
     },
     ref
   ) => {
+    // filterKey (and appliedFilters, where unused) are for the table that
+    // hosts the filter; they used to fall through a rest spread onto <input>
+    // as unknown DOM attributes.
     const [selectedRange, setSelectedRange] = useState(value ?? 0);
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -46,7 +48,6 @@ export const EpRangeInputFilter = forwardRef<
           max={max}
           value={selectedRange}
           onChange={handleChange}
-          {...props}
         />
         <span>{selectedRange}</span>
       </div>

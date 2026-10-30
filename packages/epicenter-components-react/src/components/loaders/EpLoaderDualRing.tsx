@@ -1,6 +1,7 @@
 import React from 'react'
 
-export const EpLoaderDualRing: React.FC = () => (
+// Static markup, built once at module load rather than on every render
+const loader = (
   <svg
     className="ep-loader ep-loader--dual-ring"
     viewBox="0 0 50 50"
@@ -14,5 +15,7 @@ export const EpLoaderDualRing: React.FC = () => (
     </circle>
   </svg>
 )
+
+export const EpLoaderDualRing: React.FC = () => loader
 
 EpLoaderDualRing.displayName = 'EpLoaderDualRing'

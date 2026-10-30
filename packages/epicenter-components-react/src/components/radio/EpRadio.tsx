@@ -58,7 +58,7 @@ export const EpRadio = forwardRef<HTMLInputElement, EpRadioProps>(({
         onChange={onChange}
       />
       <span className="ep-radio__dot" />
-      {children || label}
+      {children != null && children !== false && children !== '' ? children : label}
     </label>
   );
 });

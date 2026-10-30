@@ -1,18 +1,42 @@
-import React, { useCallback, useRef, useState, useEffect, ReactNode, KeyboardEvent } from 'react';
 import { ArrowTurnBackward } from '@ericpitcock/epicenter-icons-react/ArrowTurnBackward.jsx';
+import React, { useCallback, useRef, useState, useEffect, ReactNode, KeyboardEvent, FocusEvent, MouseEvent } from 'react';
+
+import { EpButton } from '../button/EpButton';
 
 export interface EpInlineEditProps {
   /** If true, disables editing. */
   disabled?: boolean;
-  /** The current value of the editable text */
-  value: string;
-  /** Callback when the value is saved */
-  onSave?: (value: string) => void;
-  /** Callback when the value changes */
-  onChange?: (value: string) => void;
   /** Optional icon displayed on the left side of the editable text */
   iconLeft?: ReactNode;
+  /** Callback when the value changes */
+  onChange?: (value: string) => void;
+  /** Callback when the value is saved */
+  onSave?: (value: string) => void;
+  /** The current value of the editable text */
+  value: string;
 }
+
+const escKeyIcon = (
+  <svg
+    width="21"
+    height="12"
+    viewBox="0 0 28 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect x="0.5" y="0.5" width="27" height="15" rx="2" stroke="currentColor" />
+    <text
+      x="14"
+      y="11.5"
+      textAnchor="middle"
+      fill="currentColor"
+      fontSize="9"
+      fontFamily="sans-serif"
+      fontWeight="500"
+      letterSpacing="1"
+    >ESC</text>
+  </svg>
+);
 
 /**
  * EpInlineEdit - An inline editable text component
@@ -24,17 +48,30 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
   onChange,
   iconLeft,
 }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [isEditing, setIsEditing] = useState(false);
+  // Read synchronously by the focus handlers, which can run back to back
+  // before a re-render
+  const isEditingRef = useRef(false);
   const originalValueRef = useRef('');
-  const cancelledRef = useRef(false);
   const [hasChanged, setHasChanged] = useState(false);
 
+  const setEditing = useCallback((editing: boolean) => {
+    isEditingRef.current = editing;
+    setIsEditing(editing);
+  }, []);
+
   const onFocus = useCallback(() => {
-    setIsEditing(true);
-    originalValueRef.current = value;
+    // Coming back from the Save or Cancel button is the same edit
+    if (isEditingRef.current) return;
+
+    setEditing(true);
+    // The text, not the value prop: after a keyboard Save focus comes back
+    // here before the parent has re-rendered with the saved value
+    originalValueRef.current = contentRef.current?.textContent ?? value;
     setHasChanged(false);
-  }, [value]);
+  }, [value, setEditing]);
 
   const onInput = useCallback(() => {
     const current = contentRef.current?.textContent ?? '';
@@ -44,50 +81,68 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
   const save = useCallback(() => {
     const newValue = contentRef.current?.textContent ?? '';
     onChange?.(newValue);
-    setIsEditing(false);
+    setEditing(false);
     setHasChanged(false);
     onSave?.(newValue);
-  }, [onChange, onSave]);
+  }, [onChange, onSave, setEditing]);
 
-  const onBlur = useCallback(() => {
-    if (cancelledRef.current) {
-      cancelledRef.current = false;
-      return;
-    }
-    save();
-  }, [save]);
-
-  const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      contentRef.current?.blur();
-    }
-    if (event.key === 'Escape') {
-      cancelledRef.current = true;
-      if (contentRef.current) {
-        contentRef.current.textContent = originalValueRef.current;
-      }
-      onChange?.(originalValueRef.current);
-      setIsEditing(false);
-      contentRef.current?.blur();
-    }
-  }, [onChange]);
-
-  const onSaveClick = useCallback(() => {
-    save();
-    contentRef.current?.blur();
-  }, [save]);
-
-  const onCancelClick = useCallback(() => {
-    cancelledRef.current = true;
+  const cancel = useCallback(() => {
     if (contentRef.current) {
       contentRef.current.textContent = originalValueRef.current;
     }
     onChange?.(originalValueRef.current);
-    setIsEditing(false);
+    setEditing(false);
     setHasChanged(false);
-    contentRef.current?.blur();
-  }, [onChange]);
+  }, [onChange, setEditing]);
+
+  // Leaving the component commits a change. Focus moving between the text and
+  // its own buttons is still the same edit, so the buttons can be tabbed to.
+  // React's onBlur bubbles, so on the root it is focusout.
+  const onBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    if (rootRef.current?.contains(event.relatedTarget as Node | null)) return;
+    if (!isEditingRef.current) return;
+
+    const current = contentRef.current?.textContent ?? '';
+    if (current !== originalValueRef.current) {
+      save();
+    } else {
+      setEditing(false);
+    }
+  }, [save, setEditing]);
+
+  // A mouse click leaves focus in the text (the buttons prevent mousedown), so
+  // the edit ends by blurring it. From the keyboard, focus is on the button,
+  // which is about to unmount; it goes back to the text instead of the page.
+  const finish = useCallback(() => {
+    if (document.activeElement === contentRef.current) {
+      contentRef.current?.blur();
+    } else {
+      contentRef.current?.focus();
+    }
+  }, []);
+
+  const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' && event.target === contentRef.current) {
+      event.preventDefault();
+      contentRef.current?.blur();
+    }
+    if (event.key === 'Escape' && isEditingRef.current) {
+      cancel();
+      finish();
+    }
+  }, [cancel, finish]);
+
+  const onSaveClick = useCallback(() => {
+    save();
+    finish();
+  }, [save, finish]);
+
+  const onCancelClick = useCallback(() => {
+    cancel();
+    finish();
+  }, [cancel, finish]);
+
+  const preventFocus = (event: MouseEvent) => event.preventDefault();
 
   // Sync contenteditable text when value changes externally
   useEffect(() => {
@@ -103,8 +158,8 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
   ].filter(Boolean).join(' ');
 
   return (
-    <div className={classes}>
-      {iconLeft && (
+    <div ref={rootRef} className={classes} onBlur={onBlur} onKeyDown={onKeyDown}>
+      {iconLeft != null && (
         <span className="ep-inline-edit__icon">{iconLeft}</span>
       )}
       <div
@@ -114,46 +169,30 @@ export const EpInlineEdit: React.FC<EpInlineEditProps> = ({
         spellCheck={false}
         suppressContentEditableWarning
         onFocus={onFocus}
-        onBlur={onBlur}
         onInput={onInput}
-        onKeyDown={onKeyDown}
       >
         {value}
       </div>
       {isEditing && hasChanged && (
         <div className="ep-inline-edit__actions ep-flex gap-10">
-          <div
-            className="ep-flex gap-5 align-center"
-            onMouseDown={(e) => { e.preventDefault(); onSaveClick(); }}
+          <EpButton
+            className="ep-button-var--ghost"
+            size="small"
+            iconRight={<ArrowTurnBackward style={{ '--ep-icon-width': '1.4rem', '--ep-icon-height': '1.4rem' } as React.CSSProperties} />}
+            onMouseDown={preventFocus}
+            onClick={onSaveClick}
           >
             Save
-            <ArrowTurnBackward style={{ '--ep-icon-width': '1.4rem', '--ep-icon-height': '1.4rem' } as React.CSSProperties} />
-          </div>
-          <div
-            className="ep-flex gap-6 align-center"
-            onMouseDown={(e) => { e.preventDefault(); onCancelClick(); }}
+          </EpButton>
+          <EpButton
+            className="ep-button-var--ghost"
+            size="small"
+            iconRight={escKeyIcon}
+            onMouseDown={preventFocus}
+            onClick={onCancelClick}
           >
             Cancel
-            <svg
-              width="21"
-              height="12"
-              viewBox="0 0 28 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect x="0.5" y="0.5" width="27" height="15" rx="2" stroke="currentColor" />
-              <text
-                x="14"
-                y="11.5"
-                textAnchor="middle"
-                fill="currentColor"
-                fontSize="9"
-                fontFamily="sans-serif"
-                fontWeight="500"
-                letterSpacing="1"
-              >ESC</text>
-            </svg>
-          </div>
+          </EpButton>
         </div>
       )}
     </div>
