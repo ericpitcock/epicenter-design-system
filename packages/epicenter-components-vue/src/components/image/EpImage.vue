@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
   interface Props {
     alt?: string
@@ -73,12 +73,23 @@
     }
   })
 
-  onBeforeUnmount(() => {
+  const stopObserving = (): void => {
     if (observer) {
       observer.disconnect()
       observer = null
     }
+  }
+
+  // lazy turning off before the image reached the viewport loads it now;
+  // otherwise it waited on an observer that might never fire.
+  watch(() => lazy, (isLazy) => {
+    if (isLazy || isLoaded.value) return
+
+    stopObserving()
+    loadImage()
   })
+
+  onBeforeUnmount(stopObserving)
 </script>
 
 <template>

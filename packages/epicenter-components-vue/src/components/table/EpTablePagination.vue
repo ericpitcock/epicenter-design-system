@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import ArrowLeft01 from '@ericpitcock/epicenter-icons-vue/ArrowLeft01'
   import ArrowRight01 from '@ericpitcock/epicenter-icons-vue/ArrowRight01'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import type { SelectOption } from '../../types'
   import EpButton from '../button/EpButton.vue'
@@ -29,6 +29,9 @@
   }>()
 
   defineOptions({ name: 'EpTablePagination' })
+
+  // Unique per instance: a fixed id collided when a page had two paginations
+  const resultsPerPageId = `${useId()}-results-per-page`
 
   const resultsPerPageOptions: SelectOption[] = [
     { label: '10', value: 10 },
@@ -148,7 +151,7 @@
           <div style="--ep-input-styler-width: 7.5rem;">
             <ep-select
               :model-value="resultsPerPage"
-              select-id="resultsPerPage"
+              :select-id="resultsPerPageId"
               :options="resultsPerPageOptions"
               @update:model-value="onResultsPerPageChange"
             />
