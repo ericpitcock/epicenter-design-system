@@ -18,6 +18,8 @@
   --ep-manage-menu-panel-border-color: var(--border-color);
   --ep-manage-menu-panel-border-radius: var(--border-radius--large);
   --ep-manage-menu-panel-hover-bg-color: var(--interface-surface--accent);
+  --ep-manage-menu-row-padding-inline-end: var(--space--1);
+  --ep-manage-menu-row-more-hover-bg-color: var(--interface-overlay);
   --ep-manage-menu-option-padding-inline-start: 0.7rem;
   --ep-manage-menu-option-button-padding-inline-start: 1rem;
   --ep-manage-menu-check-size: 1.4rem;
@@ -70,36 +72,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-radius: var(--border-radius--default);
+  padding-inline-end: var(--ep-manage-menu-row-padding-inline-end);
+
+  // The hover covers the whole row, the option and its ⋯ together, and stays
+  // while the row's actions menu is open. The selected option's row in select
+  // mode can't be checked, so it doesn't hover.
+  &:hover:not(:has(.ep-manage-menu__option--disabled)),
+  &:has(.ep-manage-menu__more[aria-expanded='true']) {
+    background: var(--ep-manage-menu-panel-hover-bg-color);
+  }
 }
 
 // The panel's ghost buttons — ⋯ and New — hover one at a time, through the
-// button's own property. The option rows hover as a whole, below.
+// button's own property. The option rows hover as a whole, above.
 .ep-manage-menu__panel .ep-button-var--ghost {
   --ep-button-hover-bg-color: var(--ep-manage-menu-panel-hover-bg-color);
+}
+
+// A row's ⋯ sits on the row's hover, so its own is a step lighter.
+.ep-manage-menu__panel .ep-manage-menu__more {
+  --ep-button-hover-bg-color: var(--ep-manage-menu-row-more-hover-bg-color);
 }
 
 .ep-manage-menu__option {
   display: flex;
   flex: 1;
   align-items: center;
-  border-radius: var(--border-radius--default);
   cursor: pointer;
   padding-inline-start: var(--ep-manage-menu-option-padding-inline-start);
-
-  // The hover covers the check and the name together, so the button inside
-  // gives up its own and takes the row's remaining width.
-  &:hover {
-    background: var(--ep-manage-menu-panel-hover-bg-color);
-  }
 
   // The selected option can't be checked in select mode.
   &--disabled {
     cursor: default;
-
-    &:hover {
-      background: none;
-    }
   }
+
+  // The row carries the hover, so the button inside gives up its own and
+  // takes the row's remaining width.
 
   > .ep-button {
     --ep-button-max-width: none;
@@ -124,8 +133,9 @@
     visibility: hidden;
   }
 
-  // Hovering an unselected option previews its check, quieter than the real one.
-  .ep-manage-menu__option:hover &--hidden {
+  // Hovering an unselected option's row previews its check, quieter than the
+  // real one.
+  .ep-manage-menu__row:hover &--hidden {
     --ep-icon-text-color: var(--ep-manage-menu-check-hover-text-color);
     visibility: visible;
   }

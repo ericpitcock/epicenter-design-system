@@ -6265,6 +6265,22 @@
           "part": "panel",
           "state": null,
           "property": "padding"
+        },
+        {
+          "name": "--ep-manage-menu-row-more-hover-bg-color",
+          "default": "var(--interface-overlay)",
+          "group": "surface",
+          "part": "row-more",
+          "state": "hover",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-row-padding-inline-end",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "row",
+          "state": null,
+          "property": "padding-inline-end"
         }
       ]
     },

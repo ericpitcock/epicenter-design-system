@@ -85,6 +85,10 @@
   const entries = computed(() => trimDividers(actions))
   const bulkEntries = computed(() => trimDividers(actions.filter(entry => entry === 'divider' || entry.bulk)))
 
+  // A row's ⋯ is a size down from the rest, so it sits inside the row.
+  const smaller: Record<Size, Size> = { small: 'small', default: 'small', large: 'default', xlarge: 'large' }
+  const moreSize = computed(() => smaller[size])
+
   const isCurrent = (option: ManageMenuOption): boolean => option.value === selected.value?.value
 
   // The selected option can't be checked, so there must be another to check.
@@ -352,8 +356,8 @@
                     <template #trigger="{ attrs: rowAttrs, on: rowOn }">
                       <ep-button
                         v-bind="rowAttrs"
-                        class="ep-button-var--ghost"
-                        :size="size"
+                        class="ep-button-var--ghost ep-manage-menu__more"
+                        :size="moreSize"
                         :aria-label="`More actions for ${option.label}`"
                         v-on="rowOn"
                       >

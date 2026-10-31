@@ -67,6 +67,11 @@ const NO_ACTIONS: Entry[] = []
 // Splits an action label from a trailing ellipsis
 const TRAILING_ELLIPSIS = /^(.*?)(…)?$/
 
+type Size = NonNullable<EpButtonProps['size']>
+
+// A row's ⋯ is a size down from the rest, so it sits inside the row.
+const smaller: Record<Size, Size> = { small: 'small', default: 'small', large: 'default', xlarge: 'large' }
+
 // Dividers only ever sit between actions: leading, trailing and repeated
 // ones are dropped.
 const trimDividers = (source: Entry[]) => {
@@ -441,8 +446,8 @@ export function EpManageMenu({
                               {({ props: rowProps }) => (
                                 <EpButton
                                   {...rowProps}
-                                  className="ep-button-var--ghost"
-                                  size={size}
+                                  className="ep-button-var--ghost ep-manage-menu__more"
+                                  size={smaller[size]}
                                   ariaLabel={`More actions for ${option.label}`}
                                   iconLeft={<MoreHorizontal />}
                                 />
