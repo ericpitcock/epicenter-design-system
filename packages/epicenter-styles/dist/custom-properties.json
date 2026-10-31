@@ -6148,7 +6148,7 @@
         },
         {
           "name": "--ep-manage-menu-check-hover-text-color",
-          "default": "var(--text-color--disabled)",
+          "default": "color-mix(in oklch, var(--primary-color--contrast) 50%, transparent)",
           "group": "text",
           "part": "check",
           "state": "hover",
@@ -6276,11 +6276,19 @@
         },
         {
           "name": "--ep-manage-menu-panel-hover-bg-color",
-          "default": "var(--interface-surface--accent)",
+          "default": "var(--primary-color)",
           "group": "surface",
           "part": "panel",
           "state": "hover",
           "property": "bg-color"
+        },
+        {
+          "name": "--ep-manage-menu-panel-hover-text-color",
+          "default": "var(--primary-color--contrast)",
+          "group": "text",
+          "part": "panel",
+          "state": "hover",
+          "property": "text-color"
         },
         {
           "name": "--ep-manage-menu-panel-padding",
@@ -6292,7 +6300,7 @@
         },
         {
           "name": "--ep-manage-menu-row-more-hover-bg-color",
-          "default": "var(--interface-overlay)",
+          "default": "color-mix(in oklch, var(--primary-color--contrast) 20%, transparent)",
           "group": "surface",
           "part": "row-more",
           "state": "hover",

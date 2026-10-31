@@ -17,9 +17,11 @@
   --ep-manage-menu-panel-bg-color: var(--interface-surface);
   --ep-manage-menu-panel-border-color: var(--border-color);
   --ep-manage-menu-panel-border-radius: var(--border-radius--large);
-  --ep-manage-menu-panel-hover-bg-color: var(--interface-surface--accent);
+  // Rows and the panel's buttons hover like EpMenu's items.
+  --ep-manage-menu-panel-hover-bg-color: var(--primary-color);
+  --ep-manage-menu-panel-hover-text-color: var(--primary-color--contrast);
   --ep-manage-menu-row-padding-inline-end: var(--space--1);
-  --ep-manage-menu-row-more-hover-bg-color: var(--interface-overlay);
+  --ep-manage-menu-row-more-hover-bg-color: color-mix(in oklch, var(--primary-color--contrast) 20%, transparent);
   // An option's check sits where a button's icon would, in a slot as wide as
   // the New button's +, so the icons and names line up. The inset and gap are
   // tighter than EpButton's, and New takes them too. The check and the
@@ -34,7 +36,7 @@
   // centered under the +.
   --ep-manage-menu-check-offset: calc(var(--ep-manage-menu-check-slot-size) * -1 / 9);
   --ep-manage-menu-check-text-color: var(--text-color--loud);
-  --ep-manage-menu-check-hover-text-color: var(--text-color--disabled);
+  --ep-manage-menu-check-hover-text-color: color-mix(in oklch, var(--primary-color--contrast) 50%, transparent);
   --ep-manage-menu-header-gap: var(--space--1);
 
   display: inline-flex;
@@ -106,16 +108,33 @@
   // The hover covers the whole row, the option and its ⋯ together, and stays
   // while the row's actions menu is open. The selected option's row in select
   // mode can't be checked, so it doesn't hover.
+  // Everything on it takes the hover's text color: the name, the check, the ⋯,
+  // and a checked box, which would otherwise be primary on primary. The ⋯'s
+  // own menu is inside the row too, so only the row's own parts are named.
   &:hover:not(:has(.ep-manage-menu__option--disabled)),
   &:has(.ep-manage-menu__more[aria-expanded='true']) {
+    --ep-manage-menu-check-text-color: var(--ep-manage-menu-panel-hover-text-color);
     background: var(--ep-manage-menu-panel-hover-bg-color);
+
+    .ep-manage-menu__option > .ep-button,
+    .ep-manage-menu__more {
+      --ep-button-text-color: var(--ep-manage-menu-panel-hover-text-color);
+      --ep-button-hover-text-color: var(--ep-manage-menu-panel-hover-text-color);
+    }
+
+    .ep-manage-menu__checkbox {
+      --ep-checkbox-checked-bg-color: var(--ep-manage-menu-panel-hover-text-color);
+      --ep-checkbox-checked-border-color: var(--ep-manage-menu-panel-hover-text-color);
+      --ep-checkbox-mark-bg-color: var(--ep-manage-menu-panel-hover-bg-color);
+    }
   }
 }
 
 // The panel's ghost buttons — ⋯ and New — hover one at a time, through the
-// button's own property. The option rows hover as a whole, above.
+// button's own properties. The option rows hover as a whole, above.
 .ep-manage-menu__panel .ep-button-var--ghost {
   --ep-button-hover-bg-color: var(--ep-manage-menu-panel-hover-bg-color);
+  --ep-button-hover-text-color: var(--ep-manage-menu-panel-hover-text-color);
 }
 
 // A row's ⋯ sits on the row's hover, so its own is a step lighter.
