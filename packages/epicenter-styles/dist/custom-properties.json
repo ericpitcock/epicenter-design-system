@@ -6155,10 +6155,34 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-manage-menu-check-inset",
+          "default": "calc(var(--ep-manage-menu-check-slot-size) / 2 - var(--ep-manage-menu-check-size) / 2)",
+          "group": "layout",
+          "part": "check",
+          "state": null,
+          "property": "inset"
+        },
+        {
+          "name": "--ep-manage-menu-check-offset",
+          "default": "calc(var(--ep-manage-menu-check-slot-size) * -1 / 9)",
+          "group": "layout",
+          "part": "check",
+          "state": null,
+          "property": "offset"
+        },
+        {
           "name": "--ep-manage-menu-check-size",
-          "default": "1.4rem",
+          "default": "calc(var(--ep-manage-menu-check-slot-size) * 7 / 9)",
           "group": "box",
           "part": "check",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-manage-menu-check-slot-size",
+          "default": "calc(var(--font-size--small) * 1.5)",
+          "group": "box",
+          "part": "check-slot",
           "state": null,
           "property": "size"
         },
@@ -6204,7 +6228,7 @@
         },
         {
           "name": "--ep-manage-menu-option-button-padding-inline-start",
-          "default": "1rem",
+          "default": "var(--space--1)",
           "group": "spacing",
           "part": "option-button",
           "state": null,
@@ -6212,7 +6236,7 @@
         },
         {
           "name": "--ep-manage-menu-option-padding-inline-start",
-          "default": "0.7rem",
+          "default": "var(--space--1)",
           "group": "spacing",
           "part": "option",
           "state": null,

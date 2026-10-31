@@ -327,7 +327,7 @@ export function EpManageMenu({
   return (
     <div
       ref={root}
-      className={`ep-manage-menu${disabled ? ' ep-manage-menu--disabled' : ''}`}
+      className={`ep-manage-menu${size !== 'default' ? ` ep-manage-menu--${size}` : ''}${disabled ? ' ep-manage-menu--disabled' : ''}`}
     >
       <div className="ep-manage-menu__bar" role="group" aria-label={label}>
         {/* The picker and the selected option's actions join as a split button */}

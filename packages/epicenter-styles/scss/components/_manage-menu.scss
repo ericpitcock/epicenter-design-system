@@ -20,15 +20,43 @@
   --ep-manage-menu-panel-hover-bg-color: var(--interface-surface--accent);
   --ep-manage-menu-row-padding-inline-end: var(--space--1);
   --ep-manage-menu-row-more-hover-bg-color: var(--interface-overlay);
-  --ep-manage-menu-option-padding-inline-start: 0.7rem;
-  --ep-manage-menu-option-button-padding-inline-start: 1rem;
-  --ep-manage-menu-check-size: 1.4rem;
+  // An option's check sits where a button's icon would, in a slot as wide as
+  // the New button's +, so the icons and names line up. The inset and gap are
+  // tighter than EpButton's, and New takes them too. The check and the
+  // checkboxes are drawn a little smaller than the slot, centered in it, in
+  // proportion at every size.
+  --ep-manage-menu-option-padding-inline-start: var(--space--1);
+  --ep-manage-menu-option-button-padding-inline-start: var(--space--1);
+  --ep-manage-menu-check-slot-size: calc(var(--font-size--small) * 1.5);
+  --ep-manage-menu-check-size: calc(var(--ep-manage-menu-check-slot-size) * 7 / 9);
+  --ep-manage-menu-check-inset: calc(var(--ep-manage-menu-check-slot-size) / 2 - var(--ep-manage-menu-check-size) / 2);
+  // The tick's weight sits right of center, so it's nudged left to look
+  // centered under the +.
+  --ep-manage-menu-check-offset: calc(var(--ep-manage-menu-check-slot-size) * -1 / 9);
   --ep-manage-menu-check-text-color: var(--text-color--loud);
   --ep-manage-menu-check-hover-text-color: var(--text-color--disabled);
   --ep-manage-menu-header-gap: var(--space--1);
 
   display: inline-flex;
   max-width: 100%;
+}
+
+.ep-manage-menu--small {
+  --ep-manage-menu-option-padding-inline-start: 0.2rem;
+  --ep-manage-menu-option-button-padding-inline-start: 0.3rem;
+  --ep-manage-menu-check-slot-size: calc(var(--font-size--tiny) * 1.5);
+}
+
+.ep-manage-menu--large {
+  --ep-manage-menu-option-padding-inline-start: 0.5rem;
+  --ep-manage-menu-option-button-padding-inline-start: 0.5rem;
+  --ep-manage-menu-check-slot-size: calc(var(--font-size--default) * 1.5);
+}
+
+.ep-manage-menu--xlarge {
+  --ep-manage-menu-option-padding-inline-start: 0.6rem;
+  --ep-manage-menu-option-button-padding-inline-start: 0.6rem;
+  --ep-manage-menu-check-slot-size: calc(var(--font-size--body) * 1.5);
 }
 
 .ep-manage-menu__bar {
@@ -100,7 +128,9 @@
   flex: 1;
   align-items: center;
   cursor: pointer;
-  padding-inline-start: var(--ep-manage-menu-option-padding-inline-start);
+  // A button's icon sits inside its hairline border, so the check takes that
+  // hairline here and the button after it gives it back.
+  padding-inline-start: calc(var(--ep-manage-menu-option-padding-inline-start) + var(--border-width--hairline));
 
   // The selected option can't be checked in select mode.
   &--disabled {
@@ -116,18 +146,20 @@
     // The selected option's row in select mode only dims, like its checkbox.
     --ep-button-disabled-bg-color: transparent;
     --ep-button-disabled-border-color: transparent;
-    --ep-button-padding-inline-start: var(--ep-manage-menu-option-button-padding-inline-start);
+    --ep-button-padding-inline-start: calc(var(--ep-manage-menu-option-button-padding-inline-start) - var(--border-width--hairline));
     flex: 1;
   }
 }
 
 .ep-manage-menu__check {
   // --ep-icon-size is declared by the icon's own unlayered rule, which beats
-  // this one; width and height are the properties it reads from outside.
-  --ep-icon-width: var(--ep-manage-menu-check-size);
+  // this one; width and height are the properties it reads from outside. The
+  // box is as wide as the slot and the glyph, scaled to its height, centers.
+  --ep-icon-width: var(--ep-manage-menu-check-slot-size);
   --ep-icon-height: var(--ep-manage-menu-check-size);
   --ep-icon-text-color: var(--ep-manage-menu-check-text-color);
   flex: none;
+  translate: var(--ep-manage-menu-check-offset);
 
   &--hidden {
     visibility: hidden;
@@ -146,6 +178,7 @@
 .ep-manage-menu__checkbox {
   --ep-checkbox-size: var(--ep-manage-menu-check-size);
   flex: none;
+  margin-inline: var(--ep-manage-menu-check-inset);
   pointer-events: none;
 }
 
@@ -177,6 +210,13 @@
   }
 }
 
+// New takes the options' tighter inset and gap, so its + and name line up
+// with their checks and names.
+.ep-manage-menu__new {
+  --ep-button-icon-padding-inline: var(--ep-manage-menu-option-padding-inline-start);
+  --ep-button-gap: var(--ep-manage-menu-option-button-padding-inline-start);
+}
+
 // New…, or in select mode the bulk actions, sharing one cell.
 .ep-manage-menu__footer {
   display: grid;
@@ -194,5 +234,6 @@
 // Lines its box up with the rows' checkboxes.
 .ep-manage-menu__select-all {
   --ep-checkbox-size: var(--ep-manage-menu-check-size);
-  padding-inline-start: var(--ep-manage-menu-option-padding-inline-start);
+  margin-inline-start: var(--ep-manage-menu-check-inset);
+  padding-inline-start: calc(var(--ep-manage-menu-option-padding-inline-start) + var(--border-width--hairline));
 }

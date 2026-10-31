@@ -230,7 +230,7 @@
 <template>
   <div
     ref="root"
-    :class="['ep-manage-menu', { 'ep-manage-menu--disabled': disabled }]"
+    :class="['ep-manage-menu', { [`ep-manage-menu--${size}`]: size !== 'default', 'ep-manage-menu--disabled': disabled }]"
   >
     <!-- A picker whose every option carries its own actions menu, then the
          selected option's actions -->
