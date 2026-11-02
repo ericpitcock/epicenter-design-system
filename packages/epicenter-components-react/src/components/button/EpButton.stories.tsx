@@ -356,6 +356,9 @@ type LoadingStoryProps = {
   label?: string;
   size?: EpButtonProps['size'];
   classes?: string;
+  enabledIcons?: boolean;
+  iconLeftName?: string;
+  iconRightName?: string;
   loader?: string;
 };
 
@@ -374,6 +377,35 @@ const LoadingTemplate = (args: LoadingStoryProps) => {
 
   const variantClass = args.classes ? variantMapping[args.classes] || '' : '';
   const LoaderComponent = args.loader ? loaderComponents[args.loader] : EpLoaderDots;
+  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
+  const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
+
+  const hasLabel = !!args.label || (!IconLeft && !IconRight);
+
+  // The loader is centered on the whole button, so it can sit in whichever
+  // slot renders first; everything else fades out in place, keeping the
+  // button's width.
+  const loaderSlot = hasLabel ? 'default' : IconLeft ? 'left' : 'right';
+  const loader = isLoading && (
+    <span className="ep-button__async-loader">
+      <LoaderComponent />
+    </span>
+  );
+
+  const iconStyle = {
+    transition: 'opacity var(--duration--slow) ease',
+    ...(isLoading && { opacity: 0 }),
+  };
+
+  const renderIcon = (Icon: ComponentType<any> | null, slot: 'left' | 'right') => {
+    if (!Icon) return undefined;
+    return (
+      <>
+        <Icon style={iconStyle} />
+        {loaderSlot === slot && loader}
+      </>
+    );
+  };
 
   const onClick = () => {
     if (isLoading) return;
@@ -386,17 +418,19 @@ const LoadingTemplate = (args: LoadingStoryProps) => {
       className={variantClass}
       size={args.size}
       aria-disabled={isLoading ? true : undefined}
-      style={isLoading ? { pointerEvents: 'none' } : undefined}
+      iconLeft={renderIcon(IconLeft, 'left')}
+      iconRight={renderIcon(IconRight, 'right')}
+      style={{ position: 'relative', ...(isLoading && { pointerEvents: 'none' }) }}
       onClick={onClick}
     >
-      <span className={`ep-button__async-label${isLoading ? ' ep-button__async-label--loading' : ''}`}>
-        <span className="ep-button__async-text">{args.label}</span>
-        {isLoading && (
-          <span className="ep-button__async-loader">
-            {LoaderComponent && <LoaderComponent />}
+      {hasLabel && (
+        <>
+          <span className={`ep-button__async-label${isLoading ? ' ep-button__async-label--loading' : ''}`}>
+            <span className="ep-button__async-text">{args.label}</span>
           </span>
-        )}
-      </span>
+          {loaderSlot === 'default' && loader}
+        </>
+      )}
     </EpButton>
   );
 };
@@ -407,6 +441,9 @@ export const AsLoading: StoryObj<LoadingStoryProps> = {
     label: 'Submit',
     size: 'large',
     classes: 'Primary',
+    enabledIcons: false,
+    iconLeftName: 'CloudDownload',
+    iconRightName: 'None',
     loader: 'Dots',
   },
   argTypes: {

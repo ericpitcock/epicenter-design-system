@@ -214,22 +214,83 @@ export const AsLoading = args => ({
       }, 2000)
     }
 
-    return { args, isLoading, loaderComponent, onClick }
+    const { iconLeftComponent, iconRightComponent } = useIcons(
+      toRef(args, 'iconLeft'),
+      toRef(args, 'iconRight'),
+    )
+
+    const hasIconLeft = computed(() => args.enabledIcons && args.iconLeft !== 'None')
+    const hasIconRight = computed(() => args.enabledIcons && args.iconRight !== 'None')
+    const hasLabel = computed(() => !!args.label || (!hasIconLeft.value && !hasIconRight.value))
+
+    // The loader is centered on the whole button, so it can sit in whichever
+    // slot renders first; everything else fades out in place, keeping the
+    // button's width.
+    const loaderSlot = computed(() => {
+      if (hasLabel.value) return 'default'
+      return hasIconLeft.value ? 'icon-left' : 'icon-right'
+    })
+    const buttonStyle = computed(() => ({
+      position: 'relative',
+      ...(isLoading.value && { 'pointer-events': 'none' }),
+    }))
+    const iconStyle = computed(() => ({
+      transition: 'opacity var(--duration--slow) ease',
+      ...(isLoading.value && { opacity: 0 }),
+    }))
+
+    return {
+      args,
+      isLoading,
+      loaderComponent,
+      onClick,
+      iconLeftComponent,
+      iconRightComponent,
+      hasIconLeft,
+      hasIconRight,
+      hasLabel,
+      loaderSlot,
+      buttonStyle,
+      iconStyle,
+    }
   },
   template: `
     <ep-button
       :class="args.classes"
       :size="args.size"
       :aria-disabled="isLoading ? 'true' : null"
-      :style="isLoading ? { 'pointer-events': 'none' } : undefined"
+      :style="buttonStyle"
       @click="onClick"
     >
-      <span :class="['ep-button__async-label', { 'ep-button__async-label--loading': isLoading }]">
-        <span class="ep-button__async-text">{{ args.label }}</span>
-        <span v-if="isLoading" class="ep-button__async-loader">
+      <template
+        v-if="hasIconLeft"
+        #icon-left
+      >
+        <component :is="iconLeftComponent" :style="iconStyle" />
+        <span v-if="isLoading && loaderSlot === 'icon-left'" class="ep-button__async-loader">
           <component :is="loaderComponent" />
         </span>
-      </span>
+      </template>
+      <template
+        v-if="hasLabel"
+        #default
+      >
+        <span :class="['ep-button__async-label', { 'ep-button__async-label--loading': isLoading }]">
+          <span class="ep-button__async-text">{{ args.label }}</span>
+        </span>
+        <span v-if="isLoading && loaderSlot === 'default'" class="ep-button__async-loader">
+          <component :is="loaderComponent" />
+        </span>
+      </template>
+      <template
+        v-if="hasIconRight"
+        #icon-right
+      >
+        <component :is="iconRightComponent" :style="iconStyle" />
+        <span v-if="isLoading && loaderSlot === 'icon-right'" class="ep-button__async-loader">
+          <component :is="loaderComponent" />
+        </span>
+      </template>
     </ep-button>
   `
 })
@@ -240,7 +301,7 @@ AsLoading.args = {
   disabled: false,
   classes: 'Primary',
   enabledIcons: false,
-  iconLeft: 'None',
+  iconLeft: 'CloudDownload',
   iconRight: 'None',
   borderRadius: '0.3rem',
   loader: 'Dots',
