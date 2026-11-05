@@ -111,8 +111,10 @@
   // Everything on it takes the hover's text color: the name, the check, the ⋯,
   // and a checked box, which would otherwise be primary on primary. The ⋯'s
   // own menu is inside the row too, so only the row's own parts are named.
-  &:hover:not(:has(.ep-manage-menu__option--disabled)),
-  &:has(.ep-manage-menu__more[aria-expanded='true']) {
+  // That menu being inside the row also means hovering its items hovers the
+  // row, so the row gives its hover up while the pointer is in the menu.
+  &:hover:not(:has(.ep-manage-menu__option--disabled)):not(:has(.ep-dropdown__container:hover)),
+  &:has(.ep-manage-menu__more[aria-expanded='true']):not(:has(.ep-dropdown__container:hover)) {
     --ep-manage-menu-check-text-color: var(--ep-manage-menu-panel-hover-text-color);
     background: var(--ep-manage-menu-panel-hover-bg-color);
 
@@ -186,7 +188,7 @@
 
   // Hovering an unselected option's row previews its check, quieter than the
   // real one.
-  .ep-manage-menu__row:hover &--hidden {
+  .ep-manage-menu__row:hover:not(:has(.ep-dropdown__container:hover)) &--hidden {
     --ep-icon-text-color: var(--ep-manage-menu-check-hover-text-color);
     visibility: visible;
   }
