@@ -23,13 +23,24 @@ export const useInView = (
 
   onMounted(() => {
     if (inView.value || !target.value) return
+    // `rootMargin` only grows the viewport. A target inside a scroll container
+    // (an app shell that scrolls a content pane, not the page) is clipped at
+    // that container's edge first, so the margin never reaches it.
+    // `scrollMargin` grows every scroll container by the same amount; browsers
+    // without it ignore it and load once the target is on screen. TypeScript's
+    // DOM types don't know the option yet, hence the widened type.
+    const options: IntersectionObserverInit & { scrollMargin?: string } = {
+      rootMargin,
+      scrollMargin: rootMargin,
+      threshold,
+    }
     observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return
         inView.value = true
         observer?.disconnect()
       },
-      { rootMargin, threshold },
+      options,
     )
     observer.observe(target.value)
   })

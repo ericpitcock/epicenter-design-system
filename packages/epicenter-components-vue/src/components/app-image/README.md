@@ -49,7 +49,11 @@ fine-tuning compose instead of fighting over one property.
 `loading="visible"` holds the request back until the image's box is within
 `rootMargin` of the viewport (default `0px 0px 50% 0px`, half a viewport
 below), then loads it eagerly. Native `loading="lazy"` starts at a distance the
-browser fixes (1250–2500px in Chrome); this one is yours. The box keeps its
+browser fixes (1250–2500px in Chrome); this one is yours. The margin also
+applies to any scroll container between the image and the viewport (through
+the observer's `scrollMargin`), so it holds in an app shell that scrolls a
+content pane rather than the page. Browsers without `scrollMargin` load the
+image once it's on screen. The box keeps its
 `aspect-ratio` the whole time, so nothing moves when the image arrives.
 
 ```vue
