@@ -21,6 +21,10 @@
   --ep-app-image-inset: 0;
   --ep-app-image-overlay-z-index: var(--z-index--overlap);
 
+  // Fills the box until the image has loaded. Transparent by default; a site
+  // sets it to its surface color. A flat fill, not a shimmer.
+  --ep-app-image-placeholder-bg-color: transparent;
+
   position: relative;
   // `clip`, never `hidden` — `hidden` creates a scroll container that a stray
   // focus/scrollIntoView can scroll, silently displacing the image, and it
@@ -34,6 +38,10 @@
   // with translateZ(0)/will-change (forces a raster layer) or clip-path (clips
   // box-shadow and focus outlines).
   isolation: isolate;
+
+  &[data-state='loading'] {
+    background: var(--ep-app-image-placeholder-bg-color);
+  }
 
   &[data-state='loaded'] .ep-app-image__img {
     opacity: 1;

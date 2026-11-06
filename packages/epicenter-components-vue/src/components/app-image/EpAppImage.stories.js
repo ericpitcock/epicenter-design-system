@@ -59,8 +59,17 @@ export default {
       description: 'Intrinsic height hint; sizes the image in free mode',
     },
     loading: {
-      options: ['lazy', 'eager'],
+      options: ['lazy', 'eager', 'visible'],
       control: 'inline-radio',
+      description: 'visible: no request until within rootMargin of the viewport',
+    },
+    rootMargin: {
+      control: 'text',
+      description: 'visible only. How far outside the viewport to start loading',
+    },
+    threshold: {
+      control: 'number',
+      description: 'visible only. Share of the box that must be inside the margin',
     },
     fetchPriority: {
       options: ['auto', 'high', 'low'],
@@ -193,6 +202,32 @@ FreeMode.args = {
   anchor: 'bottom right',
   inset: { bottom: '-10%', right: '20px' },
   zoom: 0.4,
+}
+
+// A tall spacer above the image, so it starts well below the fold: scroll down
+// and watch the Network panel — nothing is requested until it is half a
+// viewport away. The placeholder fill shows until the image has loaded.
+export const LoadWhenVisible = (args) => ({
+  components: { EpAppImage },
+  setup() {
+    return { args }
+  },
+  template: `
+    <div style="width: 500px; max-width: 100%; margin: 0 auto;">
+      <p style="height: 250vh;">Scroll down ↓</p>
+      <EpAppImage
+        v-bind="args"
+        style="--ep-app-image-placeholder-bg-color: var(--interface-surface, #eee)"
+      />
+    </div>
+  `,
+})
+LoadWhenVisible.args = {
+  ...Default.args,
+  loading: 'visible',
+  rootMargin: '0px 0px 50% 0px',
+  threshold: 0,
+  fadeDuration: 400,
 }
 
 const formatInset = (inset) => {

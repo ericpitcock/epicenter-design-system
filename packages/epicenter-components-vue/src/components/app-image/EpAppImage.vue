@@ -3,6 +3,7 @@
   import type { ImgHTMLAttributes } from 'vue'
 
   import { useImageLoad } from '../../composables/useImageLoad'
+  import { useInView } from '../../composables/useInView'
   import type { CssLength, EpAppImageProps, ImageAnchor } from '../../types/image'
 
   const {
@@ -13,6 +14,8 @@
     width,
     height,
     loading = 'lazy',
+    rootMargin = '0px 0px 50% 0px',
+    threshold = 0,
     fetchPriority = 'auto',
     decoding = 'async',
     crossorigin,
@@ -46,6 +49,15 @@
   defineOptions({ name: 'EpAppImage', inheritAttrs: false })
 
   const imgEl = useTemplateRef<HTMLImageElement>('imgEl')
+  const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
+
+  // `visible`: no src until the box is near the viewport. The root keeps its
+  // aspect-ratio box meanwhile, so the layout doesn't move when it arrives.
+  const released = useInView(rootEl, {
+    rootMargin,
+    threshold,
+    enabled: loading === 'visible',
+  })
 
   const {
     state,
@@ -147,6 +159,8 @@
   // intrinsic size yet), so without explicit width/height lazy can never
   // fire — fall back to eager instead of never loading.
   const resolvedLoading = computed(() => {
+    // Released only once it's near the viewport, so fetch straight away.
+    if (loading === 'visible') return 'eager'
     if (loading === 'lazy' && mode === 'free' && (width == null || height == null)) {
       return 'eager'
     }
@@ -198,6 +212,7 @@
 <template>
   <div
     v-bind="$attrs"
+    ref="rootEl"
     class="ep-app-image"
     :data-state="state"
     :style="rootStyle"
@@ -212,9 +227,9 @@
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :src="src"
-      :srcset="srcset"
-      :sizes="srcset ? sizes : undefined"
+      :src="released ? src : undefined"
+      :srcset="released ? srcset : undefined"
+      :sizes="released && srcset ? sizes : undefined"
       :alt.attr="resolvedAlt"
       :width="width"
       :height="height"

@@ -40,7 +40,16 @@ export interface BaseProps {
   height?: number
 
   // --- loading ---
-  loading?: 'lazy' | 'eager'
+  /**
+   * `visible` holds the request back until the image is within `rootMargin`
+   * of the viewport, then loads it eagerly — a distance you choose, where
+   * native `lazy` starts 1250px+ out.
+   */
+  loading?: 'lazy' | 'eager' | 'visible'
+  /** `visible` only. How far outside the viewport to start loading. */
+  rootMargin?: string
+  /** `visible` only. How much of the box must be inside that margin. */
+  threshold?: number
   fetchPriority?: 'high' | 'low' | 'auto'
   decoding?: 'async' | 'sync' | 'auto'
   crossorigin?: 'anonymous' | 'use-credentials'

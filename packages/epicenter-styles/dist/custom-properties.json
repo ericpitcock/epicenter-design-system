@@ -2767,6 +2767,14 @@
           "property": "z-index"
         },
         {
+          "name": "--ep-app-image-placeholder-bg-color",
+          "default": "transparent",
+          "group": "surface",
+          "part": "placeholder",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
           "name": "--ep-app-image-scale",
           "default": "1",
           "group": "effect",

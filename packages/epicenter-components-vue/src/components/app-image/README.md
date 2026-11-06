@@ -3,7 +3,8 @@
 A single production-grade image component: perfect boring cases (lazy loading,
 decode-gated fade-in, enforced alt text, aspect-ratio-reserved layout) plus a
 small set of positioning primitives (`mode`, `anchor`, `inset`, offsets, and a
-programmatic `zoom` model). No placeholders, no pointer handling, no runtime
+programmatic `zoom` model). A flat placeholder fill and an in-view loading
+mode, but no skeletons or shimmers, no pointer handling, and no runtime
 dependencies beyond Vue.
 
 ## `fit` mode (default)
@@ -42,6 +43,32 @@ including negatives and percentages.
 
 `offsetX`/`offsetY` apply as a `translate` in **both** modes, so anchoring and
 fine-tuning compose instead of fighting over one property.
+
+## Loading when visible
+
+`loading="visible"` holds the request back until the image's box is within
+`rootMargin` of the viewport (default `0px 0px 50% 0px`, half a viewport
+below), then loads it eagerly. Native `loading="lazy"` starts at a distance the
+browser fixes (1250–2500px in Chrome); this one is yours. The box keeps its
+`aspect-ratio` the whole time, so nothing moves when the image arrives.
+
+```vue
+<EpAppImage
+  src="/photo.jpg"
+  srcset="/photo-480.jpg 480w, /photo.jpg 1600w"
+  sizes="(min-width: 1024px) 33vw, 100vw"
+  aspect-ratio="3/2"
+  loading="visible"
+  root-margin="0px 0px 100% 0px"
+  alt="…"
+/>
+```
+
+Give `sizes` real values with `visible`: `sizes="auto"` only works with native
+`loading="lazy"`, so the browser would otherwise assume `100vw`.
+
+Until it loads, the box is filled with `--ep-app-image-placeholder-bg-color`
+(transparent unless you set it), whatever the loading mode.
 
 Note on lazy loading in `free` mode: before the image loads it has a zero-area
 box, which native `loading="lazy"` never intersects — so without `width` and
@@ -91,6 +118,7 @@ style, so treat the prop as their API; the rest are free to override in CSS.
 | `--image-object-position` | `anchor` (`fit` mode) | `object-position` |
 | `--image-object-fit` | `fit` prop (`fit` mode) | `object-fit` |
 | `--image-inset` | desugared `anchor`/`inset` (`free` mode) | `<img>` `inset` |
+| `--ep-app-image-placeholder-bg-color` | `transparent` | container `background` while `data-state="loading"` |
 
 ## Implementation notes (do not "simplify" these away)
 
@@ -109,6 +137,12 @@ style, so treat the prop as their API; the rest are free to override in CSS.
 - No `<picture>`: art-directed sources carry differing aspect ratios, which
   contradicts the required single `aspectRatio`. If ever needed, `<picture>`
   wraps the existing `<img>` as a direct child — a non-breaking v2 addition.
-- No placeholders, no `IntersectionObserver`, no gesture handling, no
-  `figure`/`figcaption`, no variant/shadow/rounded props — deliberate; most are
-  two lines of consumer CSS against the custom properties above.
+- One `IntersectionObserver`, and only for `loading="visible"`: native lazy
+  loading's distance can't be configured, and every consumer that wanted a
+  tighter one was wrapping the component in its own observer and a `v-if`.
+  Observing the root (not the `<img>`) is deliberate — the root holds the
+  aspect-ratio box, so it has area before anything loads.
+- No skeletons or shimmers (only the flat `--ep-app-image-placeholder-bg-color`
+  fill), no gesture handling, no `figure`/`figcaption`, no
+  variant/shadow/rounded props — deliberate; most are two lines of consumer
+  CSS against the custom properties above.
