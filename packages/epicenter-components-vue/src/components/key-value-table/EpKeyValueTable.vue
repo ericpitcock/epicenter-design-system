@@ -65,7 +65,7 @@
           :key="key"
         >
           <td
-            class="text--subtle"
+            class="text-color--subtle"
             :style="{ width: keyColumnWidth }"
           >
             {{ key }}

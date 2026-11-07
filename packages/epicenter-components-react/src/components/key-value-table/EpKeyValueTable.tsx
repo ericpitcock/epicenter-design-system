@@ -67,7 +67,7 @@ export const EpKeyValueTable: React.FC<EpKeyValueTableProps> = ({
               {Object.entries(section.data).map(([key, value]) => (
                 <tr key={key}>
                   <td
-                    className="text--subtle"
+                    className="text-color--subtle"
                     style={{ width: keyColumnWidth }}
                   >
                     {key}

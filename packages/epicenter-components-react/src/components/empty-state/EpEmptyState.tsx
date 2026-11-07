@@ -55,7 +55,7 @@ export const EpEmptyState: React.FC<EpEmptyStateProps> = ({
       <div className="ep-empty-state__body">
         {children}
         {subtext && (
-          <div className="text--subtle font-size--small">
+          <div className="text-color--subtle font-size--small">
             {subtext}
           </div>
         )}
