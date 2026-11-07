@@ -1,0 +1,48 @@
+// Shared bits of scene layout. Unscoped on purpose, like every other style in
+// the library, but every class is micro- prefixed so nothing leaks onto the
+// component stories that share the iframe.
+.micro-scene {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.6rem;
+    gap: 1.2rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-variation-settings: var(--font-weight--semi-bold);
+    }
+  }
+
+  &__strong {
+    font-variation-settings: var(--font-weight--medium);
+  }
+
+  &__muted {
+    color: var(--text-color--subtle);
+    font-size: 1.2rem;
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+}
+
+// Entry animations shared by several scenes
+@keyframes micro-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.2rem;
+  }
+}
+
+@keyframes micro-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
