@@ -66,8 +66,9 @@
   &--free {
     position: absolute;
     // Free mode sizes from the intrinsic or width/height attribute size —
-    // defeat global `img { max-width: 100% }` resets.
+    // defeat global `img { max-width/max-height: 100% }` resets.
     max-width: none;
+    max-height: none;
     inset: var(--ep-app-image-inset);
   }
 }

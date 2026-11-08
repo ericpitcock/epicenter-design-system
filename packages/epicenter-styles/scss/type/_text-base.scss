@@ -1,3 +1,10 @@
+// The reset unsets the browser's placeholder color; give unstyled inputs a
+// token default instead of full text color. Components may override.
+::placeholder {
+  color: var(--text-color--subtle);
+  opacity: 1;
+}
+
 body {
   color: var(--text-color);
   font-size: var(--font-size--default);

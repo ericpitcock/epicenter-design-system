@@ -27,6 +27,8 @@
 }
 // Moved out of EpCodeView.vue's scoped block.
 .ep-code-view pre {
+  // The reset reverts `pre` to browser styles, which include `margin: 1em 0`.
+  margin: 0;
   font-family: var(--ep-code-view-font-family);
   white-space: pre;
 
