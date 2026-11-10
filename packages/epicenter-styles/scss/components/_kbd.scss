@@ -1,0 +1,44 @@
+// A key cap, or a row of them for a combination: <kbd class="ep-kbd"> holding
+// one <kbd class="ep-kbd__key"> per key, the nesting HTML uses for "press
+// these together".
+.ep-kbd {
+  --ep-kbd-gap: var(--space--1);
+  --ep-kbd-padding: 0.1rem var(--space--1);
+  --ep-kbd-min-width: 1.8rem;
+  --ep-kbd-bg-color: transparent;
+  --ep-kbd-border-width: var(--border-width--hairline);
+  --ep-kbd-border-style: solid;
+  --ep-kbd-border-color: var(--border-color);
+  --ep-kbd-border-radius: var(--border-radius--default);
+  --ep-kbd-text-color: inherit;
+  --ep-kbd-font-family: var(--font-family);
+  --ep-kbd-font-size: var(--font-size--tiny);
+  --ep-kbd-font-variation-settings: var(--font-weight--semi-bold);
+  --ep-kbd-letter-spacing: 0.03em;
+  --ep-kbd-text-transform: uppercase;
+
+  display: inline-flex;
+  align-items: center;
+  color: var(--ep-kbd-text-color);
+  font-family: var(--ep-kbd-font-family);
+  gap: var(--ep-kbd-gap);
+  white-space: nowrap;
+}
+
+.ep-kbd__key {
+  display: inline-flex;
+  min-width: var(--ep-kbd-min-width);
+  justify-content: center;
+  padding: var(--ep-kbd-padding);
+  border-width: var(--ep-kbd-border-width);
+  border-style: var(--ep-kbd-border-style);
+  border-color: var(--ep-kbd-border-color);
+  border-radius: var(--ep-kbd-border-radius);
+  background: var(--ep-kbd-bg-color);
+  font-family: inherit;
+  font-size: var(--ep-kbd-font-size);
+  font-variation-settings: var(--ep-kbd-font-variation-settings);
+  letter-spacing: var(--ep-kbd-letter-spacing);
+  line-height: normal;
+  text-transform: var(--ep-kbd-text-transform);
+}

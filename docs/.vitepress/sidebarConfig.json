@@ -54,6 +54,14 @@
       "link": "/components/EpColorRandomizer"
     },
     {
+      "text": "EpCommand",
+      "link": "/components/EpCommand"
+    },
+    {
+      "text": "EpCommandDialog",
+      "link": "/components/EpCommandDialog"
+    },
+    {
       "text": "EpContainer",
       "link": "/components/EpContainer"
     },
@@ -126,6 +134,10 @@
       "link": "/components/EpItemCount"
     },
     {
+      "text": "EpKbd",
+      "link": "/components/EpKbd"
+    },
+    {
       "text": "EpKeyValueTable",
       "link": "/components/EpKeyValueTable"
     },
@@ -176,6 +188,10 @@
     {
       "text": "EpLoadingState",
       "link": "/components/EpLoadingState"
+    },
+    {
+      "text": "EpManageMenu",
+      "link": "/components/EpManageMenu"
     },
     {
       "text": "EpMap",

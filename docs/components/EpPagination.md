@@ -65,7 +65,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 <script setup lang="ts">
   import ArrowLeft01 from '@ericpitcock/epicenter-icons-vue/ArrowLeft01'
   import ArrowRight01 from '@ericpitcock/epicenter-icons-vue/ArrowRight01'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import type { SelectOption } from '../../types'
   import EpButton from '../button/EpButton.vue'
@@ -107,6 +107,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }>()
 
   defineOptions({ name: 'EpPagination' })
+
+  // Unique per instance: a fixed id collided when a page had two paginations
+  const resultsPerPageId = `${useId()}-results-per-page`
 
   const localResultsPerPage = ref<string | number>(resultsPerPage ?? 10)
 
@@ -174,7 +177,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           <div style="--ep-input-styler-width: fit-content;">
             <ep-select
               v-model="localResultsPerPage"
-              select-id="resultsPerPage"
+              :select-id="resultsPerPageId"
               :options="resultsPerPageOptions"
               placeholder=""
               @update:model-value="onResultsPerPageChange"

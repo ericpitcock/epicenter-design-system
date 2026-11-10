@@ -148,6 +148,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-button-height` | `var(--control-height--default)` | — |
 | `--ep-button-icon-height` | `70%` | — |
 | `--ep-button-icon-max-height` | `2.4rem` | — |
+| `--ep-button-max-width` | `max-content` | — |
 
 ## Component Code
 
@@ -230,6 +231,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 .ep-button {
   // Box
   --ep-button-height: var(--control-height--default);
+  --ep-button-max-width: max-content;
   --ep-button-gap: 0.6rem;
 
   // A button's inline padding depends on what sits at each edge: an icon sits
@@ -275,7 +277,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-button-label-text-align: left;
 
   display: inline-flex;
-  max-width: max-content;
+  max-width: var(--ep-button-max-width);
   height: var(--ep-button-height);
   flex-shrink: 0;
   align-items: center;

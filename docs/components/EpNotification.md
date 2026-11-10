@@ -99,6 +99,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   defineOptions({ name: 'EpNotification' })
 
   const dismissNotification = (): void => { emit('dismiss') }
+
+  // Called once here, not in the template: each render made a new one whose
+  // interval was never stopped, and its own tick caused the next render.
+  const timeAgo = useTimeAgo(() => timestamp)
 </script>
 
 <template>
@@ -110,7 +114,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           {{ message }}
         </p>
         <p class="ep-notification__message__timestamp">
-          {{ useTimeAgo(timestamp) }}
+          {{ timeAgo }}
         </p>
       </div>
       <ep-button

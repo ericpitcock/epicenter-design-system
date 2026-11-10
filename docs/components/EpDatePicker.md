@@ -192,12 +192,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }))
   const flatpickrConfigSignature = computed(() => `${mode}::${dateFormat}::${enableCloseOnSelect}::${positionX}::${positionY}`)
   const previousConfigSignature = ref('')
+  let unmounted = false
 
   const initFlatpickr = async (): Promise<void> => {
     if (!datePickerInput.value) return
 
     if (!flatpickrInstance) {
       const { default: Flatpickr } = await import('flatpickr')
+      // While flatpickr loaded the picker may have unmounted, or another init
+      // may have finished first
+      if (unmounted || flatpickrInstance || !datePickerInput.value) return
+
       flatpickrInstance = new (Flatpickr as any)(datePickerInput.value.$el as HTMLElement, {
         closeOnSelect: enableCloseOnSelect,
         dateFormat: dateFormat,
@@ -240,6 +245,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   onBeforeUnmount(() => {
+    unmounted = true
     if (flatpickrInstance) {
       flatpickrInstance.destroy()
       flatpickrInstance = null

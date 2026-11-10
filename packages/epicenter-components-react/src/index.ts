@@ -62,6 +62,9 @@ export { EpBreadcrumbs } from './components/breadcrumbs/EpBreadcrumbs';
 export { EpPagination } from './components/pagination/EpPagination';
 
 // Command Palette
+export { EpCommand } from './components/command/EpCommand';
+export { EpCommandDialog } from './components/command/EpCommandDialog';
+export { EpKbd } from './components/kbd/EpKbd';
 export { Kmd } from './components/command-palette/Kmd';
 
 // Menu
@@ -154,6 +157,25 @@ export type { EpTooltipProps } from './components/tooltip/EpTooltip';
 export type { EpNotificationProps } from './components/notification/EpNotification';
 export type { EpNotificationsProps } from './components/notification/EpNotifications';
 export type { EpOverlayProps } from './components/overlay/EpOverlay';
+export type {
+  EpCommandContext,
+  EpCommandFilter,
+  EpCommandGroup,
+  EpCommandHandle,
+  EpCommandItem,
+  EpCommandItemKind,
+  EpCommandProps,
+  EpCommandRange,
+  EpCommandRecentsOptions,
+  EpCommandRenderItemProps,
+  EpCommandScope,
+  EpCommandSearch,
+  EpCommandSearchOptions,
+  EpCommandSegment,
+  EpCommandViewAction,
+} from './components/command/EpCommand';
+export type { EpCommandDialogHandle, EpCommandDialogProps } from './components/command/EpCommandDialog';
+export type { EpKbdProps } from './components/kbd/EpKbd';
 export type { EpDropdownProps } from './components/dropdown/EpDropdown';
 export type { EpDropdownTriggerElementProps, EpDropdownTriggerProps, EpDropdownTriggerRenderProps } from './components/dropdown/EpDropdown';
 export type { EpDropdownContentProps } from './components/dropdown/EpDropdown';

@@ -13,6 +13,8 @@
 @use './checkbox';
 @use './checkbox-filter';
 @use './code-view';
+@use './command';
+@use './command-dialog';
 @use './container';
 @use './contextual-lookup';
 @use './date-picker';
@@ -27,6 +29,7 @@
 @use './inline-edit';
 @use './input';
 @use './input-styler';
+@use './kbd';
 @use './key-value-table';
 @use './loader';
 @use './loading-state';

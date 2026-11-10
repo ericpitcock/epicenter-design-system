@@ -4258,6 +4258,628 @@
       ]
     },
     {
+      "block": "command",
+      "class": ".ep-command",
+      "file": "packages/epicenter-styles/scss/components/_command.scss",
+      "properties": [
+        {
+          "name": "--ep-command-action-border-radius",
+          "default": "var(--border-radius--default)",
+          "group": "border",
+          "part": "action",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-command-action-disabled-text-color",
+          "default": "var(--text-color--disabled)",
+          "group": "text",
+          "part": "action",
+          "state": "disabled",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-action-hover-bg-color",
+          "default": "var(--interface-surface--accent)",
+          "group": "surface",
+          "part": "action",
+          "state": "hover",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-action-hover-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "action",
+          "state": "hover",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-action-padding",
+          "default": "var(--space--1) var(--space--2)",
+          "group": "spacing",
+          "part": "action",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-command-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-command-border-style",
+          "default": "solid",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-style"
+        },
+        {
+          "name": "--ep-command-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-command-chip-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "chip",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-command-chip-border-radius",
+          "default": "var(--border-radius--full)",
+          "group": "border",
+          "part": "chip",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-command-chip-padding",
+          "default": "var(--space--1) 1rem",
+          "group": "spacing",
+          "part": "chip",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-chip-selected-bg-color",
+          "default": "var(--interface-surface--accent)",
+          "group": "surface",
+          "part": "chip",
+          "state": "selected",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-chip-selected-border-color",
+          "default": "var(--border-color--lighter)",
+          "group": "border",
+          "part": "chip",
+          "state": "selected",
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-command-chip-selected-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "chip",
+          "state": "selected",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-clear-size",
+          "default": "6rem",
+          "group": "box",
+          "part": "clear",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-command-font-size",
+          "default": "var(--font-size--body)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-footer-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "footer",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-footer-font-variation-settings",
+          "default": "var(--font-weight--medium)",
+          "group": "text",
+          "part": "footer",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-command-footer-gap",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "footer",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-command-footer-icon-size",
+          "default": "1.6rem",
+          "group": "box",
+          "part": "footer-icon",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-command-footer-padding",
+          "default": "1rem var(--space--6)",
+          "group": "spacing",
+          "part": "footer",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-footer-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "footer",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-group-gap",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "group",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-command-group-label-font-size",
+          "default": "var(--font-size--xsmall)",
+          "group": "text",
+          "part": "group-label",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-group-label-font-variation-settings",
+          "default": "var(--font-weight--medium)",
+          "group": "text",
+          "part": "group-label",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-command-group-label-padding",
+          "default": "var(--space--2) 1.8rem var(--space--1)",
+          "group": "spacing",
+          "part": "group-label",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-group-label-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "group-label",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-header-gap",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "header",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-command-header-height",
+          "default": "6rem",
+          "group": "box",
+          "part": "header",
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-command-input-caret-color",
+          "default": "var(--primary-color)",
+          "group": "text",
+          "part": "input",
+          "state": null,
+          "property": "caret-color"
+        },
+        {
+          "name": "--ep-command-input-font-size",
+          "default": "var(--font-size--body)",
+          "group": "text",
+          "part": "input",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-item-bg-color",
+          "default": "transparent",
+          "group": "surface",
+          "part": "item",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-item-border-color",
+          "default": "transparent",
+          "group": "border",
+          "part": "item",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-command-item-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": "item",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-command-item-description-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": "item-description",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-item-description-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "item-description",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-item-disabled-text-color",
+          "default": "var(--text-color--disabled)",
+          "group": "text",
+          "part": "item",
+          "state": "disabled",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-item-gap",
+          "default": "var(--space--3)",
+          "group": "spacing",
+          "part": "item",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-command-item-icon-size",
+          "default": "1.8rem",
+          "group": "box",
+          "part": "item-icon",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-command-item-meta-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "item-meta",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-item-meta-font-variation-settings",
+          "default": "var(--font-weight--medium)",
+          "group": "text",
+          "part": "item-meta",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-command-item-meta-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "item-meta",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-item-padding-block",
+          "default": "var(--space--3)",
+          "group": "spacing",
+          "part": "item",
+          "state": null,
+          "property": "padding-block"
+        },
+        {
+          "name": "--ep-command-item-padding-inline",
+          "default": "1.8rem",
+          "group": "spacing",
+          "part": "item",
+          "state": null,
+          "property": "padding-inline"
+        },
+        {
+          "name": "--ep-command-item-selected-bg-color",
+          "default": "var(--interface-foreground--accent)",
+          "group": "surface",
+          "part": "item",
+          "state": "selected",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-item-selected-border-color",
+          "default": "var(--border-color--lighter)",
+          "group": "border",
+          "part": "item",
+          "state": "selected",
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-command-item-selected-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "item",
+          "state": "selected",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-item-text-color",
+          "default": "inherit",
+          "group": "text",
+          "part": "item",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-list-max-height",
+          "default": "50dvh",
+          "group": "box",
+          "part": "list",
+          "state": null,
+          "property": "max-height"
+        },
+        {
+          "name": "--ep-command-list-padding",
+          "default": "1rem",
+          "group": "spacing",
+          "part": "list",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-loader-size",
+          "default": "1.6rem",
+          "group": "box",
+          "part": "loader",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-command-loader-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "loader",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-match-font-variation-settings",
+          "default": "var(--font-weight--bold)",
+          "group": "text",
+          "part": "match",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-command-match-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "match",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-max-height",
+          "default": "none",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-height"
+        },
+        {
+          "name": "--ep-command-placeholder-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "placeholder",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-shadow",
+          "default": "var(--shadow--modal)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "shadow"
+        },
+        {
+          "name": "--ep-command-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-title-font-variation-settings",
+          "default": "var(--font-weight--semi-bold)",
+          "group": "text",
+          "part": "title",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-command-token-bg-color",
+          "default": "var(--interface-surface--accent)",
+          "group": "surface",
+          "part": "token",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-token-border-radius",
+          "default": "var(--border-radius--full)",
+          "group": "border",
+          "part": "token",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-command-token-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "token",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-command-token-padding",
+          "default": "var(--space--1) var(--space--2)",
+          "group": "spacing",
+          "part": "token",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-token-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "token",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-command-view-max-height",
+          "default": "60dvh",
+          "group": "box",
+          "part": "view",
+          "state": null,
+          "property": "max-height"
+        },
+        {
+          "name": "--ep-command-view-min-height",
+          "default": "24rem",
+          "group": "box",
+          "part": "view",
+          "state": null,
+          "property": "min-height"
+        },
+        {
+          "name": "--ep-command-view-padding",
+          "default": "var(--space--5) var(--space--6) var(--space--6)",
+          "group": "spacing",
+          "part": "view",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-width",
+          "default": "clamp(min(40rem, 100% - 3.2rem), 60%, 80rem)",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "width"
+        }
+      ]
+    },
+    {
+      "block": "command-dialog",
+      "class": ".ep-command-dialog",
+      "file": "packages/epicenter-styles/scss/components/_command-dialog.scss",
+      "properties": [
+        {
+          "name": "--ep-command-dialog-backdrop-bg-color",
+          "default": "var(--overlay-color)",
+          "group": "surface",
+          "part": "backdrop",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-command-dialog-duration",
+          "default": "var(--duration--fast)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "duration"
+        },
+        {
+          "name": "--ep-command-dialog-offset",
+          "default": "25dvh",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "offset"
+        },
+        {
+          "name": "--ep-command-dialog-padding",
+          "default": "var(--space--4)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-command-dialog-scale",
+          "default": "0.98",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "scale"
+        },
+        {
+          "name": "--ep-command-dialog-timing-function",
+          "default": "var(--ease--out)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "timing-function"
+        }
+      ]
+    },
+    {
       "block": "container",
       "class": ".ep-container",
       "file": "packages/epicenter-styles/scss/components/_container.scss",
@@ -5902,6 +6524,125 @@
           "part": null,
           "state": null,
           "property": "width"
+        }
+      ]
+    },
+    {
+      "block": "kbd",
+      "class": ".ep-kbd",
+      "file": "packages/epicenter-styles/scss/components/_kbd.scss",
+      "properties": [
+        {
+          "name": "--ep-kbd-bg-color",
+          "default": "transparent",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-kbd-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-kbd-border-radius",
+          "default": "var(--border-radius--default)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-kbd-border-style",
+          "default": "solid",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-style"
+        },
+        {
+          "name": "--ep-kbd-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-kbd-font-family",
+          "default": "var(--font-family)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-family"
+        },
+        {
+          "name": "--ep-kbd-font-size",
+          "default": "var(--font-size--tiny)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-kbd-font-variation-settings",
+          "default": "var(--font-weight--semi-bold)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-kbd-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-kbd-letter-spacing",
+          "default": "0.03em",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "letter-spacing"
+        },
+        {
+          "name": "--ep-kbd-min-width",
+          "default": "1.8rem",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "min-width"
+        },
+        {
+          "name": "--ep-kbd-padding",
+          "default": "0.1rem var(--space--1)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-kbd-text-color",
+          "default": "inherit",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-kbd-text-transform",
+          "default": "uppercase",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-transform"
         }
       ]
     },

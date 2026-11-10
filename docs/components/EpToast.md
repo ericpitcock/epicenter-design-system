@@ -142,6 +142,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   let timer: ReturnType<typeof setTimeout> | undefined
   let remaining = 0
   let startedAt = 0
+  let hovered = false
+  let focused = false
 
   const clearTimer = (): void => {
     clearTimeout(timer)
@@ -169,6 +171,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
         startTimer(duration)
       } else {
         clearTimer()
+        hovered = false
+        focused = false
       }
     },
     { immediate: true }
@@ -190,6 +194,32 @@ defaults on its root class, and a declaration on the element beats an inherited 
     startTimer(Math.max(remaining, 1000))
   }
 
+  // Hover and focus are tracked apart so that the pointer leaving does not
+  // restart the clock while focus is still inside, and the reverse.
+  const onPointerEnter = (): void => {
+    hovered = true
+    onPause()
+  }
+
+  const onPointerLeave = (): void => {
+    hovered = false
+    if (!focused) onResume()
+  }
+
+  const onFocusIn = (): void => {
+    focused = true
+    onPause()
+  }
+
+  const onFocusOut = (event: FocusEvent): void => {
+    const toast = event.currentTarget as HTMLElement
+    // Focus moving between the toast's own buttons is still inside it
+    if (toast.contains(event.relatedTarget as Node | null)) return
+
+    focused = false
+    if (!hovered) onResume()
+  }
+
   onBeforeUnmount(clearTimer)
 </script>
 
@@ -204,10 +234,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
       role="status"
       aria-live="polite"
       :aria-label="ariaLabel"
-      @pointerenter="onPause"
-      @pointerleave="onResume"
-      @focusin="onPause"
-      @focusout="onResume"
+      @pointerenter="onPointerEnter"
+      @pointerleave="onPointerLeave"
+      @focusin="onFocusIn"
+      @focusout="onFocusOut"
     >
       <header
         v-if="$slots.header || dismissible"

@@ -109,7 +109,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <slot />
       <div
         v-if="$slots.subtext"
-        class="text--subtle font-size--small"
+        class="text-color--subtle font-size--small"
       >
         <!-- @slot Additional descriptive text or instructions -->
         <slot name="subtext" />

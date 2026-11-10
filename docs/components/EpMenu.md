@@ -312,6 +312,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
     --ep-button-hover-bg-color: var(--ep-menu-item-hover-bg-color);
     --ep-button-hover-border-color: var(--ep-menu-item-hover-border-color);
     --ep-button-hover-text-color: var(--ep-menu-item-hover-text-color);
+    // A disabled item keeps the item's surface: only its text dims. Without
+    // these the button's own disabled fill and border showed through.
+    --ep-button-disabled-bg-color: var(--ep-menu-item-bg-color);
+    --ep-button-disabled-border-color: var(--ep-menu-item-border-color);
 
     width: 100%;
     max-width: 100%;

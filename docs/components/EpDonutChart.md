@@ -87,7 +87,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
-  import { computed, onMounted, ref, useTemplateRef } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
   interface Props {
     animate?: boolean
@@ -130,10 +130,18 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let d3: any = null
+  let unmounted = false
 
   onMounted(async () => {
     d3 = await import('d3')
+    // Unmounted while d3 loaded: there is nothing left to draw into
+    if (unmounted) return
+
     drawChart()
+  })
+
+  onBeforeUnmount(() => {
+    unmounted = true
   })
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

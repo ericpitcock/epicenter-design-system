@@ -66,6 +66,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-app-image-object-position` | `center` | — |
 | `--ep-app-image-overlay-z-index` | `var(--z-index--overlap)` | — |
 
+### Surface
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-app-image-placeholder-bg-color` | `transparent` | — |
+
 ## Component Code
 
 ```vue
@@ -74,6 +80,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   import type { ImgHTMLAttributes } from 'vue'
 
   import { useImageLoad } from '../../composables/useImageLoad'
+  import { useInView } from '../../composables/useInView'
   import type { CssLength, EpAppImageProps, ImageAnchor } from '../../types/image'
 
   const {
@@ -84,6 +91,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
     width,
     height,
     loading = 'lazy',
+    rootMargin = '0px 0px 50% 0px',
+    threshold = 0,
     fetchPriority = 'auto',
     decoding = 'async',
     crossorigin,
@@ -117,6 +126,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
   defineOptions({ name: 'EpAppImage', inheritAttrs: false })
 
   const imgEl = useTemplateRef<HTMLImageElement>('imgEl')
+  const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
+
+  // `visible`: no src until the box is near the viewport. The root keeps its
+  // aspect-ratio box meanwhile, so the layout doesn't move when it arrives.
+  const released = useInView(rootEl, {
+    rootMargin,
+    threshold,
+    enabled: loading === 'visible',
+  })
 
   const {
     state,
@@ -218,6 +236,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // intrinsic size yet), so without explicit width/height lazy can never
   // fire — fall back to eager instead of never loading.
   const resolvedLoading = computed(() => {
+    // Released only once it's near the viewport, so fetch straight away.
+    if (loading === 'visible') return 'eager'
     if (loading === 'lazy' && mode === 'free' && (width == null || height == null)) {
       return 'eager'
     }
@@ -269,6 +289,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 <template>
   <div
     v-bind="$attrs"
+    ref="rootEl"
     class="ep-app-image"
     :data-state="state"
     :style="rootStyle"
@@ -283,9 +304,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :src="src"
-      :srcset="srcset"
-      :sizes="srcset ? sizes : undefined"
+      :src="released ? src : undefined"
+      :srcset="released ? srcset : undefined"
+      :sizes="released && srcset ? sizes : undefined"
       :alt.attr="resolvedAlt"
       :width="width"
       :height="height"
@@ -342,6 +363,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-app-image-inset: 0;
   --ep-app-image-overlay-z-index: var(--z-index--overlap);
 
+  // Fills the box until the image has loaded. Transparent by default; a site
+  // sets it to its surface color. A flat fill, not a shimmer.
+  --ep-app-image-placeholder-bg-color: transparent;
+
   position: relative;
   // `clip`, never `hidden` — `hidden` creates a scroll container that a stray
   // focus/scrollIntoView can scroll, silently displacing the image, and it
@@ -355,6 +380,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // with translateZ(0)/will-change (forces a raster layer) or clip-path (clips
   // box-shadow and focus outlines).
   isolation: isolate;
+
+  &[data-state='loading'] {
+    background: var(--ep-app-image-placeholder-bg-color);
+  }
 
   &[data-state='loaded'] .ep-app-image__img {
     opacity: 1;
@@ -379,8 +408,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
   &--free {
     position: absolute;
     // Free mode sizes from the intrinsic or width/height attribute size —
-    // defeat global `img { max-width: 100% }` resets.
+    // defeat global `img { max-width/max-height: 100% }` resets.
     max-width: none;
+    max-height: none;
     inset: var(--ep-app-image-inset);
   }
 }

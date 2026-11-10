@@ -260,6 +260,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
   right: var(--ep-overlay-right);
   bottom: var(--ep-overlay-bottom);
   left: var(--ep-overlay-left);
+  // The reset reverts `dialog:modal` to the browser's modal styles (border,
+  // 1em padding, Canvas colors, margin: auto, max sizes). Undo them here so a
+  // dialog without the panel stays an unstyled box; --panel restyles below.
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
   transform: translate(var(--ep-overlay-translate-x), var(--ep-overlay-translate-y));
 
   &--panel {

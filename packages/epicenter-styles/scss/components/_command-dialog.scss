@@ -1,0 +1,56 @@
+// EpCommandDialog: a native modal <dialog> holding an EpCommand panel. The
+// panel hangs a quarter of the way down the viewport, as Sous Chef's overlay
+// does, so it does not jump when the list grows. On phones it fills the
+// screen, inset slightly.
+.ep-command-dialog {
+  --ep-command-dialog-offset: 25dvh;
+  --ep-command-dialog-padding: var(--space--4);
+  --ep-command-dialog-backdrop-bg-color: var(--overlay-color);
+  --ep-command-dialog-duration: var(--duration--fast);
+  --ep-command-dialog-timing-function: var(--ease--out);
+  --ep-command-dialog-scale: 0.98;
+
+  position: fixed;
+  overflow: visible;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--ep-command-dialog-offset) var(--ep-command-dialog-padding) var(--ep-command-dialog-padding);
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  inset: 0;
+
+  &[open] {
+    display: flex;
+  }
+
+  &::backdrop {
+    background: var(--ep-command-dialog-backdrop-bg-color);
+  }
+
+  > .ep-command {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function),
+      scale var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function);
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--ep-command-dialog-scale);
+    }
+  }
+
+  @media (width < 40rem) {
+    padding: var(--ep-command-dialog-padding);
+
+    > .ep-command {
+      flex: 1 1 auto;
+    }
+  }
+}

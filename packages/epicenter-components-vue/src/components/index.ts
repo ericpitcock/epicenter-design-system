@@ -17,6 +17,8 @@ import EpDonutChart from './charts/EpDonutChart.vue'
 import EpCheckbox from './checkbox/EpCheckbox.vue'
 import EpCodeView from './code-view/EpCodeView.vue'
 import EpColorRandomizer from './color-randomizer/EpColorRandomizer.vue'
+import EpCommand from './command/EpCommand.vue'
+import EpCommandDialog from './command/EpCommandDialog.vue'
 import EpContainer from './container/EpContainer.vue'
 import EpContextualLookup from './contextual-lookup/EpContextualLookup.vue'
 import EpDatePicker from './date-picker/EpDatePicker.vue'
@@ -32,6 +34,7 @@ import EpInlineEdit from './inline-edit/EpInlineEdit.vue'
 import EpInput from './input/EpInput.vue'
 import EpInputStyler from './input-styler/EpInputStyler.vue'
 import EpItemCount from './item-count/EpItemCount.vue'
+import EpKbd from './kbd/EpKbd.vue'
 import EpKeyValueTable from './key-value-table/EpKeyValueTable.vue'
 import EpLazyImage from './lazy-image/EpLazyImage.vue'
 import EpLoaderBars from './loaders/EpLoaderBars.vue'
@@ -97,6 +100,8 @@ export {
   EpCheckbox,
   EpCodeView,
   EpColorRandomizer,
+  EpCommand,
+  EpCommandDialog,
   EpContainer,
   EpContextualLookup,
   EpDatePicker,
@@ -112,6 +117,7 @@ export {
   EpInput,
   EpInputStyler,
   EpItemCount,
+  EpKbd,
   EpKeyValueTable,
   EpLazyImage,
   EpLoaderBars,
@@ -178,6 +184,8 @@ const components: Record<string, Component> = {
   EpCheckbox,
   EpCodeView,
   EpColorRandomizer,
+  EpCommand,
+  EpCommandDialog,
   EpContainer,
   EpContextualLookup,
   EpDatePicker,
@@ -193,6 +201,7 @@ const components: Record<string, Component> = {
   EpInput,
   EpInputStyler,
   EpItemCount,
+  EpKbd,
   EpKeyValueTable,
   EpLazyImage,
   EpLoaderBars,

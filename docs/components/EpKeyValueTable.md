@@ -132,7 +132,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           :key="key"
         >
           <td
-            class="text--subtle"
+            class="text-color--subtle"
             :style="{ width: keyColumnWidth }"
           >
             {{ key }}

@@ -82,12 +82,22 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   defineOptions({ name: 'EpCodeView' })
 
+  const escapeHtml = (text: string): string =>
+    text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+
   const highlightedCode = ref('')
   const highlightedSignature = ref('')
   const highlightSignature = computed(() => `${language}::${theme}::${code}`)
 
   const highlightCode = async (): Promise<void> => {
     const signature = highlightSignature.value
+    // Props read after an await are the current ones, not this run's
+    const source = code
+    const lang = language
+    const shikiTheme = theme
 
     if (highlightedSignature.value === signature) return
 
@@ -98,16 +108,23 @@ defaults on its root class, and a declaration on the element beats an inherited 
       // consumer's install and bundle, not just out of the initial chunk.
       const { codeToHtml } = await import('shiki')
 
-      highlightedCode.value = await codeToHtml(code, {
-        lang: language,
-        theme: theme,
+      const html = await codeToHtml(source, {
+        lang,
+        theme: shikiTheme,
         colorReplacements: {
           '#282c34': 'var(--interface-surface)',
         }
       })
+
+      // A slower highlight for older code must not land over a newer one
+      if (highlightedSignature.value === signature) highlightedCode.value = html
     } catch (error) {
       console.error('Error highlighting code:', error)
-      highlightedCode.value = code
+      // Fallback to plain text. It goes through v-html like the highlighted
+      // markup, so it has to be escaped or it renders as HTML.
+      if (highlightedSignature.value === signature) {
+        highlightedCode.value = `<pre><code>${escapeHtml(source)}</code></pre>`
+      }
     }
   }
 
@@ -163,6 +180,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
 }
 // Moved out of EpCodeView.vue's scoped block.
 .ep-code-view pre {
+  // The reset reverts `pre` to browser styles, which include `margin: 1em 0`.
+  margin: 0;
   font-family: var(--ep-code-view-font-family);
   white-space: pre;
 
