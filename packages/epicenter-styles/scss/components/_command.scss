@@ -36,7 +36,13 @@
   --ep-command-list-max-height: 50dvh;
   --ep-command-list-padding: 1rem;
   --ep-command-group-gap: var(--space--2);
-  --ep-command-group-label-padding: var(--space--2) 1.8rem var(--space--1);
+  // Labels stick to the top while their group scrolls past. They stretch over
+  // the list's padding, out to its edges, so rows never show around them.
+  --ep-command-group-label-padding-block: var(--space--2) var(--space--1);
+  --ep-command-group-label-padding-inline: 1.8rem;
+  --ep-command-group-label-bg-color: var(--ep-command-bg-color);
+  // Keeps a row reached with the arrow keys clear of the stuck label.
+  --ep-command-list-scroll-padding-top: 2.6rem;
   // Same look as EpMenu's section labels (.text-style--section).
   --ep-command-group-label-text-color: var(--text-color--primary);
   --ep-command-group-label-font-size: var(--font-size--xsmall);
@@ -231,6 +237,7 @@
   border-top: var(--ep-command-border-width) var(--ep-command-border-style) var(--ep-command-border-color);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: var(--ep-command-list-scroll-padding-top);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -243,11 +250,18 @@
 }
 
 .ep-command__group-label {
-  padding: var(--ep-command-group-label-padding);
+  position: sticky;
+  z-index: 1;
+  // Sticky offsets start inside the list's padding; pull up over it.
+  top: calc(var(--ep-command-list-padding) * -1);
+  background: var(--ep-command-group-label-bg-color);
   color: var(--ep-command-group-label-text-color);
   font-size: var(--ep-command-group-label-font-size);
   font-variation-settings: var(--ep-command-group-label-font-variation-settings);
   letter-spacing: var(--ep-command-group-label-letter-spacing);
+  margin-inline: calc(var(--ep-command-list-padding) * -1);
+  padding-block: var(--ep-command-group-label-padding-block);
+  padding-inline: calc(var(--ep-command-list-padding) + var(--ep-command-group-label-padding-inline));
   text-transform: var(--ep-command-group-label-text-transform);
 }
 

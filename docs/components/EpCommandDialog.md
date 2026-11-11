@@ -44,9 +44,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-command-dialog-duration` | `var(--duration--fast)` | — |
-| `--ep-command-dialog-scale` | `0.98` | — |
-| `--ep-command-dialog-timing-function` | `var(--ease--out)` | — |
+| `--ep-command-dialog-duration` | `var(--duration--slow)` | — |
+| `--ep-command-dialog-filter` | `none` | — |
+| `--ep-command-dialog-scale` | `0.9` | — |
+| `--ep-command-dialog-timing-function` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | — |
+| `--ep-command-dialog-translate-y` | `0` | — |
 
 ### Layout
 
@@ -68,6 +70,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue'
 
   import { matchesShortcut, parseHotkey } from '../../utils/command-core'
+
   import EpCommand from './EpCommand.vue'
 
   interface Props {
@@ -188,9 +191,14 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-command-dialog-offset: 25dvh;
   --ep-command-dialog-padding: var(--space--4);
   --ep-command-dialog-backdrop-bg-color: var(--overlay-color);
-  --ep-command-dialog-duration: var(--duration--fast);
-  --ep-command-dialog-timing-function: var(--ease--out);
-  --ep-command-dialog-scale: 0.98;
+  // A spring: a slow ease that overshoots slightly, then settles.
+  --ep-command-dialog-duration: var(--duration--slow);
+  --ep-command-dialog-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  // Where the panel starts from on open; it settles at its natural size,
+  // position and sharpness.
+  --ep-command-dialog-scale: 0.9;
+  --ep-command-dialog-translate-y: 0;
+  --ep-command-dialog-filter: none;
 
   position: fixed;
   overflow: visible;
@@ -216,15 +224,21 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   > .ep-command {
+    filter: none;
     opacity: 1;
     scale: 1;
     transition:
       opacity var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function),
-      scale var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function);
+      scale var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function),
+      translate var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function),
+      filter var(--ep-command-dialog-duration) var(--ep-command-dialog-timing-function);
+    translate: 0;
 
     @starting-style {
+      filter: var(--ep-command-dialog-filter);
       opacity: 0;
       scale: var(--ep-command-dialog-scale);
+      translate: 0 var(--ep-command-dialog-translate-y);
     }
   }
 

@@ -64,13 +64,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | Property | Default | State |
 |---|---|---|
 | `--ep-kbd-gap` | `var(--space--1)` | — |
-| `--ep-kbd-padding` | `0.1rem var(--space--1)` | — |
+| `--ep-kbd-padding` | `var(--space--1)` | — |
 
 ### Box
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-kbd-min-width` | `1.8rem` | — |
+| `--ep-kbd-min-width` | `2.2rem` | — |
 
 ## Component Code
 
@@ -128,8 +128,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // these together".
 .ep-kbd {
   --ep-kbd-gap: var(--space--1);
-  --ep-kbd-padding: 0.1rem var(--space--1);
-  --ep-kbd-min-width: 1.8rem;
+  // Same block padding, font and line height as EpBadge, so the two line up.
+  --ep-kbd-padding: var(--space--1);
+  // Square for a single key at that height.
+  --ep-kbd-min-width: 2.2rem;
   --ep-kbd-bg-color: transparent;
   --ep-kbd-border-width: var(--border-width--hairline);
   --ep-kbd-border-style: solid;

@@ -56,132 +56,115 @@ export const linkItems = () =>
     actionLabel: 'Open link',
   }))
 
-/** A palette for an app: navigation, actions with shortcuts, settings. */
-export const basicGroups = (icons, log) => [
-  {
-    id: 'suggestions',
-    label: 'Suggestions',
-    items: [
-      {
-        id: 'new-file',
-        label: 'New file',
-        icon: icons.add,
-        shortcut: ['mod', 'shift', 'n'],
-        onSelect: () => log('Created a new file'),
-      },
-      {
-        id: 'search-docs',
-        label: 'Search documentation',
-        description: 'Opens the docs in a new tab',
-        icon: icons.search,
-        href: 'https://ui.shadcn.com/docs/components/command',
-        target: '_blank',
-      },
-      {
-        id: 'settings',
-        label: 'Settings',
-        icon: icons.settings,
-        shortcut: ['mod', ','],
-        onSelect: () => log('Opened settings'),
-      },
-    ],
-  },
-  {
-    id: 'navigation',
-    label: 'Go to',
-    items: [
-      { id: 'home', label: 'Home', icon: icons.home, to: '/', meta: 'Page' },
-      {
-        id: 'library',
-        label: 'Library',
-        icon: icons.link,
-        to: '/library',
-        meta: 'Page',
-      },
-      {
-        id: 'disabled',
-        label: 'Billing',
-        description: 'Requires an admin',
-        icon: icons.settings,
-        meta: 'Page',
-        disabled: true,
-      },
-    ],
-  },
-]
-
-/** Theme → Light / Dark / System, as a nested page. */
-export const nestedGroups = (icons, log) => [
-  {
-    id: 'preferences',
-    label: 'Preferences',
-    items: [
-      {
-        id: 'theme',
-        label: 'Change theme…',
-        icon: icons.paint,
-        children: [
-          {
-            id: 'themes',
-            label: 'Theme',
-            items: [
-              {
-                id: 'light',
-                label: 'Light',
-                icon: icons.sun,
-                onSelect: () => log('Theme: light'),
-              },
-              {
-                id: 'dark',
-                label: 'Dark',
-                icon: icons.moon,
-                onSelect: () => log('Theme: dark'),
-              },
-              {
-                id: 'system',
-                label: 'System',
-                icon: icons.computer,
-                onSelect: () => log('Theme: system'),
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'language',
-        label: 'Change language…',
-        icon: icons.settings,
-        children: [
-          {
-            id: 'languages',
-            label: 'Language',
-            items: ['English', 'Español', 'Français', 'Deutsch', '日本語'].map(
-              language => ({
-                id: `language:${language}`,
-                label: language,
-                onSelect: () => log(`Language: ${language}`),
-              }),
-            ),
-          },
-        ],
-      },
-    ],
-  },
-]
-
 export const scopes = [
   { id: 'recipes', label: 'Recipes', prefix: '#', placeholder: 'Search recipes…' },
   { id: 'links', label: 'Links', prefix: '@', placeholder: 'Search links…' },
   { id: 'commands', label: 'Commands', prefix: '>', placeholder: 'Run a command…' },
 ]
 
-/** Sous Chef: commands on the home view, recipes and links once you type. */
-export const sousChefGroups = (icons, log) => {
+/** Every kind of row EpCommand supports, in one palette. */
+export const demoGroups = (icons, log) => {
   const recipes = recipeItems()
 
   return [
     {
+      id: 'suggestions',
+      label: 'Suggestions',
+      items: [
+        {
+          id: 'new-file',
+          label: 'New file',
+          icon: icons.add,
+          shortcut: ['mod', 'shift', 'n'],
+          onSelect: () => log('Created a new file'),
+        },
+        {
+          id: 'search-docs',
+          label: 'Search documentation',
+          description: 'Opens the docs in a new tab',
+          icon: icons.search,
+          href: 'https://ui.shadcn.com/docs/components/command',
+          target: '_blank',
+        },
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: icons.settings,
+          shortcut: ['mod', ','],
+          onSelect: () => log('Opened settings'),
+        },
+      ],
+    },
+    {
+      id: 'navigation',
+      label: 'Go to',
+      items: [
+        { id: 'home', label: 'Home', icon: icons.home, to: '/', meta: 'Page' },
+        {
+          id: 'library',
+          label: 'Library',
+          icon: icons.link,
+          to: '/library',
+          meta: 'Page',
+        },
+        {
+          id: 'billing',
+          label: 'Billing',
+          description: 'Requires an admin',
+          icon: icons.settings,
+          meta: 'Page',
+          disabled: true,
+        },
+      ],
+    },
+    {
+      id: 'preferences',
+      label: 'Preferences',
+      items: [
+        {
+          id: 'theme',
+          label: 'Change theme…',
+          icon: icons.paint,
+          children: [
+            {
+              id: 'themes',
+              label: 'Theme',
+              items: [
+                ['light', 'Light', icons.sun],
+                ['dark', 'Dark', icons.moon],
+                ['system', 'System', icons.computer],
+              ].map(([id, label, icon]) => ({
+                id,
+                label,
+                icon,
+                onSelect: () => log(`Theme: ${label}`),
+              })),
+            },
+          ],
+        },
+        {
+          id: 'language',
+          label: 'Change language…',
+          icon: icons.settings,
+          children: [
+            {
+              id: 'languages',
+              label: 'Language',
+              items: ['English', 'Español', 'Français', 'Deutsch', '日本語'].map(
+                language => ({
+                  id: `language:${language}`,
+                  label: language,
+                  onSelect: () => log(`Language: ${language}`),
+                }),
+              ),
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: 'commands',
+      label: 'Commands',
       scope: 'commands',
       items: [
         {
@@ -189,7 +172,7 @@ export const sousChefGroups = (icons, log) => {
           label: 'All recipes',
           icon: icons.list,
           meta: 'Command',
-          children: [{ id: 'all', items: recipes }],
+          children: [{ id: 'all', label: 'Recipes', items: recipes }],
         },
         {
           id: 'favorites',
@@ -197,7 +180,11 @@ export const sousChefGroups = (icons, log) => {
           icon: icons.star,
           meta: 'Command',
           children: [
-            { id: 'favs', items: recipes.filter(item => item.data.favorite) },
+            {
+              id: 'favs',
+              label: 'Favorites',
+              items: recipes.filter(item => item.data.favorite),
+            },
           ],
         },
         {
@@ -218,43 +205,35 @@ export const sousChefGroups = (icons, log) => {
         {
           id: 'say-hi',
           label: 'Say hello',
+          description: 'Stays open',
           meta: 'Command',
           shortcut: ['mod', 'shift', 'h'],
-          onSelect: () => log('Hello from Sous Chef'),
+          onSelect: () => log('Hello'),
           closeOnSelect: false,
         },
       ],
     },
-    { id: 'recipes', scope: 'recipes', searchOnly: true, items: recipes },
-    { id: 'links', scope: 'links', searchOnly: true, items: linkItems() },
-  ]
-}
-
-/** 5,000 rows that only appear once you search. */
-export const largeGroups = () => {
-  const adjectives = ['Quick', 'Smoky', 'Crispy', 'Spicy', 'Creamy', 'Zesty', 'Hearty', 'Sweet', 'Tangy', 'Rustic']
-  const dishes = RECIPES.map(([label]) => label)
-  const items = []
-
-  for (let i = 0; i < 5000; i++) {
-    const adjective = adjectives[i % adjectives.length]
-    const dish = dishes[Math.floor(i / adjectives.length) % dishes.length]
-    items.push({
-      id: `row-${i}`,
-      label: `${adjective} ${dish.toLowerCase()} #${i + 1}`,
-      meta: 'Recipe',
-    })
-  }
-
-  return [
     {
-      id: 'tips',
-      label: 'Try',
-      items: [{ id: 'tip', label: 'Type to search 5,000 recipes', disabled: true }],
+      id: 'recipes',
+      label: 'Recipes',
+      scope: 'recipes',
+      searchOnly: true,
+      limit: 8,
+      items: recipes,
     },
-    { id: 'index', label: 'Recipes', searchOnly: true, limit: 50, items },
+    {
+      id: 'links',
+      label: 'Links',
+      scope: 'links',
+      searchOnly: true,
+      items: linkItems(),
+    },
   ]
 }
+
+/** Alternatives to the built-in fuzzy matcher, for the `filter` control. */
+export const startsWithFilter = (item, query) =>
+  item.label.toLowerCase().startsWith(query.toLowerCase())
 
 /** A fake server: 400 ms, honours the abort signal. */
 export const fakeSearch = (query, { signal }) =>
@@ -295,3 +274,32 @@ export const fakeSearch = (query, { signal }) =>
       reject(new DOMException('Aborted', 'AbortError'))
     })
   })
+
+/**
+ * Opening transitions for EpCommandDialog, as values for its start-state
+ * custom properties. The panel always settles at full size, in place, sharp.
+ */
+// The component's default is Spring; the others ease out quickly.
+const easeOut = {
+  duration: 'var(--duration--fast)',
+  'timing-function': 'var(--ease--out)',
+}
+
+export const dialogTransitions = {
+  'Spring': {},
+  'Fade and scale': { ...easeOut, scale: '0.98' },
+  'Fade': { ...easeOut, scale: '1' },
+  'Slide down': { ...easeOut, scale: '1', 'translate-y': '-1.6rem' },
+  'Slide up': { ...easeOut, scale: '1', 'translate-y': '1.6rem' },
+  'Zoom out': { ...easeOut, scale: '1.04' },
+  'Blur': { ...easeOut, scale: '1', filter: 'blur(0.6rem)' },
+  'None': { duration: '0s' },
+}
+
+/** The CSS rule a transition preset needs, as a consumer would write it. */
+export const dialogTransitionRule = name => {
+  const declarations = Object.entries(dialogTransitions[name] ?? {})
+    .map(([key, value]) => `--ep-command-dialog-${key}: ${value};`)
+    .join(' ')
+  return declarations ? `.ep-command-dialog { ${declarations} }` : ''
+}

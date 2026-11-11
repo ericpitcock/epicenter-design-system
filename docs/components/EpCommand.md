@@ -65,8 +65,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-command-chip-border-radius` | `var(--border-radius--full)` | — |
 | `--ep-command-chip-selected-border-color` | `var(--border-color--lighter)` | selected |
 | `--ep-command-item-border-color` | `transparent` | — |
-| `--ep-command-item-border-radius` | `var(--border-radius--large)` | — |
-| `--ep-command-item-selected-border-color` | `var(--border-color--lighter)` | selected |
+| `--ep-command-item-border-radius` | `var(--border-radius--default)` | — |
+| `--ep-command-item-selected-border-color` | `var(--border-color)` | selected |
 | `--ep-command-token-border-radius` | `var(--border-radius--full)` | — |
 
 ### Text
@@ -82,12 +82,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-command-footer-text-color` | `var(--text-color--subtle)` | — |
 | `--ep-command-group-label-font-size` | `var(--font-size--xsmall)` | — |
 | `--ep-command-group-label-font-variation-settings` | `var(--font-weight--medium)` | — |
-| `--ep-command-group-label-text-color` | `var(--text-color--subtle)` | — |
+| `--ep-command-group-label-letter-spacing` | `0.1rem` | — |
+| `--ep-command-group-label-text-color` | `var(--text-color--primary)` | — |
+| `--ep-command-group-label-text-transform` | `uppercase` | — |
 | `--ep-command-input-caret-color` | `var(--primary-color)` | — |
 | `--ep-command-input-font-size` | `var(--font-size--body)` | — |
-| `--ep-command-item-description-font-size` | `var(--font-size--default)` | — |
+| `--ep-command-item-description-font-size` | `var(--font-size--small)` | — |
 | `--ep-command-item-description-text-color` | `var(--text-color--subtle)` | — |
 | `--ep-command-item-disabled-text-color` | `var(--text-color--disabled)` | disabled |
+| `--ep-command-item-font-size` | `var(--font-size--default)` | — |
 | `--ep-command-item-meta-font-size` | `var(--font-size--small)` | — |
 | `--ep-command-item-meta-font-variation-settings` | `var(--font-weight--medium)` | — |
 | `--ep-command-item-meta-text-color` | `var(--text-color--subtle)` | — |
@@ -107,10 +110,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | Property | Default | State |
 |---|---|---|
 | `--ep-command-action-hover-bg-color` | `var(--interface-surface--accent)` | hover |
-| `--ep-command-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-command-bg-color` | `var(--interface-surface)` | — |
 | `--ep-command-chip-selected-bg-color` | `var(--interface-surface--accent)` | selected |
+| `--ep-command-group-label-bg-color` | `var(--ep-command-bg-color)` | — |
 | `--ep-command-item-bg-color` | `transparent` | — |
-| `--ep-command-item-selected-bg-color` | `var(--interface-surface--accent)` | selected |
+| `--ep-command-item-selected-bg-color` | `var(--interface-foreground--accent)` | selected |
 | `--ep-command-token-bg-color` | `var(--interface-surface--accent)` | — |
 
 ### Spacing
@@ -122,11 +126,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-command-footer-gap` | `var(--space--2)` | — |
 | `--ep-command-footer-padding` | `1rem var(--space--6)` | — |
 | `--ep-command-group-gap` | `var(--space--2)` | — |
-| `--ep-command-group-label-padding` | `var(--space--2) 1.8rem var(--space--1)` | — |
+| `--ep-command-group-label-padding-block` | `var(--space--2) var(--space--1)` | — |
+| `--ep-command-group-label-padding-inline` | `1.8rem` | — |
 | `--ep-command-header-gap` | `var(--space--2)` | — |
 | `--ep-command-item-gap` | `var(--space--3)` | — |
-| `--ep-command-item-padding-block` | `var(--space--3)` | — |
+| `--ep-command-item-padding-block` | `var(--space--2)` | — |
 | `--ep-command-item-padding-inline` | `1.8rem` | — |
+| `--ep-command-item-text-gap` | `1rem` | — |
 | `--ep-command-list-padding` | `1rem` | — |
 | `--ep-command-token-padding` | `var(--space--1) var(--space--2)` | — |
 | `--ep-command-view-padding` | `var(--space--5) var(--space--6) var(--space--6)` | — |
@@ -135,16 +141,25 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
+| `--ep-command-clear-icon-size` | `1.6rem` | — |
 | `--ep-command-clear-size` | `6rem` | — |
-| `--ep-command-footer-icon-size` | `1.6rem` | — |
+| `--ep-command-footer-icon-size` | `1.4rem` | — |
 | `--ep-command-header-height` | `6rem` | — |
-| `--ep-command-item-icon-size` | `1.8rem` | — |
+| `--ep-command-item-icon-size` | `1.6rem` | — |
+| `--ep-command-item-min-height` | `4.2rem` | — |
 | `--ep-command-list-max-height` | `50dvh` | — |
 | `--ep-command-loader-size` | `1.6rem` | — |
 | `--ep-command-max-height` | `none` | — |
+| `--ep-command-max-width` | `70rem` | — |
 | `--ep-command-view-max-height` | `60dvh` | — |
 | `--ep-command-view-min-height` | `24rem` | — |
-| `--ep-command-width` | `clamp(min(40rem, 100% - 3.2rem), 60%, 80rem)` | — |
+| `--ep-command-width` | `100%` | — |
+
+### Layout
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-command-list-scroll-padding-top` | `2.6rem` | — |
 
 ### Effect
 
@@ -255,13 +270,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
     'view-change': [view: string | null]
   }>()
 
-  /** The query, without any scope prefix */
-  const query = defineModel<string>('query', { default: '' })
-  /** The active scope's id */
-  const scope = defineModel<string | null>('scope', { default: null })
-
-  defineOptions({ name: 'EpCommand' })
-
   const slots = defineSlots<{
     /** Leading icon in the input row */
     'input-icon'?: () => unknown
@@ -278,6 +286,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
     /** Custom views: `#view-<key>` for an item with `view: '<key>'` */
     [view: `view-${string}`]: (props: EpCommandContext) => unknown
   }>()
+  /** The query, without any scope prefix */
+  const query = defineModel<string>('query', { default: '' })
+  /** The active scope's id */
+  const scope = defineModel<string | null>('scope', { default: null })
+
+  defineOptions({ name: 'EpCommand' })
 
   const id = useId()
   const listId = `${id}-list`
@@ -292,8 +306,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // --- Pages and views -----------------------------------------------------
 
   interface Page {
-    item: EpCommandItem
     groups: EpCommandGroup[]
+    item: EpCommandItem
   }
 
   const pages = ref<Page[]>([])
@@ -1038,14 +1052,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
 ```scss
 // EpCommand: a command palette panel. Layout follows the recipes app's Sous
 // Chef: a tall input row, a scrolling list of rounded rows, and a three-column
-// footer that says what Enter will do.
-//
-// Rows reserve a transparent border so the highlight never shifts layout, and
+// footer that says what Enter will do. Rows reserve a transparent border so the highlight never shifts layout, and
 // the query text lines up with the row labels below it.
 .ep-command {
-  --ep-command-width: clamp(min(40rem, 100% - 3.2rem), 60%, 80rem);
+  --ep-command-width: 100%;
+  --ep-command-max-width: 70rem;
   --ep-command-max-height: none;
-  --ep-command-bg-color: var(--interface-overlay);
+  --ep-command-bg-color: var(--interface-surface);
   --ep-command-text-color: var(--text-color);
   --ep-command-border-width: var(--border-width--hairline);
   --ep-command-border-style: solid;
@@ -1067,6 +1080,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-command-token-font-size: var(--font-size--small);
   --ep-command-token-text-color: var(--text-color);
   --ep-command-clear-size: 6rem;
+  --ep-command-clear-icon-size: 1.6rem;
   --ep-command-loader-size: 1.6rem;
   --ep-command-loader-text-color: var(--text-color--subtle);
 
@@ -1074,25 +1088,39 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-command-list-max-height: 50dvh;
   --ep-command-list-padding: 1rem;
   --ep-command-group-gap: var(--space--2);
-  --ep-command-group-label-padding: var(--space--2) 1.8rem var(--space--1);
-  --ep-command-group-label-text-color: var(--text-color--subtle);
+  // Labels stick to the top while their group scrolls past. They stretch over
+  // the list's padding, out to its edges, so rows never show around them.
+  --ep-command-group-label-padding-block: var(--space--2) var(--space--1);
+  --ep-command-group-label-padding-inline: 1.8rem;
+  --ep-command-group-label-bg-color: var(--ep-command-bg-color);
+  // Keeps a row reached with the arrow keys clear of the stuck label.
+  --ep-command-list-scroll-padding-top: 2.6rem;
+  // Same look as EpMenu's section labels (.text-style--section).
+  --ep-command-group-label-text-color: var(--text-color--primary);
   --ep-command-group-label-font-size: var(--font-size--xsmall);
   --ep-command-group-label-font-variation-settings: var(--font-weight--medium);
+  --ep-command-group-label-letter-spacing: 0.1rem;
+  --ep-command-group-label-text-transform: uppercase;
 
   // Rows
-  --ep-command-item-padding-block: var(--space--3);
+  // Rows share one height whatever they hold (a shortcut's key caps are taller
+  // than a line of text); the padding only matters once a row wraps.
+  --ep-command-item-min-height: 4.2rem;
+  --ep-command-item-padding-block: var(--space--2);
   --ep-command-item-padding-inline: 1.8rem;
   --ep-command-item-gap: var(--space--3);
-  --ep-command-item-border-radius: var(--border-radius--large);
+  --ep-command-item-border-radius: var(--border-radius--default);
   --ep-command-item-border-color: transparent;
   --ep-command-item-bg-color: transparent;
   --ep-command-item-text-color: inherit;
-  --ep-command-item-selected-bg-color: var(--interface-surface--accent);
-  --ep-command-item-selected-border-color: var(--border-color--lighter);
+  --ep-command-item-font-size: var(--font-size--default);
+  --ep-command-item-selected-bg-color: var(--interface-foreground--accent);
+  --ep-command-item-selected-border-color: var(--border-color);
   --ep-command-item-selected-text-color: var(--text-color--loud);
   --ep-command-item-disabled-text-color: var(--text-color--disabled);
-  --ep-command-item-icon-size: 1.8rem;
-  --ep-command-item-description-font-size: var(--font-size--default);
+  --ep-command-item-icon-size: 1.6rem;
+  --ep-command-item-text-gap: 1rem;
+  --ep-command-item-description-font-size: var(--font-size--small);
   --ep-command-item-description-text-color: var(--text-color--subtle);
   --ep-command-item-meta-font-size: var(--font-size--small);
   --ep-command-item-meta-font-variation-settings: var(--font-weight--medium);
@@ -1111,7 +1139,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-command-footer-font-size: var(--font-size--small);
   --ep-command-footer-font-variation-settings: var(--font-weight--medium);
   --ep-command-footer-text-color: var(--text-color--subtle);
-  --ep-command-footer-icon-size: 1.6rem;
+  --ep-command-footer-icon-size: 1.4rem;
   --ep-command-chip-padding: var(--space--1) 1rem;
   --ep-command-chip-border-color: var(--border-color);
   --ep-command-chip-border-radius: var(--border-radius--full);
@@ -1127,6 +1155,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   display: flex;
   overflow: hidden;
   width: var(--ep-command-width);
+  max-width: var(--ep-command-max-width);
   max-height: var(--ep-command-max-height);
   flex-direction: column;
   border-width: var(--ep-command-border-width);
@@ -1146,9 +1175,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
   min-height: var(--ep-command-header-height);
   flex: 0 0 auto;
   align-items: center;
+  gap: var(--ep-command-header-gap);
   // Starts where row labels start: list padding + row border + row padding.
   padding-inline-start: calc(var(--ep-command-list-padding) + var(--ep-command-border-width) + var(--ep-command-item-padding-inline));
-  gap: var(--ep-command-header-gap);
 }
 
 .ep-command__header-icon {
@@ -1157,7 +1186,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   color: var(--ep-command-placeholder-text-color);
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-item-icon-size);
+    --ep-icon-width: var(--ep-command-item-icon-size);
+    --ep-icon-height: var(--ep-command-item-icon-size);
   }
 }
 
@@ -1174,7 +1204,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   white-space: nowrap;
 
   .ep-icon {
-    --ep-icon-size: 1em;
+    --ep-icon-width: 1em;
+    --ep-icon-height: 1em;
   }
 }
 
@@ -1229,16 +1260,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  margin-inline-start: auto;
   color: var(--ep-command-placeholder-text-color);
   cursor: pointer;
+  margin-inline-start: auto;
 
   &:hover {
     color: var(--ep-command-text-color);
   }
 
   .ep-icon {
-    --ep-icon-size: 2rem;
+    --ep-icon-width: var(--ep-command-clear-icon-size);
+    --ep-icon-height: var(--ep-command-clear-icon-size);
   }
 }
 
@@ -1251,12 +1283,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // --- List ------------------------------------------------------------------
 
 .ep-command__list {
-  overflow-y: auto;
   max-height: var(--ep-command-list-max-height);
   flex: 1 1 auto;
   padding: var(--ep-command-list-padding);
   border-top: var(--ep-command-border-width) var(--ep-command-border-style) var(--ep-command-border-color);
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: var(--ep-command-list-scroll-padding-top);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -1269,14 +1302,24 @@ defaults on its root class, and a declaration on the element beats an inherited 
 }
 
 .ep-command__group-label {
-  padding: var(--ep-command-group-label-padding);
+  position: sticky;
+  z-index: 1;
+  // Sticky offsets start inside the list's padding; pull up over it.
+  top: calc(var(--ep-command-list-padding) * -1);
+  background: var(--ep-command-group-label-bg-color);
   color: var(--ep-command-group-label-text-color);
   font-size: var(--ep-command-group-label-font-size);
   font-variation-settings: var(--ep-command-group-label-font-variation-settings);
+  letter-spacing: var(--ep-command-group-label-letter-spacing);
+  margin-inline: calc(var(--ep-command-list-padding) * -1);
+  padding-block: var(--ep-command-group-label-padding-block);
+  padding-inline: calc(var(--ep-command-list-padding) + var(--ep-command-group-label-padding-inline));
+  text-transform: var(--ep-command-group-label-text-transform);
 }
 
 .ep-command__item {
   display: flex;
+  min-height: var(--ep-command-item-min-height);
   align-items: center;
   padding: var(--ep-command-item-padding-block) var(--ep-command-item-padding-inline);
   border: var(--ep-command-border-width) solid var(--ep-command-item-border-color);
@@ -1284,6 +1327,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   background: var(--ep-command-item-bg-color);
   color: var(--ep-command-item-text-color);
   cursor: pointer;
+  font-size: var(--ep-command-item-font-size);
   gap: var(--ep-command-item-gap);
   user-select: none;
 
@@ -1304,7 +1348,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   flex: 0 0 auto;
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-item-icon-size);
+    --ep-icon-width: var(--ep-command-item-icon-size);
+    --ep-icon-height: var(--ep-command-item-icon-size);
   }
 }
 
@@ -1312,7 +1357,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ep-command-item-text-gap);
 }
 
 .ep-command__item-description {
@@ -1338,7 +1385,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 }
 
 .ep-command__item--selected .ep-command__item-meta,
-.ep-command__item--selected .ep-command__item-description {
+.ep-command__item--disabled .ep-command__item-description {
   color: inherit;
 }
 
@@ -1356,12 +1403,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // --- Custom views ----------------------------------------------------------
 
 .ep-command__view {
-  overflow-y: auto;
   min-height: var(--ep-command-view-min-height);
   max-height: var(--ep-command-view-max-height);
   flex: 1 1 auto;
   padding: var(--ep-command-view-padding);
   border-top: var(--ep-command-border-width) var(--ep-command-border-style) var(--ep-command-border-color);
+  overflow-y: auto;
 
   &--compact {
     min-height: 0;
@@ -1374,10 +1421,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   display: grid;
   flex: 0 0 auto;
   align-items: center;
-  // Equal outer columns keep the phone-only Close button centred.
-  margin-top: auto;
   padding: var(--ep-command-footer-padding);
   border-top: var(--ep-command-border-width) var(--ep-command-border-style) var(--ep-command-border-color);
+  // Equal outer columns keep the phone-only Close button centred.
+  margin-top: auto;
   color: var(--ep-command-footer-text-color);
   column-gap: var(--ep-command-footer-gap);
   font-size: var(--ep-command-footer-font-size);
@@ -1385,7 +1432,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   grid-template-columns: 1fr auto 1fr;
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-footer-icon-size);
+    --ep-icon-width: var(--ep-command-footer-icon-size);
+    --ep-icon-height: var(--ep-command-footer-icon-size);
   }
 }
 
@@ -1451,9 +1499,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
 .ep-command__footer-action {
   display: flex;
   align-items: center;
-  justify-self: end;
   gap: var(--space--1);
   grid-column: 3;
+  justify-self: end;
   white-space: nowrap;
 
   &--button {
@@ -1478,8 +1526,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
 .ep-command__status {
   position: absolute;
   overflow: hidden;
-  width: 1px;
-  height: 1px;
+  width: var(--border-width--hairline);
+  height: var(--border-width--hairline);
   clip-path: inset(50%);
   white-space: nowrap;
 }
@@ -1489,10 +1537,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // property one declaration on the root.
 
 @media (width < 40rem) {
-  .ep-command {
-    width: 100%;
-  }
-
   .ep-command__list,
   .ep-command__view {
     max-height: none;
