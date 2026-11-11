@@ -12,8 +12,8 @@ $names: ('interface-bg', 'interface-bg--accent', 'interface-surface', 'interface
   --interface-foreground--accent: light-dark(oklch(from var(--neutral-color) 0.9848 c h), oklch(from var(--neutral-color) 0.2801 c h));
   --interface-overlay: light-dark(oklch(from var(--neutral-color) 0.9848 c h), oklch(from var(--neutral-color) 0.3411 c h));
   --interface-overlay--accent: light-dark(oklch(from var(--neutral-color) 1 c h), oklch(from var(--neutral-color) 0.3608 c h));
-  --border-color: light-dark(oklch(from var(--neutral-color) 0.8452 c h), oklch(from var(--neutral-color) 0.3608 c h));
-  --border-color--lighter: light-dark(var(--border-color), oklch(from var(--neutral-color) 0.4371 c h));
+  --border-color: light-dark(oklch(from var(--neutral-color) 0.8452 c h), oklch(from var(--neutral-color) 0.3411 c h));
+  --border-color--lighter: light-dark(var(--border-color), oklch(from var(--neutral-color) 0.4184 c h));
   --border-color--disabled: light-dark(oklch(from var(--neutral-color) 0.8923 c h), oklch(from var(--neutral-color) 0.3211 c h));
   --overlay-color: light-dark(oklch(from var(--neutral-color) 1 c h / 0.85), oklch(from var(--neutral-color) 0.2591 c h / 0.85));
   --box-shadow-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));

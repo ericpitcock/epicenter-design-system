@@ -3,7 +3,8 @@
 // footer that says what Enter will do. Rows reserve a transparent border so the highlight never shifts layout, and
 // the query text lines up with the row labels below it.
 .ep-command {
-  --ep-command-width: clamp(min(40rem, 100% - 3.2rem), 60%, 80rem);
+  --ep-command-width: 100%;
+  --ep-command-max-width: 70rem;
   --ep-command-max-height: none;
   --ep-command-bg-color: var(--interface-surface);
   --ep-command-text-color: var(--text-color);
@@ -27,6 +28,7 @@
   --ep-command-token-font-size: var(--font-size--small);
   --ep-command-token-text-color: var(--text-color);
   --ep-command-clear-size: 6rem;
+  --ep-command-clear-icon-size: 1.6rem;
   --ep-command-loader-size: 1.6rem;
   --ep-command-loader-text-color: var(--text-color--subtle);
 
@@ -35,24 +37,32 @@
   --ep-command-list-padding: 1rem;
   --ep-command-group-gap: var(--space--2);
   --ep-command-group-label-padding: var(--space--2) 1.8rem var(--space--1);
-  --ep-command-group-label-text-color: var(--text-color--subtle);
+  // Same look as EpMenu's section labels (.text-style--section).
+  --ep-command-group-label-text-color: var(--text-color--primary);
   --ep-command-group-label-font-size: var(--font-size--xsmall);
   --ep-command-group-label-font-variation-settings: var(--font-weight--medium);
+  --ep-command-group-label-letter-spacing: 0.1rem;
+  --ep-command-group-label-text-transform: uppercase;
 
   // Rows
-  --ep-command-item-padding-block: var(--space--3);
+  // Rows share one height whatever they hold (a shortcut's key caps are taller
+  // than a line of text); the padding only matters once a row wraps.
+  --ep-command-item-min-height: 4.2rem;
+  --ep-command-item-padding-block: var(--space--2);
   --ep-command-item-padding-inline: 1.8rem;
   --ep-command-item-gap: var(--space--3);
-  --ep-command-item-border-radius: var(--border-radius--large);
+  --ep-command-item-border-radius: var(--border-radius--default);
   --ep-command-item-border-color: transparent;
   --ep-command-item-bg-color: transparent;
   --ep-command-item-text-color: inherit;
+  --ep-command-item-font-size: var(--font-size--default);
   --ep-command-item-selected-bg-color: var(--interface-foreground--accent);
-  --ep-command-item-selected-border-color: var(--border-color--lighter);
+  --ep-command-item-selected-border-color: var(--border-color);
   --ep-command-item-selected-text-color: var(--text-color--loud);
   --ep-command-item-disabled-text-color: var(--text-color--disabled);
-  --ep-command-item-icon-size: 1.8rem;
-  --ep-command-item-description-font-size: var(--font-size--default);
+  --ep-command-item-icon-size: 1.6rem;
+  --ep-command-item-text-gap: 1rem;
+  --ep-command-item-description-font-size: var(--font-size--small);
   --ep-command-item-description-text-color: var(--text-color--subtle);
   --ep-command-item-meta-font-size: var(--font-size--small);
   --ep-command-item-meta-font-variation-settings: var(--font-weight--medium);
@@ -71,7 +81,7 @@
   --ep-command-footer-font-size: var(--font-size--small);
   --ep-command-footer-font-variation-settings: var(--font-weight--medium);
   --ep-command-footer-text-color: var(--text-color--subtle);
-  --ep-command-footer-icon-size: 1.6rem;
+  --ep-command-footer-icon-size: 1.4rem;
   --ep-command-chip-padding: var(--space--1) 1rem;
   --ep-command-chip-border-color: var(--border-color);
   --ep-command-chip-border-radius: var(--border-radius--full);
@@ -87,6 +97,7 @@
   display: flex;
   overflow: hidden;
   width: var(--ep-command-width);
+  max-width: var(--ep-command-max-width);
   max-height: var(--ep-command-max-height);
   flex-direction: column;
   border-width: var(--ep-command-border-width);
@@ -117,7 +128,8 @@
   color: var(--ep-command-placeholder-text-color);
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-item-icon-size);
+    --ep-icon-width: var(--ep-command-item-icon-size);
+    --ep-icon-height: var(--ep-command-item-icon-size);
   }
 }
 
@@ -134,7 +146,8 @@
   white-space: nowrap;
 
   .ep-icon {
-    --ep-icon-size: 1em;
+    --ep-icon-width: 1em;
+    --ep-icon-height: 1em;
   }
 }
 
@@ -198,7 +211,8 @@
   }
 
   .ep-icon {
-    --ep-icon-size: 2rem;
+    --ep-icon-width: var(--ep-command-clear-icon-size);
+    --ep-icon-height: var(--ep-command-clear-icon-size);
   }
 }
 
@@ -233,10 +247,13 @@
   color: var(--ep-command-group-label-text-color);
   font-size: var(--ep-command-group-label-font-size);
   font-variation-settings: var(--ep-command-group-label-font-variation-settings);
+  letter-spacing: var(--ep-command-group-label-letter-spacing);
+  text-transform: var(--ep-command-group-label-text-transform);
 }
 
 .ep-command__item {
   display: flex;
+  min-height: var(--ep-command-item-min-height);
   align-items: center;
   padding: var(--ep-command-item-padding-block) var(--ep-command-item-padding-inline);
   border: var(--ep-command-border-width) solid var(--ep-command-item-border-color);
@@ -244,6 +261,7 @@
   background: var(--ep-command-item-bg-color);
   color: var(--ep-command-item-text-color);
   cursor: pointer;
+  font-size: var(--ep-command-item-font-size);
   gap: var(--ep-command-item-gap);
   user-select: none;
 
@@ -264,7 +282,8 @@
   flex: 0 0 auto;
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-item-icon-size);
+    --ep-icon-width: var(--ep-command-item-icon-size);
+    --ep-icon-height: var(--ep-command-item-icon-size);
   }
 }
 
@@ -272,7 +291,9 @@
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ep-command-item-text-gap);
 }
 
 .ep-command__item-description {
@@ -298,7 +319,7 @@
 }
 
 .ep-command__item--selected .ep-command__item-meta,
-.ep-command__item--selected .ep-command__item-description {
+.ep-command__item--disabled .ep-command__item-description {
   color: inherit;
 }
 
@@ -345,7 +366,8 @@
   grid-template-columns: 1fr auto 1fr;
 
   .ep-icon {
-    --ep-icon-size: var(--ep-command-footer-icon-size);
+    --ep-icon-width: var(--ep-command-footer-icon-size);
+    --ep-icon-height: var(--ep-command-footer-icon-size);
   }
 }
 
@@ -449,10 +471,6 @@
 // property one declaration on the root.
 
 @media (width < 40rem) {
-  .ep-command {
-    width: 100%;
-  }
-
   .ep-command__list,
   .ep-command__view {
     max-height: none;

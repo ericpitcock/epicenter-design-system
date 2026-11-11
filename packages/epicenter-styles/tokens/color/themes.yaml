@@ -37,13 +37,13 @@ interface-overlay--accent:
 
 # Borders
 border-color:
-  dark: neutral(380)
+  dark: neutral(390)
   light: neutral(100)
 # TODO: in the light theme this resolves to --border-color, so it is not actually
 # lighter — the name only holds in dark. Left as-is deliberately: changing it
 # shifts every component that uses it. Revisit as a design decision, not a fix.
 border-color--lighter:
-  dark: neutral(340)
+  dark: neutral(350)
   light: var(--border-color)
 border-color--disabled:
   dark: neutral(400)

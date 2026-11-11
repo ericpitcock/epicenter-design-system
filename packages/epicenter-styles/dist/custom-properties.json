@@ -186,7 +186,7 @@
     },
     {
       "name": "--border-color",
-      "default": "light-dark(oklch(from var(--neutral-color) 0.8452 c h), oklch(from var(--neutral-color) 0.3608 c h))",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.8452 c h), oklch(from var(--neutral-color) 0.3411 c h))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
@@ -198,7 +198,7 @@
     },
     {
       "name": "--border-color--lighter",
-      "default": "light-dark(var(--border-color), oklch(from var(--neutral-color) 0.4371 c h))",
+      "default": "light-dark(var(--border-color), oklch(from var(--neutral-color) 0.4184 c h))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
@@ -4391,6 +4391,14 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-command-clear-icon-size",
+          "default": "1.6rem",
+          "group": "box",
+          "part": "clear-icon",
+          "state": null,
+          "property": "size"
+        },
+        {
           "name": "--ep-command-clear-size",
           "default": "6rem",
           "group": "box",
@@ -4432,7 +4440,7 @@
         },
         {
           "name": "--ep-command-footer-icon-size",
-          "default": "1.6rem",
+          "default": "1.4rem",
           "group": "box",
           "part": "footer-icon",
           "state": null,
@@ -4479,6 +4487,14 @@
           "property": "font-variation-settings"
         },
         {
+          "name": "--ep-command-group-label-letter-spacing",
+          "default": "0.1rem",
+          "group": "text",
+          "part": "group-label",
+          "state": null,
+          "property": "letter-spacing"
+        },
+        {
           "name": "--ep-command-group-label-padding",
           "default": "var(--space--2) 1.8rem var(--space--1)",
           "group": "spacing",
@@ -4488,11 +4504,19 @@
         },
         {
           "name": "--ep-command-group-label-text-color",
-          "default": "var(--text-color--subtle)",
+          "default": "var(--text-color--primary)",
           "group": "text",
           "part": "group-label",
           "state": null,
           "property": "text-color"
+        },
+        {
+          "name": "--ep-command-group-label-text-transform",
+          "default": "uppercase",
+          "group": "text",
+          "part": "group-label",
+          "state": null,
+          "property": "text-transform"
         },
         {
           "name": "--ep-command-header-gap",
@@ -4544,7 +4568,7 @@
         },
         {
           "name": "--ep-command-item-border-radius",
-          "default": "var(--border-radius--large)",
+          "default": "var(--border-radius--default)",
           "group": "border",
           "part": "item",
           "state": null,
@@ -4552,7 +4576,7 @@
         },
         {
           "name": "--ep-command-item-description-font-size",
-          "default": "var(--font-size--default)",
+          "default": "var(--font-size--small)",
           "group": "text",
           "part": "item-description",
           "state": null,
@@ -4575,6 +4599,14 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-command-item-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": "item",
+          "state": null,
+          "property": "font-size"
+        },
+        {
           "name": "--ep-command-item-gap",
           "default": "var(--space--3)",
           "group": "spacing",
@@ -4584,7 +4616,7 @@
         },
         {
           "name": "--ep-command-item-icon-size",
-          "default": "1.8rem",
+          "default": "1.6rem",
           "group": "box",
           "part": "item-icon",
           "state": null,
@@ -4615,8 +4647,16 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-command-item-min-height",
+          "default": "4.2rem",
+          "group": "box",
+          "part": "item",
+          "state": null,
+          "property": "min-height"
+        },
+        {
           "name": "--ep-command-item-padding-block",
-          "default": "var(--space--3)",
+          "default": "var(--space--2)",
           "group": "spacing",
           "part": "item",
           "state": null,
@@ -4640,7 +4680,7 @@
         },
         {
           "name": "--ep-command-item-selected-border-color",
-          "default": "var(--border-color--lighter)",
+          "default": "var(--border-color)",
           "group": "border",
           "part": "item",
           "state": "selected",
@@ -4661,6 +4701,14 @@
           "part": "item",
           "state": null,
           "property": "text-color"
+        },
+        {
+          "name": "--ep-command-item-text-gap",
+          "default": "1rem",
+          "group": "spacing",
+          "part": "item-text",
+          "state": null,
+          "property": "gap"
         },
         {
           "name": "--ep-command-list-max-height",
@@ -4717,6 +4765,14 @@
           "part": null,
           "state": null,
           "property": "max-height"
+        },
+        {
+          "name": "--ep-command-max-width",
+          "default": "70rem",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-width"
         },
         {
           "name": "--ep-command-placeholder-text-color",
@@ -4816,7 +4872,7 @@
         },
         {
           "name": "--ep-command-width",
-          "default": "clamp(min(40rem, 100% - 3.2rem), 60%, 80rem)",
+          "default": "100%",
           "group": "box",
           "part": null,
           "state": null,
@@ -6614,7 +6670,7 @@
         },
         {
           "name": "--ep-kbd-min-width",
-          "default": "1.8rem",
+          "default": "2.2rem",
           "group": "box",
           "part": null,
           "state": null,
@@ -6622,7 +6678,7 @@
         },
         {
           "name": "--ep-kbd-padding",
-          "default": "0.1rem var(--space--1)",
+          "default": "var(--space--1)",
           "group": "spacing",
           "part": null,
           "state": null,
