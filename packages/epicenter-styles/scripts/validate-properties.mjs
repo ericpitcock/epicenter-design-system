@@ -114,10 +114,12 @@ const resolveSelectors = rule => {
  */
 const referencedProperties = value => {
   const found = new Set()
-  const pattern = /var\(\s*(--[a-zA-Z0-9-]+)/g
+  // A name followed by a template (${…}) or SCSS (#{…}) interpolation is built
+  // at runtime, so the captured text is only its prefix and cannot be checked.
+  const pattern = /var\(\s*(--[a-zA-Z0-9-]+)([$#]\{)?/g
   let match
   while ((match = pattern.exec(value)) !== null) {
-    if (!match[1].endsWith('-')) found.add(match[1])
+    if (!match[2] && !match[1].endsWith('-')) found.add(match[1])
   }
   return found
 }
@@ -473,6 +475,14 @@ for (const file of frameworkFiles) {
   const setPattern = /['"]?(--[a-zA-Z0-9-]+)['"]?\s*:/g
   let match
   while ((match = setPattern.exec(source)) !== null) {
+    const name = match[1]
+    frameworkDeclarations.add(name)
+    if (name.startsWith('--ep-')) record(usages, name, { file: rel, line: 0 })
+  }
+
+  // style.setProperty('--x', …) sets a property just as an object key does.
+  const setPropertyPattern = /setProperty\(\s*['"`](--[a-zA-Z0-9-]+)['"`]/g
+  while ((match = setPropertyPattern.exec(source)) !== null) {
     const name = match[1]
     frameworkDeclarations.add(name)
     if (name.startsWith('--ep-')) record(usages, name, { file: rel, line: 0 })
