@@ -56,8 +56,11 @@ These were broken, not merely renamed — check whether you have workarounds for
 - **Disabled toggles style correctly.** Two selectors were missing their `ep-` prefix.
 - **Breadcrumb CSS applies.** The stylesheet targeted `.ep-breadcrumb`; the component
   renders `.ep-breadcrumbs`.
-- **`--ep-input-focus-border-color`, `--ep-textarea-focus-border-color` and
-  `--ep-tabs-focus-outline-color` do something.** All three were declared but never consumed.
+- **`--ep-tabs-focus-outline-color` does something.** It was declared but never consumed.
+- **Inputs no longer change border color on focus.** The focus ring already marks
+  focus, so `--ep-input-focus-border-color`, `--ep-select-focus-border-color`,
+  `--ep-textarea-focus-border-color` and `--ep-multi-search-focus-border-color` are
+  gone, along with the `.ep-multi-search--focus` modifier.
 
 ## 4. Renamed global tokens
 

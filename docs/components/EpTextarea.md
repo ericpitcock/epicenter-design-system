@@ -204,7 +204,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-textarea-border-style: solid;
   --ep-textarea-border-color: var(--border-color);
   --ep-textarea-border-radius: var(--border-radius--default);
-  --ep-textarea-focus-border-color: var(--primary-color);
 
   // Text
   --ep-textarea-text-color: var(--text-color);
@@ -230,11 +229,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
     font-size: var(--ep-textarea-font-size);
     line-height: var(--ep-textarea-line-height);
     resize: var(--ep-textarea-resize);
-
-    // Previously declared but never consumed, so setting it did nothing.
-    &:focus-visible {
-      border-color: var(--ep-textarea-focus-border-color);
-    }
   }
 }
 

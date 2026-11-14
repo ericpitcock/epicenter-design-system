@@ -14,7 +14,6 @@
   --ep-multi-search-border-style: solid;
   --ep-multi-search-border-color: var(--border-color);
   --ep-multi-search-border-radius: var(--border-radius--default);
-  --ep-multi-search-focus-border-color: var(--primary-color);
   --ep-multi-search-disabled-border-color: var(--border-color--disabled);
 
   // Text
@@ -115,10 +114,6 @@
 
   &--has-icon input {
     padding-inline-start: 0;
-  }
-
-  &--focus {
-    border-color: var(--ep-multi-search-focus-border-color);
   }
 
   &--disabled {

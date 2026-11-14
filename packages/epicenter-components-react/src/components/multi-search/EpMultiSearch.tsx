@@ -81,7 +81,6 @@ export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(
   ) => {
     const [value, setValue] = useState(controlledValue || '');
     const [query, setQuery] = useState<string[]>(controlledQueries || []);
-    const [hasFocus, setHasFocus] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const isOperator = (term: string) => term === 'AND' || term === 'OR';
@@ -109,7 +108,6 @@ export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(
     const classes = [
       'ep-multi-search',
       icon && 'ep-multi-search--has-icon',
-      hasFocus && 'ep-multi-search--focus',
       disabled && 'ep-multi-search--disabled',
       className,
     ]
@@ -153,12 +151,10 @@ export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(
     };
 
     const handleFocus = () => {
-      setHasFocus(true);
       onFocus?.(parseQuery(query));
     };
 
     const handleBlur = () => {
-      setHasFocus(false);
       onBlur?.(parseQuery(query));
     };
 

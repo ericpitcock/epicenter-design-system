@@ -156,13 +156,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
   defineOptions({ name: 'EpMultiSearch' })
 
   const input = useTemplateRef<HTMLInputElement>('input')
-  const hasFocus = ref(false)
   const value = ref('')
   const query = ref<string[]>([])
 
   const classes = computed(() => ({
     'ep-multi-search--has-icon': icon,
-    'ep-multi-search--focus': hasFocus.value,
     'ep-multi-search--disabled': disabled,
   }))
 
@@ -197,12 +195,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   const onFocus = (): void => {
-    hasFocus.value = true
     emit('focus', parseQuery(query.value))
   }
 
   const onBlur = (): void => {
-    hasFocus.value = false
     emit('blur', parseQuery(query.value))
   }
 
@@ -324,7 +320,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-multi-search-border-style: solid;
   --ep-multi-search-border-color: var(--border-color);
   --ep-multi-search-border-radius: var(--border-radius--default);
-  --ep-multi-search-focus-border-color: var(--primary-color);
   --ep-multi-search-disabled-border-color: var(--border-color--disabled);
 
   // Text
@@ -425,10 +420,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   &--has-icon input {
     padding-inline-start: 0;
-  }
-
-  &--focus {
-    border-color: var(--ep-multi-search-focus-border-color);
   }
 
   &--disabled {

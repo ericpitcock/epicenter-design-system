@@ -45,13 +45,11 @@
   defineOptions({ name: 'EpMultiSearch' })
 
   const input = useTemplateRef<HTMLInputElement>('input')
-  const hasFocus = ref(false)
   const value = ref('')
   const query = ref<string[]>([])
 
   const classes = computed(() => ({
     'ep-multi-search--has-icon': icon,
-    'ep-multi-search--focus': hasFocus.value,
     'ep-multi-search--disabled': disabled,
   }))
 
@@ -86,12 +84,10 @@
   }
 
   const onFocus = (): void => {
-    hasFocus.value = true
     emit('focus', parseQuery(query.value))
   }
 
   const onBlur = (): void => {
-    hasFocus.value = false
     emit('blur', parseQuery(query.value))
   }
 

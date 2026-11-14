@@ -7,7 +7,7 @@ import { computed, ref, toRef, watch } from 'vue'
 export default {
   title: 'Components/Input',
   component: EpInput,
-  decorators: [withCssProps('input', { except: ['--ep-input-border-color', '--ep-input-border-radius', '--ep-input-caret-color', '--ep-input-disabled-text-color', '--ep-input-focus-border-color', '--ep-input-font-size', '--ep-input-text-color'] }), paddedSurface],
+  decorators: [withCssProps('input', { except: ['--ep-input-border-color', '--ep-input-border-radius', '--ep-input-caret-color', '--ep-input-disabled-text-color', '--ep-input-font-size', '--ep-input-text-color'] }), paddedSurface],
   argTypes: {
     inputId: {
       table: { disable: true }
@@ -151,12 +151,6 @@ export default {
         type: 'color'
       }
     },
-    focusBorderColor: {
-      name: '--ep-input-focus-border-color',
-      control: {
-        type: 'color'
-      }
-    },
     disabledTextColor: {
       name: '--ep-input-disabled-text-color',
       control: {
@@ -182,7 +176,7 @@ export default {
       }
     },
   
-    ...cssPropArgTypes('input', { except: ['--ep-input-border-color', '--ep-input-border-radius', '--ep-input-caret-color', '--ep-input-disabled-text-color', '--ep-input-focus-border-color', '--ep-input-font-size', '--ep-input-text-color'] }),
+    ...cssPropArgTypes('input', { except: ['--ep-input-border-color', '--ep-input-border-radius', '--ep-input-caret-color', '--ep-input-disabled-text-color', '--ep-input-font-size', '--ep-input-text-color'] }),
   }
 }
 
@@ -204,7 +198,6 @@ export const Input = args => ({
         '--ep-input-bg-color': args.backgroundColor,
         '--ep-input-border-radius': args.borderRadius + 'rem',
         '--ep-input-placeholder-text-color': args.placeholderColor,
-        '--ep-input-focus-border-color': args.focusBorderColor,
         '--ep-input-disabled-text-color': args.disabledTextColor,
       }
     })

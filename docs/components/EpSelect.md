@@ -232,7 +232,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-select-border-style: solid;
   --ep-select-border-color: var(--border-color);
   --ep-select-border-radius: var(--border-radius--default);
-  --ep-select-focus-border-color: var(--primary-color);
   --ep-select-disabled-border-color: var(--border-color--disabled);
 
   // Text
@@ -257,10 +256,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
   .ep-input-styler:has(.ep-input-styler__icon-left:not(:empty)) &,
   &.ep-select--has-icon {
     --ep-select-padding-inline-start: var(--ep-select-icon-padding-inline);
-  }
-
-  &:focus-visible {
-    border-color: var(--ep-select-focus-border-color);
   }
 
   &--disabled {

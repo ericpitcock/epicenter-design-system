@@ -255,7 +255,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-input-border-style: solid;
   --ep-input-border-color: var(--border-color);
   --ep-input-border-radius: var(--border-radius--default);
-  --ep-input-focus-border-color: var(--primary-color);
   --ep-input-error-border-color: var(--status-danger-border-color);
 
   // Text
@@ -290,11 +289,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
     color: var(--ep-input-placeholder-text-color);
   }
 
-  // Previously declared but never consumed, so setting it did nothing.
-  &:focus-visible {
-    border-color: var(--ep-input-focus-border-color);
-  }
-
   &--large {
     --ep-input-icon-padding-inline: var(--control-icon-width--large);
     --ep-input-padding-inline: var(--control-padding-inline--large);
@@ -319,7 +313,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
     border-color: var(--ep-input-error-border-color);
 
     &:focus-visible {
-      border-color: var(--ep-input-error-border-color);
       outline-color: var(--ep-input-error-border-color);
     }
   }

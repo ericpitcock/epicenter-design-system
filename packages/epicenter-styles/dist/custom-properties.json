@@ -6463,14 +6463,6 @@
           "property": "border-color"
         },
         {
-          "name": "--ep-input-focus-border-color",
-          "default": "var(--primary-color)",
-          "group": "border",
-          "part": null,
-          "state": "focus",
-          "property": "border-color"
-        },
-        {
           "name": "--ep-input-font-size",
           "default": "var(--font-size--default)",
           "group": "text",
@@ -7453,14 +7445,6 @@
           "property": "text-color"
         },
         {
-          "name": "--ep-multi-search-focus-border-color",
-          "default": "var(--primary-color)",
-          "group": "border",
-          "part": null,
-          "state": "focus",
-          "property": "border-color"
-        },
-        {
           "name": "--ep-multi-search-height",
           "default": "5rem",
           "group": "box",
@@ -8397,14 +8381,6 @@
           "property": "text-color"
         },
         {
-          "name": "--ep-select-focus-border-color",
-          "default": "var(--primary-color)",
-          "group": "border",
-          "part": null,
-          "state": "focus",
-          "property": "border-color"
-        },
-        {
           "name": "--ep-select-font-size",
           "default": "inherit",
           "group": "text",
@@ -9137,14 +9113,6 @@
           "part": null,
           "state": null,
           "property": "border-width"
-        },
-        {
-          "name": "--ep-textarea-focus-border-color",
-          "default": "var(--primary-color)",
-          "group": "border",
-          "part": null,
-          "state": "focus",
-          "property": "border-color"
         },
         {
           "name": "--ep-textarea-font-size",
