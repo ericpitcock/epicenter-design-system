@@ -19,7 +19,14 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@ericpitcock/epicenter-icons-react/*": ["../epicenter-icons-react/icons/*"]
+      "@ericpitcock/epicenter-icons-react/*": ["../epicenter-icons-react/icons/*"],
+      // The icons above are type-checked from their own folder, where `react`
+      // would resolve to the repo root's @types/react: a second copy whose
+      // csstype can drift from this package's (it did, with csstype 3.2.4), and
+      // then CSSProperties from one copy won't fit a prop typed by the other.
+      // One copy for the whole program.
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
     }
   },
   "include": ["src"],
