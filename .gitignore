@@ -7,9 +7,6 @@ docs/.vitepress/dist/
 packages/epicenter-components-vue/dist/
 packages/epicenter-components-react/dist/
 
-# Each packages/* installs independently; only the root lockfile is tracked
-packages/*/package-lock.json
-
 # generated icon packages (npm run icons:generate, from the licensed
 # @hugeicons-pro package; must never be committed or published)
 packages/epicenter-icons-vue/icons/
