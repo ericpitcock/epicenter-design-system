@@ -1,0 +1,45 @@
+@use '../mixins/mixins' as *;
+
+// A nested scroll region. The ::after spacer adds room past the last item so
+// it can scroll up off the bottom edge. Its percentage height resolves against
+// the scroller's own height, so the default is "half of this scroller" rather
+// than half the viewport. A scroller sized only by max-height has no definite
+// height, so the percentage falls back to auto and the spacer collapses to 0.
+// Set --ep-scroll-area-spacer-height to 50vh for a page-height scroller.
+.ep-scroll-area {
+  --ep-scroll-area-height: 100%;
+  --ep-scroll-area-max-height: none;
+  --ep-scroll-area-content-padding: 0;
+  --ep-scroll-area-spacer-height: 50%;
+  --ep-scroll-area-scroll-padding-block-start: 0;
+  --ep-scroll-area-scroll-padding-block-end: 0;
+
+  display: block;
+  overflow: auto;
+  height: var(--ep-scroll-area-height);
+  min-height: 0;
+  max-height: var(--ep-scroll-area-max-height);
+  overscroll-behavior: contain;
+  scroll-padding-block-end: var(--ep-scroll-area-scroll-padding-block-end);
+  scroll-padding-block-start: var(--ep-scroll-area-scroll-padding-block-start);
+  scrollbar-gutter: stable;
+
+  &::after {
+    display: block;
+    height: var(--ep-scroll-area-spacer-height);
+    content: '';
+  }
+
+  &__content {
+    padding: var(--ep-scroll-area-content-padding);
+  }
+
+  &--flush {
+    --ep-scroll-area-spacer-height: 0;
+  }
+
+  &--no-scrollbar {
+    scrollbar-gutter: auto;
+    @include no-scrollbar;
+  }
+}

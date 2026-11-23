@@ -8193,6 +8193,61 @@
       ]
     },
     {
+      "block": "scroll-area",
+      "class": ".ep-scroll-area",
+      "file": "packages/epicenter-styles/scss/components/_scroll-area.scss",
+      "properties": [
+        {
+          "name": "--ep-scroll-area-content-padding",
+          "default": "0",
+          "group": "spacing",
+          "part": "content",
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-scroll-area-height",
+          "default": "100%",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-scroll-area-max-height",
+          "default": "none",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-height"
+        },
+        {
+          "name": "--ep-scroll-area-scroll-padding-block-end",
+          "default": "0",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "scroll-padding-block-end"
+        },
+        {
+          "name": "--ep-scroll-area-scroll-padding-block-start",
+          "default": "0",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "scroll-padding-block-start"
+        },
+        {
+          "name": "--ep-scroll-area-spacer-height",
+          "default": "50%",
+          "group": "box",
+          "part": "spacer",
+          "state": null,
+          "property": "height"
+        }
+      ]
+    },
+    {
       "block": "search-typeahead",
       "class": ".ep-search-typeahead",
       "file": "packages/epicenter-styles/scss/components/_search-typeahead.scss",

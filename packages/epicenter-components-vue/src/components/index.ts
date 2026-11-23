@@ -60,6 +60,7 @@ import EpPagination from './pagination/EpPagination.vue'
 import EpProgressBar from './progress-bar/EpProgressBar.vue'
 import EpRadio from './radio/EpRadio.vue'
 import EpResizable from './resizable/EpResizable.vue'
+import EpScrollArea from './scroll-area/EpScrollArea.vue'
 import EpMultiSearch from './search/EpMultiSearch.vue'
 import EpSearchTypeahead from './search/EpSearchTypeahead.vue'
 import EpSegmentedControl from './segmented-control/EpSegmentedControl.vue'
@@ -143,6 +144,7 @@ export {
   EpProgressBar,
   EpRadio,
   EpResizable,
+  EpScrollArea,
   EpMultiSearch,
   EpSearchTypeahead,
   EpSegmentedControl,
@@ -227,6 +229,7 @@ const components: Record<string, Component> = {
   EpProgressBar,
   EpRadio,
   EpResizable,
+  EpScrollArea,
   EpMultiSearch,
   EpSearchTypeahead,
   EpSegmentedControl,

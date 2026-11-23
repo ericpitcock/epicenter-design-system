@@ -20,6 +20,7 @@ export const PROPERTY_GROUPS = {
     'padding', 'padding-inline', 'padding-block',
     'padding-inline-start', 'padding-inline-end',
     'padding-block-start', 'padding-block-end',
+    'scroll-padding-block-start', 'scroll-padding-block-end',
     'gap', 'row-gap', 'column-gap',
     'margin', 'margin-inline', 'margin-block',
     'margin-inline-start', 'margin-inline-end',

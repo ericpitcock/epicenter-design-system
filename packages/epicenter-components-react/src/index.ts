@@ -90,6 +90,7 @@ export { EpMap } from './components/map/EpMap';
 export { EpCarousel } from './components/carousel/EpCarousel';
 export { EpCodeView } from './components/code-view/EpCodeView';
 export { EpResizable } from './components/resizable/EpResizable';
+export { EpScrollArea } from './components/scroll-area/EpScrollArea';
 
 // Search & Filters
 export { EpSearchTypeahead } from './components/search-typeahead/EpSearchTypeahead';
@@ -201,6 +202,7 @@ export type { EpMapProps } from './components/map/EpMap';
 export type { EpCarouselProps, CarouselImage } from './components/carousel/EpCarousel';
 export type { EpCodeViewProps } from './components/code-view/EpCodeView';
 export type { EpResizableProps } from './components/resizable/EpResizable';
+export type { EpScrollAreaProps } from './components/scroll-area/EpScrollArea';
 export type { EpSearchTypeaheadProps, SearchResult } from './components/search-typeahead/EpSearchTypeahead';
 export type { EpMultiSearchProps } from './components/multi-search/EpMultiSearch';
 export type { EpContextualLookupProps, EpEnrichmentDropdownProps, EnrichmentOption, EnrichmentResult } from './components/contextual-lookup/EpContextualLookup';
