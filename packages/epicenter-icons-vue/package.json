@@ -1,6 +1,6 @@
 {
   "name": "@ericpitcock/epicenter-icons-vue",
-  "version": "2.0.0-beta.21",
+  "version": "2.0.0-beta.22",
   "description": "Epicenter Icons for Vue 3 (generated from your licensed @hugeicons-pro/core-stroke-standard)",
   "type": "module",
   "sideEffects": false,
