@@ -13,6 +13,8 @@
     "ArrowUpRight01": "6868cd3a26397442",
     "ArrowUpRight03": "6df41265f621af3a",
     "Asterisk02": "5ee0b46656b85d0e",
+    "Beach": "e6da009b8b212509",
+    "BitcoinCircle": "fad1c7428f4e9e6d",
     "Calendar01": "5326c56364845967",
     "Cancel01": "ac2c2ebdf52e45e5",
     "CheckmarkCircle02": "32dc229bbdd9eb73",
@@ -42,11 +44,13 @@
     "MinusSign": "f73e74a42fa8ee15",
     "Moon01": "735513ffab946a64",
     "Moon02": "6b60e327587b6ba4",
+    "More03": "da984d4003f8c3ba",
     "MoreHorizontal": "5de8024626f14085",
     "MoreVertical": "b477c3a09ab6f45c",
     "Notification01": "fe7ab36bb02b86e6",
     "PaintBrush01": "3a9b4ce316d2a1f3",
     "PencilEdit01": "960f58907c74e103",
+    "PiggyBank": "062514b8713e2752",
     "Play": "cdf834fb2aa76773",
     "PlusSign": "cf2e689f21d136c9",
     "Radar01": "12d59a40d188a8d9",
@@ -64,6 +68,7 @@
     "Upload01": "b44f7d44c48c714b",
     "User": "47c9e603ebf1f3ba",
     "UserCircle02": "34c2f9abc1d2cda2",
-    "Video01": "668fa570985ff557"
+    "Video01": "668fa570985ff557",
+    "Wallet01": "140708c5f9659aaa"
   }
 }

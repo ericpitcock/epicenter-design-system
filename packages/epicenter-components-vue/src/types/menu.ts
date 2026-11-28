@@ -1,3 +1,5 @@
+import type { Component } from 'vue'
+
 /** Represents an item in EpMenu */
 export interface MenuItem {
   /** Optional child menu items */
@@ -34,4 +36,22 @@ export interface ManageMenuAction {
   key: string
   /** Text of the menu item */
   label: string
+}
+
+/** An app in EpAppMenu */
+export interface AppMenuItem {
+  /** The app's color, as any CSS color. Its icon takes it, and its tile is tinted with it while it's the current app. Defaults to the primary color. */
+  accent?: string
+  /** Shows the app dimmed and not linked, e.g. one that isn't live yet. Screen readers hear `disabledLabel` after its name. */
+  disabled?: boolean
+  /** A plain link to the app, e.g. on another domain */
+  href?: string
+  /** The app's icon component */
+  icon?: Component
+  /** Identifies the app, matched against `current` */
+  key: string
+  /** The app's name */
+  label: string
+  /** A vue-router location for the app, rendered as a router-link */
+  to?: string | Record<string, unknown>
 }

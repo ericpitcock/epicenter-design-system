@@ -4,6 +4,7 @@
 import type { Component } from 'vue'
 
 import EpAppImage from './app-image/EpAppImage.vue'
+import EpAppMenu from './app-menu/EpAppMenu.vue'
 import EpBadge from './badge/EpBadge.vue'
 import EpBanner from './banner/EpBanner.vue'
 import EpBasicTable from './basic-table/EpBasicTable.vue'
@@ -88,6 +89,7 @@ import EpZoomControl from './zoom-control/EpZoomControl.vue'
 
 export {
   EpAppImage,
+  EpAppMenu,
   EpBadge,
   EpBanner,
   EpBasicTable,
@@ -173,6 +175,7 @@ export {
 
 const components: Record<string, Component> = {
   EpAppImage,
+  EpAppMenu,
   EpBadge,
   EpBanner,
   EpBasicTable,

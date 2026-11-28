@@ -2809,6 +2809,269 @@
       ]
     },
     {
+      "block": "app-menu",
+      "class": ".ep-app-menu",
+      "file": "packages/epicenter-styles/scss/components/_app-menu.scss",
+      "properties": [
+        {
+          "name": "--ep-app-menu-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-app-menu-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-app-menu-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-app-menu-gap",
+          "default": "0.6rem",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-app-menu-icon-size",
+          "default": "3.2rem",
+          "group": "box",
+          "part": "icon",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-app-menu-icon-text-color",
+          "default": "var(--primary-color)",
+          "group": "text",
+          "part": "icon",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-app-menu-label-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-app-menu-label-line-height",
+          "default": "var(--text-line-height--tight)",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "line-height"
+        },
+        {
+          "name": "--ep-app-menu-label-text-align",
+          "default": "center",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "text-align"
+        },
+        {
+          "name": "--ep-app-menu-label-white-space",
+          "default": "normal",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "white-space"
+        },
+        {
+          "name": "--ep-app-menu-min-width",
+          "default": "auto",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "min-width"
+        },
+        {
+          "name": "--ep-app-menu-padding",
+          "default": "var(--space--4)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-app-menu-shadow",
+          "default": "var(--shadow--dropdown)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "shadow"
+        },
+        {
+          "name": "--ep-app-menu-tile-aspect-ratio",
+          "default": "1",
+          "group": "box",
+          "part": "tile",
+          "state": null,
+          "property": "aspect-ratio"
+        },
+        {
+          "name": "--ep-app-menu-tile-border-radius",
+          "default": "var(--border-radius--default)",
+          "group": "border",
+          "part": "tile",
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-app-menu-tile-disabled-opacity",
+          "default": "0.6",
+          "group": "effect",
+          "part": "tile",
+          "state": "disabled",
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-app-menu-tile-disabled-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "tile",
+          "state": "disabled",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-flex-direction",
+          "default": "column",
+          "group": "layout",
+          "part": "tile",
+          "state": null,
+          "property": "flex-direction"
+        },
+        {
+          "name": "--ep-app-menu-tile-focus-outline-offset",
+          "default": "calc(var(--focus-outline-width) * -1)",
+          "group": "effect",
+          "part": "tile",
+          "state": "focus",
+          "property": "outline-offset"
+        },
+        {
+          "name": "--ep-app-menu-tile-gap",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "tile",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-app-menu-tile-hover-bg-color",
+          "default": "var(--interface-foreground)",
+          "group": "surface",
+          "part": "tile",
+          "state": "hover",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-hover-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "tile",
+          "state": "hover",
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-justify-content",
+          "default": "center",
+          "group": "layout",
+          "part": "tile",
+          "state": null,
+          "property": "justify-content"
+        },
+        {
+          "name": "--ep-app-menu-tile-min-height",
+          "default": "auto",
+          "group": "box",
+          "part": "tile",
+          "state": null,
+          "property": "min-height"
+        },
+        {
+          "name": "--ep-app-menu-tile-padding-block",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "tile",
+          "state": null,
+          "property": "padding-block"
+        },
+        {
+          "name": "--ep-app-menu-tile-padding-inline",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "tile",
+          "state": null,
+          "property": "padding-inline"
+        },
+        {
+          "name": "--ep-app-menu-tile-selected-bg-color",
+          "default": "color-mix(in srgb, var(--ep-app-menu-icon-text-color) 8%, transparent)",
+          "group": "surface",
+          "part": "tile",
+          "state": "selected",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-selected-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "tile",
+          "state": "selected",
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-selected-font-variation-settings",
+          "default": "var(--font-weight--semi-bold)",
+          "group": "text",
+          "part": "tile",
+          "state": "selected",
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-app-menu-tile-selected-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "tile",
+          "state": "selected",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-app-menu-tile-size",
+          "default": "8.8rem",
+          "group": "box",
+          "part": "tile",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-app-menu-tile-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "tile",
+          "state": null,
+          "property": "text-color"
+        }
+      ]
+    },
+    {
       "block": "badge",
       "class": ".ep-badge",
       "file": "packages/epicenter-styles/scss/components/_badge.scss",

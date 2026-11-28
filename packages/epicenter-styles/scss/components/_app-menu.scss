@@ -1,0 +1,183 @@
+@use '../mixins/mixins' as *;
+
+// The panel of a dropdown that switches between a family of apps. A grid of
+// square tiles by default, laid out to be recognised by position; or, with
+// .ep-app-menu--list, a column of rows. Either way it is a <nav> of links,
+// not an EpMenu: these are places to go, not commands.
+
+// The app you are in is the tile filled with a tint of its accent. The
+// accent is set per tile, inline, as --ep-app-menu-icon-text-color.
+.ep-app-menu {
+  // Panel
+  --ep-app-menu-min-width: auto;
+  --ep-app-menu-padding: var(--space--4);
+  --ep-app-menu-gap: 0.6rem;
+  --ep-app-menu-bg-color: var(--interface-surface);
+  --ep-app-menu-border-color: var(--border-color);
+  --ep-app-menu-border-radius: var(--border-radius--large);
+  --ep-app-menu-shadow: var(--shadow--dropdown);
+
+  // Tile. The grid track sets the width and the height follows it, so the
+  // icon and label are centred in it as a pair.
+  --ep-app-menu-tile-size: 8.8rem;
+  --ep-app-menu-tile-aspect-ratio: 1;
+  --ep-app-menu-tile-min-height: auto;
+  --ep-app-menu-tile-flex-direction: column;
+  --ep-app-menu-tile-justify-content: center;
+  --ep-app-menu-tile-padding-inline: var(--space--1);
+  --ep-app-menu-tile-padding-block: var(--space--1);
+  --ep-app-menu-tile-gap: var(--space--2);
+  --ep-app-menu-tile-border-radius: var(--border-radius--default);
+  --ep-app-menu-tile-text-color: var(--text-color);
+  --ep-app-menu-tile-hover-bg-color: var(--interface-foreground);
+  --ep-app-menu-tile-hover-border-color: var(--border-color);
+  --ep-app-menu-tile-selected-bg-color: color-mix(in srgb, var(--ep-app-menu-icon-text-color) 8%, transparent);
+  --ep-app-menu-tile-selected-border-color: var(--border-color);
+  --ep-app-menu-tile-selected-text-color: var(--text-color--loud);
+  --ep-app-menu-tile-selected-font-variation-settings: var(--font-weight--semi-bold);
+  --ep-app-menu-tile-disabled-text-color: var(--text-color--subtle);
+  --ep-app-menu-tile-disabled-opacity: 0.6;
+  // Inside the tile, so a ring never runs into its neighbour.
+  --ep-app-menu-tile-focus-outline-offset: calc(var(--focus-outline-width) * -1);
+
+  // Icon: just the glyph, in the app's color. The tile is the box.
+  --ep-app-menu-icon-size: 3.2rem;
+  --ep-app-menu-icon-text-color: var(--primary-color);
+
+  // Label. A two-word name wraps in a tile, so it stays centred and tight.
+  --ep-app-menu-label-font-size: var(--font-size--small);
+  --ep-app-menu-label-line-height: var(--text-line-height--tight);
+  --ep-app-menu-label-text-align: center;
+  --ep-app-menu-label-white-space: normal;
+
+  min-width: var(--ep-app-menu-min-width);
+  box-sizing: border-box;
+  padding: var(--ep-app-menu-padding);
+  border: var(--border-width--hairline) solid var(--ep-app-menu-border-color);
+  border-radius: var(--ep-app-menu-border-radius);
+  background: var(--ep-app-menu-bg-color);
+  box-shadow: var(--ep-app-menu-shadow);
+}
+
+// A column of rows, [ icon  label ], read top to bottom like a menu.
+.ep-app-menu--list {
+  --ep-app-menu-min-width: 20rem;
+  --ep-app-menu-padding: 0.6rem;
+  --ep-app-menu-gap: 0.2rem;
+  --ep-app-menu-tile-aspect-ratio: auto;
+  --ep-app-menu-tile-min-height: var(--control-height--large);
+  --ep-app-menu-tile-flex-direction: row;
+  --ep-app-menu-tile-justify-content: flex-start;
+  --ep-app-menu-tile-padding-inline: var(--space--3);
+  --ep-app-menu-tile-gap: var(--space--3);
+  --ep-app-menu-icon-size: 2rem;
+  --ep-app-menu-label-font-size: var(--font-size--default);
+  --ep-app-menu-label-text-align: start;
+  --ep-app-menu-label-white-space: nowrap;
+}
+
+// Fixed tracks: the panel is as wide as its columns however many apps there
+// are. The component sets the column count inline; two make four apps a
+// square.
+.ep-app-menu__grid {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: var(--ep-app-menu-gap);
+  grid-template-columns: repeat(2, var(--ep-app-menu-tile-size));
+  list-style: none;
+
+  .ep-app-menu--list & {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ep-app-menu__tile {
+  // Resolved here rather than inherited from the root, so it tints with this
+  // tile's own accent.
+  --ep-app-menu-tile-selected-bg-color: color-mix(in srgb, var(--ep-app-menu-icon-text-color) 8%, transparent);
+
+  // Holds the visually hidden disabled text.
+  position: relative;
+  display: flex;
+  min-height: var(--ep-app-menu-tile-min-height);
+  box-sizing: border-box;
+  flex-direction: var(--ep-app-menu-tile-flex-direction);
+  align-items: center;
+  justify-content: var(--ep-app-menu-tile-justify-content);
+  padding: var(--ep-app-menu-tile-padding-block) var(--ep-app-menu-tile-padding-inline);
+  border: var(--border-width--hairline) solid transparent;
+  border-radius: var(--ep-app-menu-tile-border-radius);
+  aspect-ratio: var(--ep-app-menu-tile-aspect-ratio);
+  background: transparent;
+  color: var(--ep-app-menu-tile-text-color);
+  gap: var(--ep-app-menu-tile-gap);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline-offset: var(--ep-app-menu-tile-focus-outline-offset);
+  }
+
+  // Only a link hovers: the current tile is already filled, and a disabled
+  // one goes nowhere.
+  &:is(a):not(.ep-app-menu__tile--current) {
+    @include hover {
+      border-color: var(--ep-app-menu-tile-hover-border-color);
+      background: var(--ep-app-menu-tile-hover-bg-color);
+      cursor: pointer;
+    }
+  }
+}
+
+.ep-app-menu__tile--current {
+  border-color: var(--ep-app-menu-tile-selected-border-color);
+  background: var(--ep-app-menu-tile-selected-bg-color);
+
+  .ep-app-menu__label {
+    color: var(--ep-app-menu-tile-selected-text-color);
+    font-variation-settings: var(--ep-app-menu-tile-selected-font-variation-settings);
+  }
+}
+
+.ep-app-menu__tile--disabled {
+  --ep-app-menu-icon-text-color: var(--ep-app-menu-tile-disabled-text-color);
+
+  color: var(--ep-app-menu-tile-disabled-text-color);
+  cursor: default;
+  opacity: var(--ep-app-menu-tile-disabled-opacity);
+}
+
+.ep-app-menu__icon {
+  display: grid;
+  flex: none;
+  color: var(--ep-app-menu-icon-text-color);
+  place-items: center;
+
+  .ep-icon {
+    --ep-icon-width: var(--ep-app-menu-icon-size);
+    --ep-icon-height: var(--ep-app-menu-icon-size);
+  }
+
+  // A custom icon that isn't an EpIcon still gets the size.
+  > :not(.ep-icon) {
+    width: var(--ep-app-menu-icon-size);
+    height: var(--ep-app-menu-icon-size);
+  }
+}
+
+.ep-app-menu__label {
+  font-size: var(--ep-app-menu-label-font-size);
+  line-height: var(--ep-app-menu-label-line-height);
+  text-align: var(--ep-app-menu-label-text-align);
+  white-space: var(--ep-app-menu-label-white-space);
+}
+
+// Dimmed is enough to see; this is for screen readers.
+.ep-app-menu__disabled-text {
+  position: absolute;
+  overflow: hidden;
+  width: var(--border-width--hairline);
+  height: var(--border-width--hairline);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
