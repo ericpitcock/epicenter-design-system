@@ -51,7 +51,10 @@
   const imgEl = useTemplateRef<HTMLImageElement>('imgEl')
   const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
 
-  // `visible`: no src until the box is near the viewport. The root keeps its
+  // `visible`: no src until the box is near the viewport. The src, srcset,
+  // and sizes bind as attributes (.attr): bound as properties, Vue writes an
+  // empty src for undefined and then removes it, and WebKit answers that
+  // empty src with an `error` event. The root keeps its
   // aspect-ratio box meanwhile, so the layout doesn't move when it arrives.
   const released = useInView(rootEl, {
     rootMargin,
@@ -77,6 +80,10 @@
   }
 
   const onError = (event: Event): void => {
+    // An img with no src hasn't failed: it's waiting on `visible`. WebKit can
+    // still fire `error` on one, and the error state would drop the img for
+    // good.
+    if (!imgEl.value?.getAttribute('src')) return
     settleError()
     emit('error', event)
   }
@@ -227,9 +234,9 @@
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :src="released ? src : undefined"
-      :srcset="released ? srcset : undefined"
-      :sizes="released && srcset ? sizes : undefined"
+      :src.attr="released ? src : undefined"
+      :srcset.attr="released ? srcset : undefined"
+      :sizes.attr="released && srcset ? sizes : undefined"
       :alt.attr="resolvedAlt"
       :width="width"
       :height="height"
