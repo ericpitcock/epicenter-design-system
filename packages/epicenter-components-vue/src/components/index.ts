@@ -67,6 +67,7 @@ import EpSearchTypeahead from './search/EpSearchTypeahead.vue'
 import EpSegmentedControl from './segmented-control/EpSegmentedControl.vue'
 import EpSelect from './select/EpSelect.vue'
 import EpSignIn from './sign-in/EpSignIn.vue'
+import EpSlider from './slider/EpSlider.vue'
 import EpStatusIndicator from './status-indicator/EpStatusIndicator.vue'
 import EpDatePickerFilter from './table/EpDatePickerFilter.vue'
 import EpRangeInputFilter from './table/EpRangeInputFilter.vue'
@@ -152,6 +153,7 @@ export {
   EpSegmentedControl,
   EpSelect,
   EpSignIn,
+  EpSlider,
   EpStatusIndicator,
   EpDatePickerFilter,
   EpRangeInputFilter,
@@ -238,6 +240,7 @@ const components: Record<string, Component> = {
   EpSegmentedControl,
   EpSelect,
   EpSignIn,
+  EpSlider,
   EpStatusIndicator,
   EpDatePickerFilter,
   EpRangeInputFilter,

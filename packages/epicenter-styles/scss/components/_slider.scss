@@ -1,0 +1,138 @@
+.ep-slider {
+  // Box
+  --ep-slider-gap: 1rem;
+  --ep-slider-track-width: 16rem;
+  --ep-slider-track-height: 0.4rem;
+  --ep-slider-thumb-size: 1.6rem;
+  // Taller than the track looks, so it is easy to grab.
+  --ep-slider-input-height: 2.4rem;
+  // The component writes this inline, from the longest value it can show, so
+  // the track holds still as the value changes.
+  --ep-slider-value-min-width: 0;
+
+  // Surface
+  --ep-slider-track-bg-color: var(--border-color);
+  --ep-slider-fill-bg-color: var(--primary-color);
+  --ep-slider-thumb-bg-color: var(--primary-color);
+  --ep-slider-fill-disabled-bg-color: var(--text-color--disabled);
+  --ep-slider-thumb-disabled-bg-color: var(--text-color--disabled);
+
+  // Border
+  --ep-slider-border-radius: var(--border-radius--full);
+
+  // Text
+  --ep-slider-font-size: var(--font-size--default);
+  --ep-slider-disabled-text-color: var(--text-color--disabled);
+
+  // Effect. The component writes --ep-slider-fill-scale inline from where the
+  // value sits between min and max; it is declared here so the root block
+  // stays the complete list.
+  --ep-slider-fill-scale: 0;
+  // One gradient draws both halves of the track. The fill stops at the thumb's
+  // center, which travels the track's width less one thumb.
+  --ep-slider-track-bg-image:
+    linear-gradient(
+      to right,
+      var(--ep-slider-fill-bg-color)
+        calc(var(--ep-slider-thumb-size) / 2 + (100% - var(--ep-slider-thumb-size)) * var(--ep-slider-fill-scale)),
+      var(--ep-slider-track-bg-color) 0
+    );
+
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  font-size: var(--ep-slider-font-size);
+  gap: var(--ep-slider-gap);
+
+  &__label,
+  &__value {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  &__value {
+    min-width: var(--ep-slider-value-min-width);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__input {
+    width: var(--ep-slider-track-width);
+    min-width: 0;
+    height: var(--ep-slider-input-height);
+    flex: 0 1 auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ep-slider-border-radius);
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+
+    // WebKit and Firefox each get their own rules, not a shared list: a browser
+    // drops the whole list over the one selector it doesn't know.
+    &::-webkit-slider-runnable-track {
+      height: var(--ep-slider-track-height);
+      border-radius: var(--ep-slider-border-radius);
+      background-image: var(--ep-slider-track-bg-image);
+    }
+
+    &::-moz-range-track {
+      height: var(--ep-slider-track-height);
+      border-radius: var(--ep-slider-border-radius);
+      background-image: var(--ep-slider-track-bg-image);
+    }
+
+    // WebKit hangs the thumb from the top of the track, so it's pulled up to
+    // center on it. Firefox centers its own.
+    &::-webkit-slider-thumb {
+      width: var(--ep-slider-thumb-size);
+      height: var(--ep-slider-thumb-size);
+      border: 0;
+      border-radius: var(--ep-slider-border-radius);
+      margin-top: calc(var(--ep-slider-track-height) / 2 - var(--ep-slider-thumb-size) / 2);
+      appearance: none;
+      background: var(--ep-slider-thumb-bg-color);
+    }
+
+    &::-moz-range-thumb {
+      width: var(--ep-slider-thumb-size);
+      height: var(--ep-slider-thumb-size);
+      border: 0;
+      border-radius: var(--ep-slider-border-radius);
+      background: var(--ep-slider-thumb-bg-color);
+    }
+  }
+
+  &--small {
+    --ep-slider-gap: 0.8rem;
+    --ep-slider-thumb-size: 1.2rem;
+    --ep-slider-font-size: var(--font-size--small);
+  }
+
+  &--large {
+    --ep-slider-gap: 1.2rem;
+    --ep-slider-track-height: 0.6rem;
+    --ep-slider-thumb-size: 2rem;
+    --ep-slider-font-size: var(--font-size--body);
+  }
+
+  &--disabled {
+    --ep-slider-fill-bg-color: var(--ep-slider-fill-disabled-bg-color);
+    --ep-slider-thumb-bg-color: var(--ep-slider-thumb-disabled-bg-color);
+
+    color: var(--ep-slider-disabled-text-color);
+  }
+
+  &--disabled &__input {
+    cursor: not-allowed;
+  }
+
+  // High-contrast modes drop backgrounds, and the track with them, so the
+  // browser draws its own slider there.
+  @media (forced-colors: active) {
+    &__input,
+    &__input::-webkit-slider-thumb {
+      appearance: auto;
+    }
+  }
+}

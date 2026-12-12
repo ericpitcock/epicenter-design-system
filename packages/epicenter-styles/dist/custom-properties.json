@@ -8828,6 +8828,141 @@
       ]
     },
     {
+      "block": "slider",
+      "class": ".ep-slider",
+      "file": "packages/epicenter-styles/scss/components/_slider.scss",
+      "properties": [
+        {
+          "name": "--ep-slider-border-radius",
+          "default": "var(--border-radius--full)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-slider-disabled-text-color",
+          "default": "var(--text-color--disabled)",
+          "group": "text",
+          "part": null,
+          "state": "disabled",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-slider-fill-bg-color",
+          "default": "var(--primary-color)",
+          "group": "surface",
+          "part": "fill",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-slider-fill-disabled-bg-color",
+          "default": "var(--text-color--disabled)",
+          "group": "surface",
+          "part": "fill",
+          "state": "disabled",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-slider-fill-scale",
+          "default": "0",
+          "group": "effect",
+          "part": "fill",
+          "state": null,
+          "property": "scale"
+        },
+        {
+          "name": "--ep-slider-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-slider-gap",
+          "default": "1rem",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-slider-input-height",
+          "default": "2.4rem",
+          "group": "box",
+          "part": "input",
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-slider-thumb-bg-color",
+          "default": "var(--primary-color)",
+          "group": "surface",
+          "part": "thumb",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-slider-thumb-disabled-bg-color",
+          "default": "var(--text-color--disabled)",
+          "group": "surface",
+          "part": "thumb",
+          "state": "disabled",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-slider-thumb-size",
+          "default": "1.6rem",
+          "group": "box",
+          "part": "thumb",
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-slider-track-bg-color",
+          "default": "var(--border-color)",
+          "group": "surface",
+          "part": "track",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-slider-track-bg-image",
+          "default": "linear-gradient(\n      to right,\n      var(--ep-slider-fill-bg-color)\n        calc(var(--ep-slider-thumb-size) / 2 + (100% - var(--ep-slider-thumb-size)) * var(--ep-slider-fill-scale)),\n      var(--ep-slider-track-bg-color) 0\n    )",
+          "group": "surface",
+          "part": "track",
+          "state": null,
+          "property": "bg-image"
+        },
+        {
+          "name": "--ep-slider-track-height",
+          "default": "0.4rem",
+          "group": "box",
+          "part": "track",
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-slider-track-width",
+          "default": "16rem",
+          "group": "box",
+          "part": "track",
+          "state": null,
+          "property": "width"
+        },
+        {
+          "name": "--ep-slider-value-min-width",
+          "default": "0",
+          "group": "box",
+          "part": "value",
+          "state": null,
+          "property": "min-width"
+        }
+      ]
+    },
+    {
       "block": "split-button",
       "class": ".ep-split-button",
       "file": "packages/epicenter-styles/scss/components/_split-button.scss",
