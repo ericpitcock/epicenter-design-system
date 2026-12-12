@@ -21,3 +21,5 @@ export const Playground = () => ({
   components: { ThemePlayground },
   template: '<theme-playground />',
 })
+// The same name as the title, so Storybook shows it without a folder of its own.
+Playground.storyName = 'Theme Playground'

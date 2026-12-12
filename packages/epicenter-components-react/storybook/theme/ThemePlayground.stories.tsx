@@ -23,4 +23,5 @@ export default meta
 
 type Story = StoryObj<typeof ThemePlayground>
 
-export const Playground: Story = {}
+// The same name as the title, so Storybook shows it without a folder of its own.
+export const Playground: Story = { name: 'Theme Playground' }
