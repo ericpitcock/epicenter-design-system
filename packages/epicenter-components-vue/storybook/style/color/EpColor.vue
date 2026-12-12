@@ -27,8 +27,10 @@
     stickyHeader: true,
   }
 
+  const CHART_PALETTE = 'Chart Palette'
+
   const menuItems = [
-    { id: faker.string.uuid(), label: 'Chart Sequence', },
+    { id: faker.string.uuid(), label: CHART_PALETTE },
     { type: 'divider' },
     { id: faker.string.uuid(), label: 'All' },
     { id: faker.string.uuid(), label: 'Grayscale' },
@@ -122,16 +124,21 @@
         createColorEntry(name, value, 'grayscale')
       ),
 
-      // Chart sequence
+      // Chart palette. No contrast: these fill bars and lines, not text.
       ...Object.entries(chartSeq).map(([name, value]) => {
         const themeBasedValue = value[props.theme] || value.dark
-        return createColorEntry(name, themeBasedValue, 'chartsequence')
+        return {
+          ...createColorEntry(name, themeBasedValue, 'chartpalette'),
+          color: name.replace('chart-sequence-', 'chart palette '),
+          contrast: null,
+        }
       })
     ]
   })
 
   const activeItem = ref('All')
   const filter = ref('')
+  const isChartPalette = computed(() => activeItem.value === CHART_PALETTE)
 
   const filteredData = computed(() => {
     if (!filter.value || filter.value === 'all') {
@@ -212,10 +219,22 @@
     </div>
     <div class="colors__content">
       <ep-container ref="epContainerComponent">
+        <p
+          v-if="isChartPalette"
+          class="colors__note"
+        >
+          Charts don’t use these in order. Each one picks the set that’s easiest to
+          tell apart for the number of colors it needs. See the sets in
+          <a
+            href="./?path=/story/style-chart-palette--chart-palette"
+            target="_parent"
+          >Chart Palette</a>.
+        </p>
         <ep-table
           class="colors__table"
           :columns="tableColumns"
           :data="filteredData"
+          :hidden-columns="isChartPalette ? ['contrast'] : []"
           v-bind="tableProps"
         >
           <template #thead="{ visibleColumns }">
@@ -310,6 +329,17 @@
         --ep-container-bg-color: var(--interface-surface);
         --ep-container-border-width: 0.1rem;
         --ep-container-overflow: auto;
+      }
+    }
+
+    &__note {
+      max-width: 60ch;
+      padding: 3rem 3rem 1.5rem;
+      color: var(--text-color--subtle);
+
+      a {
+        color: var(--text-color--link);
+        text-decoration: underline;
       }
     }
 
