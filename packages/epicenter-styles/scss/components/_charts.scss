@@ -1,5 +1,7 @@
 @use 'sass:list';
+@use 'sass:map';
 @use '../color/chart-sequence';
+@use '../color/chart-sets';
 @use '../../node_modules/highcharts/css/highcharts.css';
 
 // Highcharts in styled mode paints a series through two hooks: a
@@ -11,10 +13,20 @@
 // adding a color there widens the loop with no second edit and no chance of an
 // index pointing at a token that does not exist.
 
-// Two layers, each with a job. `--chart-sequence-NN` is the design token.
-// `--highcharts-color-N` is Highcharts' own name for slot N, which doubles as
-// the per-chart override hook: EpChart's `chartColors` prop sets these on the
-// wrapper element, and the wrapper is nearer than :root, so it wins.
+// Three layers, nearest first:
+
+// `--highcharts-color-N` is the override hook: Highcharts' own name for slot N,
+// which EpChart's `chartColors` prop, or any theme, can set. Highcharts gives
+// it a default, so it is put back to unset here for the next layer to show.
+
+// `--chart-color-N` is the color a chart of this size should use in slot N. A
+// palette's first six colors are not its best six, so a chart says how many it
+// needs with `data-chart-colors`, and gets the set that stays furthest apart
+// for every kind of color vision (scripts/chart-sets.mjs works them out).
+// EpChart and EpDonutChart set the attribute themselves.
+
+// `--chart-sequence-NN` is the design token, and the color of slot N in a chart
+// that never says how many it needs.
 
 // The tokens are whole colors — `light-dark(hsl(…), hsl(…))` — so nothing here
 // wraps them in hsl(). Doing so was the old bug: `hsl(light-dark(…))` is invalid,
@@ -29,7 +41,21 @@
   @each $name in chart-sequence.$names {
     $slot: list.index(chart-sequence.$names, $name) - 1;
 
-    --highcharts-color-#{$slot}: var(--#{$name});
+    --highcharts-color-#{$slot}: initial;
+  }
+}
+
+@each $count, $set in chart-sets.$sets {
+  $light: map.get($set, 'light');
+  $dark: map.get($set, 'dark');
+
+  [data-chart-colors='#{$count}'] {
+    @for $slot from 1 through $count {
+      $light-name: list.nth(chart-sequence.$names, list.nth($light, $slot) + 1);
+      $dark-name: list.nth(chart-sequence.$names, list.nth($dark, $slot) + 1);
+
+      --chart-color-#{$slot - 1}: light-dark(var(--#{$light-name}), var(--#{$dark-name}));
+    }
   }
 }
 
@@ -37,8 +63,8 @@
   $slot: list.index(chart-sequence.$names, $name) - 1;
 
   .highcharts-color-#{$slot} {
-    fill: var(--highcharts-color-#{$slot});
-    stroke: var(--highcharts-color-#{$slot});
+    fill: var(--highcharts-color-#{$slot}, var(--chart-color-#{$slot}, var(--#{$name})));
+    stroke: var(--highcharts-color-#{$slot}, var(--chart-color-#{$slot}, var(--#{$name})));
   }
 }
 

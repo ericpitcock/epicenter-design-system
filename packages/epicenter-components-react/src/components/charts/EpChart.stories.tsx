@@ -43,3 +43,30 @@ export const StackedColumnChart: Story = {
     options: stackedColumnChartOptions,
   },
 };
+
+// A chart counts the colors it needs and gets the set of that size that is
+// easiest to tell apart, whatever the reader's color vision. Past eight or so,
+// even the best set has colors that look alike.
+const distinctCharts = [2, 3, 4, 5, 6, 7, 8, 10, 14].map(count => ({
+  count,
+  options: {
+    chart: { type: 'pie', animation: false },
+    plotOptions: {
+      pie: { animation: false, borderRadius: 0, dataLabels: { enabled: false } },
+    },
+    series: [{ colorByPoint: true, data: Array.from({ length: count }, () => 1) }],
+  },
+}));
+
+export const DistinctColors: Story = {
+  render: () => (
+    <div style={{ display: 'grid', width: 'min(100rem, 90vw)', gap: '3rem', gridTemplateColumns: 'repeat(auto-fit, minmax(22rem, 1fr))' }}>
+      {distinctCharts.map(({ count, options }) => (
+        <div key={count} style={{ textAlign: 'center' }}>
+          <EpChart options={options} height={220} />
+          {count} colors
+        </div>
+      ))}
+    </div>
+  ),
+};

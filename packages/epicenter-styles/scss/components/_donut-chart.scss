@@ -51,6 +51,6 @@
   $slot: list.index(chart-sequence.$names, $name) - 1;
 
   .ep-donut-chart__arc--#{$slot} {
-    fill: var(--#{$name});
+    fill: var(--chart-color-#{$slot}, var(--#{$name}));
   }
 }

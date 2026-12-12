@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 
+import { countColors, paletteSize, setChartColors } from '../../utils/chart-colors'
+
 export interface EpChartProps {
   /** Custom color overrides for chart series (CSS custom properties) */
   chartColors?: React.CSSProperties
   /** Additional CSS classes */
   className?: string
+  /** How many colors to choose for. Defaults to how many the chart draws; set it to keep the colors steady in a chart that gets filtered */
+  colorCount?: number
   /** Height of the chart in pixels */
   height?: number
   /** Highcharts configuration options object */
@@ -34,15 +38,6 @@ const chartDefaults = {
 const NO_OPTIONS = {}
 const NO_COLORS: React.CSSProperties = {}
 
-// Styled mode cycles series colors modulo colorCount, so a chart with more
-// series than that repeats a color. The stylesheet publishes how many
-// --chart-sequence-NN tokens exist; reading it here means the cycle is the
-// palette, and stays so when the palette grows.
-const paletteSize = (element: HTMLElement) => {
-  const declared = getComputedStyle(element).getPropertyValue('--chart-sequence-count')
-  return Number.parseInt(declared, 10) || 10
-}
-
 /**
  * EpChart - Highcharts wrapper component
  * 
@@ -50,7 +45,7 @@ const paletteSize = (element: HTMLElement) => {
  * Provides chart reflow method for responsive resizing.
  */
 export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProps>(
-  ({ chartColors = NO_COLORS, height = 400, options = NO_OPTIONS, className = '' }, ref) => {
+  ({ chartColors = NO_COLORS, colorCount, height = 400, options = NO_OPTIONS, className = '' }, ref) => {
     const chartRef = useRef<any>(null)
     const [chartId] = useState(() => `ep-chart-${Math.random().toString(36).substring(7)}`)
 
@@ -59,6 +54,23 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
         chartRef.current.reflow()
       }
     }
+
+    // The palette's first few colors are not its best few, so the chart counts
+    // what it drew and the stylesheet answers with the most distinguishable
+    // set of that size. Again on every render, since data can come and go.
+    // Read through a ref, so a new count doesn't redraw the chart.
+    const colorCountRef = useRef(colorCount)
+
+    const chooseColors = () => {
+      const element = document.getElementById(chartId)
+      if (!chartRef.current || !element) return
+      setChartColors(element, colorCountRef.current ?? countColors(chartRef.current.series))
+    }
+
+    useEffect(() => {
+      colorCountRef.current = colorCount
+      chooseColors()
+    }, [colorCount])
 
     React.useImperativeHandle(ref, () => ({
       reflowChart
@@ -82,6 +94,8 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
           { chart: { colorCount: paletteSize(element) } },
           options
         ))
+        Highcharts.addEvent(chartRef.current, 'render', chooseColors)
+        chooseColors()
       }
 
       drawChart()

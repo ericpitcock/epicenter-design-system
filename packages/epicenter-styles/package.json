@@ -7,6 +7,7 @@
     ".": "./dist/epicenter-design-system.css",
     "./theme.css": "./dist/theme.css",
     "./custom-properties.json": "./dist/custom-properties.json",
+    "./chart-sets.json": "./dist/chart-sets.json",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
@@ -39,6 +40,7 @@
   "license": "MIT",
   "devDependencies": {
     "chokidar": "^3.6.0",
+    "color-blind": "^0.1.3",
     "fs-extra": "^11.2.0",
     "glob": "^13.0.6",
     "highcharts": "^12.0.2",

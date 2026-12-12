@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 
+import { paletteSize, setChartColors } from '../../utils/chart-colors'
+
 export interface EpDonutChartProps {
   /** If true, animates the chart on initial render */
   animate?: boolean
@@ -70,10 +72,11 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
       // --chart-sequence-NN token and publishes how many there are. Reading the
       // count is all this needs to know to wrap around, and the colors stay
       // overridable and theme-aware because they never leave the stylesheet.
-      const paletteSize = Number.parseInt(
-        getComputedStyle(containerRef.current).getPropertyValue('--chart-sequence-count'),
-        10
-      ) || 1
+      const colorCount = paletteSize(containerRef.current, 1)
+
+      // The stylesheet holds the most distinguishable set for each number of
+      // colors, so the donut says how many it has.
+      setChartColors(containerRef.current, data.length)
 
       const arc = d3.arc<any>()
         .innerRadius(radius - 26)
@@ -123,7 +126,7 @@ export const EpDonutChart: React.FC<EpDonutChartProps> = ({
 
       arcs.append('path')
         .attr('d', arc as any)
-        .attr('class', (_d: unknown, i: number) => `ep-donut-chart__arc--${i % paletteSize}`)
+        .attr('class', (_d: unknown, i: number) => `ep-donut-chart__arc--${i % colorCount}`)
         .attr('stroke', 'var(--interface-surface)')
         .attr('stroke-width', '0.3rem')
         .on('mouseover', handleMouseOver)

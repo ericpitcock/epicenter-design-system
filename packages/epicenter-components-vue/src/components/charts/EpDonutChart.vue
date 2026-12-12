@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
+  import { paletteSize, setChartColors } from '../../utils/chart-colors'
+
   interface Props {
     animate?: boolean
     data: number[]
@@ -101,10 +103,11 @@
     // --chart-sequence-NN token and publishes how many there are. Reading the
     // count is all this needs to know to wrap around, and the colors stay
     // overridable and theme-aware because they never leave the stylesheet.
-    const paletteSize = Number.parseInt(
-      getComputedStyle(container.value!).getPropertyValue('--chart-sequence-count'),
-      10
-    ) || 1
+    const colorCount = paletteSize(container.value!, 1)
+
+    // The stylesheet holds the most distinguishable set for each number of
+    // colors, so the donut says how many it has.
+    setChartColors(container.value!, data.length)
 
     const arc = d3.arc()
       .innerRadius(radius - 26)
@@ -122,7 +125,7 @@
 
     arcs.append('path')
       .attr('d', arc)
-      .attr('class', (_d: unknown, i: number) => `ep-donut-chart__arc--${i % paletteSize}`)
+      .attr('class', (_d: unknown, i: number) => `ep-donut-chart__arc--${i % colorCount}`)
       .attr('stroke', 'var(--interface-surface)')
       .attr('stroke-width', '0.3rem')
       .on('mouseover', onMouseOver)

@@ -249,6 +249,96 @@
       "themeAware": true
     },
     {
+      "name": "--chart-color-#{$slot - 1}",
+      "default": "light-dark(var(--#{$light-name}), var(--#{$dark-name}))",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-0",
+      "default": "light-dark(var(--chart-sequence-00), var(--chart-sequence-00))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-1",
+      "default": "light-dark(var(--chart-sequence-11), var(--chart-sequence-09))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-10",
+      "default": "light-dark(var(--chart-sequence-03), var(--chart-sequence-03))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-11",
+      "default": "light-dark(var(--chart-sequence-03), var(--chart-sequence-03))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-12",
+      "default": "light-dark(var(--chart-sequence-02), var(--chart-sequence-03))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-13",
+      "default": "light-dark(var(--chart-sequence-03), var(--chart-sequence-03))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-2",
+      "default": "light-dark(var(--chart-sequence-09), var(--chart-sequence-12))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-3",
+      "default": "light-dark(var(--chart-sequence-10), var(--chart-sequence-06))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-4",
+      "default": "light-dark(var(--chart-sequence-09), var(--chart-sequence-09))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-5",
+      "default": "light-dark(var(--chart-sequence-07), var(--chart-sequence-05))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-6",
+      "default": "light-dark(var(--chart-sequence-05), var(--chart-sequence-05))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-7",
+      "default": "light-dark(var(--chart-sequence-05), var(--chart-sequence-05))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-8",
+      "default": "light-dark(var(--chart-sequence-05), var(--chart-sequence-04))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-color-9",
+      "default": "light-dark(var(--chart-sequence-03), var(--chart-sequence-05))",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": true
+    },
+    {
       "name": "--chart-sequence-00",
       "default": "light-dark(hsl(262 51% 58%), hsl(262 51% 58%))",
       "file": "packages/epicenter-styles/scss/color/_chart-sequence.scss",
@@ -1212,7 +1302,7 @@
     },
     {
       "name": "--highcharts-color-#{$slot}",
-      "default": "var(--#{$name})",
+      "default": "initial",
       "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
@@ -1230,25 +1320,25 @@
     },
     {
       "name": "--highcharts-color-10",
-      "default": "var(--chart-sequence-10)",
+      "default": "initial",
       "file": "dist/epicenter-design-system.css",
       "themeAware": false
     },
     {
       "name": "--highcharts-color-11",
-      "default": "var(--chart-sequence-11)",
+      "default": "initial",
       "file": "dist/epicenter-design-system.css",
       "themeAware": false
     },
     {
       "name": "--highcharts-color-12",
-      "default": "var(--chart-sequence-12)",
+      "default": "initial",
       "file": "dist/epicenter-design-system.css",
       "themeAware": false
     },
     {
       "name": "--highcharts-color-13",
-      "default": "var(--chart-sequence-13)",
+      "default": "initial",
       "file": "dist/epicenter-design-system.css",
       "themeAware": false
     },

@@ -10,6 +10,8 @@ import { glob } from 'glob'
 import yaml from 'js-yaml'
 import * as sass from 'sass'
 
+import { chartSets } from './chart-sets.mjs'
+
 const { ensureDir, copyFile } = fsExtra
 const execFileAsync = promisify(execFile)
 
@@ -23,6 +25,8 @@ const tokensDir = join(packageDir, 'tokens')
 const distDir = join(packageDir, 'dist')
 const distCSS = join(distDir, 'epicenter-design-system.css')
 const distThemeCSS = join(distDir, 'theme.css')
+const distChartSets = join(distDir, 'chart-sets.json')
+const chartSetsSCSS = join(packageDir, 'scss/color/_chart-sets.scss')
 const seedsSCSS = join(packageDir, 'scss/theme/_seeds.scss')
 
 // The landing site serves its own copy of both stylesheets; writing them from
@@ -170,6 +174,31 @@ function buildThemeSeeds() {
 
   console.log('✅ Theme seeds built')
   return { seedNames: new Set(seeds.map(seed => seed.name)), preamble }
+}
+
+// ---------------------------------------------------------------------------
+// Chart sets (chart-sequence.yaml → the best colors for each count)
+// ---------------------------------------------------------------------------
+
+/**
+ * Writes the winning set for each number of colors twice: as a Sass map, which
+ * _charts.scss turns into rules, and as JSON, for anything that wants to show
+ * or check them.
+ */
+function buildChartSets() {
+  const sequence = readYAML(join(tokensDir, 'color/chart-sequence.yaml'))
+  const sets = chartSets(sequence)
+  const list = colors => `(${colors.join(', ')},)`
+  const rows = Object.keys(sets.light).map(count =>
+    `  ${count}: ('light': ${list(sets.light[count].colors)}, 'dark': ${list(sets.dark[count].colors)}),`
+  )
+  fs.writeFileSync(
+    chartSetsSCSS,
+    `/* DO NOT EDIT DIRECTLY */\n$sets: (\n${rows.join('\n')}\n);\n`
+  )
+  fs.mkdirSync(distDir, { recursive: true })
+  fs.writeFileSync(distChartSets, `${JSON.stringify(sets, null, 2)}\n`)
+  console.log(`✅ Chart sets built: ${distChartSets}`)
 }
 
 // ---------------------------------------------------------------------------
@@ -447,6 +476,7 @@ async function build() {
   try {
     const { seedNames, preamble } = buildThemeSeeds()
     buildColorTokens(seedNames)
+    buildChartSets()
     await compileSass(preamble)
     await validateProperties()
     await copyMixins()

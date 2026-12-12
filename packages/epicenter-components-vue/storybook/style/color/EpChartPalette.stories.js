@@ -1,163 +1,132 @@
-import { EpButton, EpStatusIndicator } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpSlider, EpStatusIndicator } from '@ericpitcock/epicenter-components-vue'
 import { paddedBg } from '@sb/helpers/decorators.js'
+import { useStorybookStore } from '@sb/store'
 import { useClipboard } from '@vueuse/core'
 import blinder from 'color-blind'
-import { computed, ref, watch } from 'vue'
+import { useArgs } from 'storybook/preview-api'
+import { computed, watch } from 'vue'
 
+import {
+  bestSet,
+  closestPair,
+  hslToHex,
+  SURFACES
+} from '../../../../epicenter-styles/scripts/chart-sets.mjs'
 import chartSeq from '../../../../epicenter-styles/tokens/color/chart-sequence.yaml'
 
+const EPICENTER = 'Epicenter (Default)'
+
 // Industry-standard colorblind-safe palettes
-const colorPalettes = {
-  epicenter: { colors: null, count: 14 }, // Will be populated from YAML
-  okabeIto: {
-    colors: [
-      '#E69F00', // Orange
-      '#56B4E9', // Sky Blue
-      '#009E73', // Bluish Green
-      '#F0E442', // Yellow
-      '#0072B2', // Blue
-      '#D55E00', // Vermillion
-      '#CC79A7', // Reddish Purple
-      '#000000'  // Black
-    ],
-    count: 8
-  },
-  paulTolBright: {
-    colors: [
-      '#4477AA', // Blue
-      '#EE6677', // Red
-      '#228833', // Green
-      '#CCBB44', // Yellow
-      '#66CCEE', // Cyan
-      '#AA3377', // Purple
-      '#BBBBBB'  // Gray
-    ],
-    count: 7
-  },
-  paulTolMuted: {
-    colors: [
-      '#332288', // Indigo
-      '#88CCEE', // Cyan
-      '#44AA99', // Teal
-      '#117733', // Green
-      '#999933', // Olive
-      '#DDCC77', // Sand
-      '#CC6677', // Rose
-      '#882255', // Wine
-      '#AA4499'  // Purple
-    ],
-    count: 9
-  },
-  paulTolVibrant: {
-    colors: [
-      '#EE7733', // Orange
-      '#0077BB', // Blue
-      '#33BBEE', // Cyan
-      '#EE3377', // Magenta
-      '#CC3311', // Red
-      '#009988', // Teal
-      '#BBBBBB'  // Gray
-    ],
-    count: 7
-  }
+const presets = {
+  'Okabe-Ito': [
+    '#E69F00', // Orange
+    '#56B4E9', // Sky Blue
+    '#009E73', // Bluish Green
+    '#F0E442', // Yellow
+    '#0072B2', // Blue
+    '#D55E00', // Vermillion
+    '#CC79A7', // Reddish Purple
+    '#000000'  // Black
+  ],
+  'Paul Tol Bright': [
+    '#4477AA', // Blue
+    '#EE6677', // Red
+    '#228833', // Green
+    '#CCBB44', // Yellow
+    '#66CCEE', // Cyan
+    '#AA3377', // Purple
+    '#BBBBBB'  // Gray
+  ],
+  'Paul Tol Muted': [
+    '#332288', // Indigo
+    '#88CCEE', // Cyan
+    '#44AA99', // Teal
+    '#117733', // Green
+    '#999933', // Olive
+    '#DDCC77', // Sand
+    '#CC6677', // Rose
+    '#882255', // Wine
+    '#AA4499'  // Purple
+  ],
+  'Paul Tol Vibrant': [
+    '#EE7733', // Orange
+    '#0077BB', // Blue
+    '#33BBEE', // Cyan
+    '#EE3377', // Magenta
+    '#CC3311', // Red
+    '#009988', // Teal
+    '#BBBBBB'  // Gray
+  ]
 }
 
-// Helper to convert hex to HSL
-const hexToHSL = (hex) => {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  if (!result) return { h: 0, s: 0, l: 0 }
+const visionTypes = [
+  { key: 'normal', label: 'Normal Vision' },
+  { key: 'protanopia', label: 'Protanopia (Red-Blind)' },
+  { key: 'protanomaly', label: 'Protanomaly (Red-Weak)' },
+  { key: 'deuteranopia', label: 'Deuteranopia (Green-Blind)' },
+  { key: 'deuteranomaly', label: 'Deuteranomaly (Green-Weak)' },
+  { key: 'tritanopia', label: 'Tritanopia (Blue-Blind)' },
+  { key: 'tritanomaly', label: 'Tritanomaly (Blue-Weak)' },
+  { key: 'achromatomaly', label: 'Achromatomaly (Blue Cone Monochromacy)' },
+  { key: 'achromatopsia', label: 'Achromatopsia (Monochromacy)' }
+]
 
-  let r = parseInt(result[1], 16) / 255
-  let g = parseInt(result[2], 16) / 255
-  let b = parseInt(result[3], 16) / 255
+const pad = index => String(index).padStart(2, '0')
 
+const hexToHSL = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
-  let h, s, l = (max + min) / 2
+  const l = (max + min) / 2
+  const d = max - min
+  let h = 0
+  let s = 0
 
-  if (max === min) {
-    h = s = 0
-  } else {
-    const d = max - min
+  if (d) {
     s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-    switch (max) {
-      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break
-      case g: h = ((b - r) / d + 2) / 6; break
-      case b: h = ((r - g) / d + 4) / 6; break
-    }
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+    else if (max === g) h = (b - r) / d + 2
+    else h = (r - g) / d + 4
   }
 
-  return {
-    h: Math.round(h * 360),
-    s: Math.round(s * 100),
-    l: Math.round(l * 100)
-  }
+  return [Math.round(h * 60), Math.round(s * 100), Math.round(l * 100)]
 }
 
-let data = {}
+// Each color is three controls: `hue04`, `saturation04`, and `lightness04`.
+const toArgs = colors =>
+  Object.fromEntries(
+    colors.flatMap(([hue, saturation, lightness], i) => [
+      [`hue${pad(i)}`, hue],
+      [`saturation${pad(i)}`, saturation],
+      [`lightness${pad(i)}`, lightness]
+    ])
+  )
 
-for (const [key, value] of Object.entries(chartSeq)) {
-  // index = last two digits of key
-  const index = key.slice(-2)
+// The palette's own colors. Some differ between light and dark.
+const tokens = Object.values(chartSeq)
+const epicenterArgs = mode =>
+  toArgs(tokens.map(token =>
+    (token[mode] ?? token.light ?? token.dark).match(/[\d.]+/g).map(Number)
+  ))
 
-  // Parse the HSL values (handles "0, 0%, 100%", "0 0% 100%" and "hsl(0 0% 100%)")
-  const [hue, saturation, lightness] = value.dark
-    .replace(/^\s*hsla?\(|\)\s*$/g, '')
-    .split(/[,\s]+/)
-    .filter(v => v)
-    .map((v) => v.trim().replace('%', ''))
-    .map(Number)
+const colorArgTypes = Object.fromEntries(
+  tokens.flatMap((_, i) =>
+    [['hue', 'Hue', 360], ['saturation', 'Saturation', 100], ['lightness', 'Lightness', 100]]
+      .map(([key, name, max]) => [
+        `${key}${pad(i)}`,
+        {
+          name: `${name} ${pad(i)}`,
+          control: { type: 'range', min: 0, max, step: 1 },
+          table: { category: `Chart Sequence ${pad(i)}` }
+        }
+      ])
+  )
+)
 
-  // Use the full index (with leading zeros) as the key
-  data[`hue${index}`] = hue
-  data[`saturation${index}`] = saturation
-  data[`lightness${index}`] = lightness
-}
-
-const chartSequenceColorArgTypes = (count) => {
-  const argTypes = {}
-  for (let i = 0; i < count; i++) {
-    // if index is less than 10, add a leading zero
-    const index = i < 10 ? `0${i}` : i
-    argTypes[`hue${index}`] = {
-      name: `Hue ${index}`,
-      control: {
-        type: 'range',
-        min: 0,
-        max: 360,
-        step: 1
-      },
-      table: {
-        category: `Chart Sequence ${index}`
-      }
-    }
-    argTypes[`saturation${index}`] = {
-      name: `Saturation ${index}`,
-      control: {
-        type: 'range',
-        min: 0,
-        max: 100,
-        step: 1
-      },
-      table: {
-        category: `Chart Sequence ${index}`
-      }
-    }
-    argTypes[`lightness${index}`] = {
-      name: `Lightness ${index}`,
-      control: {
-        type: 'range',
-        min: 0,
-        max: 100,
-        step: 1
-      },
-      table: {
-        category: `Chart Sequence ${index}`
-      }
-    }
-  }
-  return argTypes
-}
+const globalArgType = (name, limit) => ({
+  name,
+  control: { type: 'range', min: -limit, max: limit, step: 1 }
+})
 
 export default {
   title: 'Style/Chart Palette',
@@ -165,262 +134,204 @@ export default {
   argTypes: {
     preset: {
       name: 'Preset Palette',
-      control: {
-        type: 'select'
-      },
-      options: ['Epicenter (Default)', 'Okabe-Ito', 'Paul Tol Bright', 'Paul Tol Muted', 'Paul Tol Vibrant'],
-      table: {
-        category: 'Presets'
-      }
+      control: { type: 'select' },
+      options: [EPICENTER, ...Object.keys(presets)],
+      table: { category: 'Presets' }
     },
-    globalHue: {
-      name: 'Global Hue',
-      control: {
-        type: 'range',
-        min: -180,
-        max: 180,
-        step: 1
-      }
+    count: {
+      name: 'Colors in the chart',
+      control: { type: 'range', min: 2, max: tokens.length, step: 1 }
     },
-    globalSaturation: {
-      name: 'Global Saturation',
-      control: {
-        type: 'range',
-        min: -100,
-        max: 100,
-        step: 1
-      }
-    },
-    globalLightness: {
-      name: 'Global Lightness',
-      control: {
-        type: 'range',
-        min: -100,
-        max: 100,
-        step: 1
-      }
-    },
-    ...chartSequenceColorArgTypes(14)
+    globalHue: globalArgType('Global Hue', 180),
+    globalSaturation: globalArgType('Global Saturation', 100),
+    globalLightness: globalArgType('Global Lightness', 100),
+    ...colorArgTypes
   },
 }
 
-export const ChartPalette = (args) => ({
-  components: { EpButton, EpStatusIndicator },
-  setup() {
-    // Define color vision types
-    const visionTypes = [
-      { key: 'normal', label: 'Normal Vision', transform: null },
-      { key: 'protanopia', label: 'Protanopia (Red-Blind)', transform: 'protanopia' },
-      { key: 'protanomaly', label: 'Protanomaly (Red-Weak)', transform: 'protanomaly' },
-      { key: 'deuteranopia', label: 'Deuteranopia (Green-Blind)', transform: 'deuteranopia' },
-      { key: 'deuteranomaly', label: 'Deuteranomaly (Green-Weak)', transform: 'deuteranomaly' },
-      { key: 'tritanopia', label: 'Tritanopia (Blue-Blind)', transform: 'tritanopia' },
-      { key: 'tritanomaly', label: 'Tritanomaly (Blue-Weak)', transform: 'tritanomaly' },
-      { key: 'achromatomaly', label: 'Achromatomaly (Blue Cone Monochromacy)', transform: 'achromatomaly' },
-      { key: 'achromatopsia', label: 'Achromatopsia (Monochromacy)', transform: 'achromatopsia' }
-    ]
+// The chart palette under every kind of color vision, as a chart of `count`
+// colors would use it: the set that is easiest to tell apart, worked out by the
+// same code the build runs, again on every edit. The score is the difference
+// between the set's two closest colors (CIEDE2000, where about 2 is barely
+// visible), so a higher number is a safer palette.
+export const ChartPalette = args => {
+  const [, updateArgs] = useArgs()
 
-    // Get the active palette based on preset selection
-    const getActivePalette = () => {
-      const presetMap = {
-        'Okabe-Ito': colorPalettes.okabeIto,
-        'Paul Tol Bright': colorPalettes.paulTolBright,
-        'Paul Tol Muted': colorPalettes.paulTolMuted,
-        'Paul Tol Vibrant': colorPalettes.paulTolVibrant
-      }
-      return presetMap[args.preset] || null
-    }
+  return {
+    components: { EpButton, EpSlider, EpStatusIndicator },
+    setup() {
+      const store = useStorybookStore()
+      const mode = computed(() => (store.theme === 'dark' ? 'dark' : 'light'))
 
-    const getColorCount = () => {
-      const activePalette = getActivePalette()
-      return activePalette ? activePalette.count : 14
-    }
+      const paletteSize = computed(() => presets[args.preset]?.length ?? tokens.length)
+      const count = computed(() => Math.min(args.count, paletteSize.value))
 
-    const getColor = (index) => {
-      const paddedIndex = index < 10 ? `0${index}` : index
+      const clamp = value => Math.min(100, Math.max(0, value))
 
-      // Always use the HSL values from args (which are populated from presets via watch)
-      return `hsl(${args[`hue${paddedIndex}`] + args.globalHue}, ${args[`saturation${paddedIndex}`] + args.globalSaturation}%, ${args[`lightness${paddedIndex}`] + args.globalLightness}%)`
-    }
-
-    const colorCount = computed(() => getColorCount())
-
-    const applyColorBlindness = (color, type) => {
-      if (!type) return color
-      return blinder[type](color)
-    }
-
-    const getStylesForVision = (visionType) => {
-      const styles = {}
-      const count = getColorCount()
-      for (let i = 0; i < count; i++) {
-        const paddedIndex = i < 10 ? `0${i}` : i
-        const originalColor = getColor(i)
-        const transformedColor = applyColorBlindness(originalColor, visionType)
-        styles[`--chart-sequence-${paddedIndex}`] = transformedColor
-      }
-      return styles
-    }
-
-    const styles = computed(() => {
-      const result = {}
-      const count = getColorCount()
-      for (let i = 0; i < count; i++) {
-        const paddedIndex = i < 10 ? `0${i}` : i
-        result[`--chart-sequence-${paddedIndex}`] = getColor(i)
-      }
-      return result
-    })
-
-    const source = ref('')
-    const {
-      copy,
-      // copied
-    } = useClipboard({ source })
-
-    const copyStylesToClipboard = () => {
-      const styleString = Object.entries(styles.value)
-        .map(([key, value]) => `${key}: ${value};`)
-        .join('\n')
-      copy(styleString)
-    }
-
-    // Generate pie chart segments dynamically
-    const getPieSegments = (count) => {
-      const segments = []
-      const anglePerSegment = 360 / count
-
-      for (let i = 0; i < count; i++) {
-        const startAngle = i * anglePerSegment - 90 // Start from top
-        const endAngle = (i + 1) * anglePerSegment - 90
-
-        const x1 = 87.11 + 87.11 * Math.cos((startAngle * Math.PI) / 180)
-        const y1 = 87.06 + 87.06 * Math.sin((startAngle * Math.PI) / 180)
-        const x2 = 87.11 + 87.11 * Math.cos((endAngle * Math.PI) / 180)
-        const y2 = 87.06 + 87.06 * Math.sin((endAngle * Math.PI) / 180)
-
-        const largeArcFlag = anglePerSegment > 180 ? 1 : 0
-
-        segments.push({
-          index: i,
-          path: `M 87.11,87.06 L ${x1},${y1} A 87.11,87.06 0 ${largeArcFlag} 1 ${x2},${y2} Z`
+      const palette = computed(() =>
+        Array.from({ length: paletteSize.value }, (_, i) => {
+          const hue = (args[`hue${pad(i)}`] + args.globalHue + 360) % 360
+          const saturation = clamp(args[`saturation${pad(i)}`] + args.globalSaturation)
+          const lightness = clamp(args[`lightness${pad(i)}`] + args.globalLightness)
+          return hslToHex(`hsl(${hue} ${saturation}% ${lightness}%)`)
         })
-      }
+      )
 
-      return segments
-    }
+      const set = computed(() => bestSet(palette.value, count.value, SURFACES[mode.value]))
 
-    // Watch for preset changes and update args directly
-    watch(() => args.preset, (newPreset, oldPreset) => {
-      // Only update if preset actually changed (not initial load)
-      if (oldPreset && newPreset !== oldPreset) {
-        const activePalette = getActivePalette()
+      // What the same chart would score on the palette's first few colors.
+      const inOrder = computed(() => {
+        const first = palette.value.slice(0, count.value)
+        return Math.min(
+          ...['normal', 'deuteranopia', 'protanopia', 'tritanopia'].map(
+            key => closestPair(simulate(first, key)).difference
+          )
+        )
+      })
 
-        if (activePalette) {
-          // Convert preset hex colors to HSL and update args directly
-          for (let i = 0; i < 14; i++) {
-            const paddedIndex = i < 10 ? `0${i}` : i
+      const simulate = (colors, key) =>
+        key === 'normal' ? colors : colors.map(color => blinder[key](color))
 
-            if (i < activePalette.count) {
-              const hsl = hexToHSL(activePalette.colors[i])
-              args[`hue${paddedIndex}`] = hsl.h
-              args[`saturation${paddedIndex}`] = hsl.s
-              args[`lightness${paddedIndex}`] = hsl.l
-            } else {
-              // Set unused colors to transparent/neutral
-              args[`hue${paddedIndex}`] = 0
-              args[`saturation${paddedIndex}`] = 0
-              args[`lightness${paddedIndex}`] = 0
-            }
+      const views = computed(() =>
+        visionTypes.map(({ key, label }) => {
+          const colors = simulate(set.value.colors.map(i => palette.value[i]), key)
+          const { pair, difference } = closestPair(colors)
+          return {
+            key,
+            label,
+            colors: colors.map((color, slot) => ({ color, name: pad(set.value.colors[slot]) })),
+            pair: pair.map(slot => pad(set.value.colors[slot])).join(' and '),
+            score: difference.toFixed(1)
           }
+        })
+      )
 
-          // Reset global adjustments
-          args.globalHue = 0
-          args.globalSaturation = 0
-          args.globalLightness = 0
+      // One wedge per color, clockwise from the top.
+      const wedge = slot => {
+        const point = turn => {
+          const angle = (turn / count.value) * 2 * Math.PI - Math.PI / 2
+          return `${87 + 87 * Math.cos(angle)},${87 + 87 * Math.sin(angle)}`
         }
+        return `M 87,87 L ${point(slot)} A 87,87 0 0 1 ${point(slot + 1)} Z`
       }
-    })
 
-    return { args, styles, copyStylesToClipboard, visionTypes, getStylesForVision, colorCount, getPieSegments }
-  },
-  template: `
-    <div :style="['width: 100%', styles]">
-      <div style="width: 100%;display: flex; flex-direction: column; gap: 20px;">
-        <div style="display: flex; gap: 16px; align-items: center;">
-          <ep-button class="ep-button-var--primary" @click="copyStylesToClipboard">
-            Copy styles
-          </ep-button>
-          <div style="font-size: 14px; color: var(--text-color--subtle);">
-            Active Palette: <strong>{{ args.preset }}</strong>
+      const resetGlobals = { globalHue: 0, globalSaturation: 0, globalLightness: 0 }
+
+      watch(() => args.preset, preset => {
+        const colors = presets[preset]
+        updateArgs({
+          ...(colors ? toArgs(colors.map(hexToHSL)) : epicenterArgs(mode.value)),
+          ...resetGlobals
+        })
+      })
+
+      // Light and dark are edited on their own, so switching themes puts one
+      // set of edits away and brings the other back. The presets have only one.
+      const edits = { light: epicenterArgs('light'), dark: epicenterArgs('dark') }
+
+      const loadMode = (next, previous) => {
+        if (args.preset !== EPICENTER) return
+        if (previous) {
+          edits[previous] = Object.fromEntries(
+            Object.keys(edits[previous]).map(key => [key, args[key]])
+          )
+        }
+        updateArgs(edits[next])
+      }
+
+      watch(mode, loadMode)
+      // The story starts on the light colors.
+      if (mode.value === 'dark') loadMode('dark')
+
+      const { copy, copied } = useClipboard({ legacy: true })
+      const copyStyles = () =>
+        copy(palette.value.map((color, i) => `--chart-sequence-${pad(i)}: ${color};`).join('\n'))
+
+      return {
+        args,
+        copied,
+        copyStyles,
+        count,
+        formatCount: value => `${value} colors`,
+        inOrder,
+        onCount: value => updateArgs({ count: value }),
+        paletteSize,
+        set,
+        views,
+        wedge
+      }
+    },
+    template: `
+      <div style="display: flex; width: 100%; flex-direction: column; gap: 20px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px;">
+          <ep-slider
+            :model-value="count"
+            label="A chart with"
+            :min="2"
+            :max="paletteSize"
+            :format-value="formatCount"
+            show-value
+            @update:model-value="onCount"
+          />
+          <div>
+            Closest pair <strong>{{ set.closest.toFixed(1) }}</strong>
+            <span style="color: var(--text-color--subtle);">
+              · {{ inOrder.toFixed(1) }} if taken in order · {{ args.preset }}
+            </span>
           </div>
+          <ep-button style="margin-left: auto;" @click="copyStyles">
+            {{ copied ? 'Copied' : 'Copy styles' }}
+          </ep-button>
         </div>
-        
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 40px;">
-          <div 
-            v-for="vision in visionTypes" 
-            :key="vision.key"
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr)); gap: 40px;">
+          <div
+            v-for="view in views"
+            :key="view.key"
             style="display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--interface-surface); border-radius: 8px;"
           >
-            <h3 style="margin: 0; font-size: 16px; font-weight: 600;">{{ vision.label }}</h3>
-            
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
+              <h3 style="margin: 0; font-size: 16px; font-weight: 600;">{{ view.label }}</h3>
+              <span style="color: var(--text-color--subtle); white-space: nowrap;">
+                {{ view.pair }}: <strong>{{ view.score }}</strong>
+              </span>
+            </div>
+
             <div style="display: flex; gap: 20px; align-items: center;">
-              <div style="display: flex; flex-direction: column; flex-shrink: 0;">
-                <div
-                  v-for="(n, index) in colorCount"
-                  :key="index"
-                  :style="{ 
-                    height: '20px', 
-                    width: '20px', 
-                    backgroundColor: vision.transform 
-                      ? getStylesForVision(vision.transform)['--chart-sequence-' + (index < 10 ? '0' + index : index)]
-                      : 'var(--chart-sequence-' + (index < 10 ? '0' + index : index) + ')'
-                  }"
-                />
-              </div>
-              
-              <svg xmlns="http://www.w3.org/2000/svg" width="160px" height="160px" viewBox="0 0 174.22 174.12" style="flex-shrink: 0; flex: 2; height: 100%;">
-                <path 
-                  v-for="segment in getPieSegments(colorCount)"
-                  :key="segment.index"
-                  :d="segment.path"
-                  :style="{ 
-                    fill: vision.transform 
-                      ? getStylesForVision(vision.transform)['--chart-sequence-' + (segment.index < 10 ? '0' + segment.index : segment.index)]
-                      : 'var(--chart-sequence-' + (segment.index < 10 ? '0' + segment.index : segment.index) + ')'
-                  }" 
+              <svg viewBox="0 0 174 174" style="min-width: 0; flex: 2;" aria-hidden="true">
+                <path
+                  v-for="({ color, name }, slot) in view.colors"
+                  :key="name"
+                  :d="wedge(slot)"
+                  :style="{ fill: color }"
                 />
               </svg>
-              
+
               <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0;">
-                <ep-status-indicator 
-                  v-for="(n, index) in colorCount" 
-                  :key="index"
-                  :style="{ 
-                    '--ep-status-indicator-dot-bg-color': vision.transform 
-                      ? getStylesForVision(vision.transform)['--chart-sequence-' + (index < 10 ? '0' + index : index)]
-                      : 'var(--chart-sequence-' + (index < 10 ? '0' + index : index) + ')',
-                    '--ep-status-indicator-dot-border-color': vision.transform 
-                      ? getStylesForVision(vision.transform)['--chart-sequence-' + (index < 10 ? '0' + index : index)]
-                      : 'var(--chart-sequence-' + (index < 10 ? '0' + index : index) + ')'
+                <ep-status-indicator
+                  v-for="{ color, name } in view.colors"
+                  :key="name"
+                  :style="{
+                    '--ep-status-indicator-dot-bg-color': color,
+                    '--ep-status-indicator-dot-border-color': color
                   }"
                 >
-                  Chart Sequence {{ index }}
+                  Chart Sequence {{ name }}
                 </ep-status-indicator>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  `
-})
+    `
+  }
+}
 
 ChartPalette.args = {
-  preset: 'Epicenter (Default)',
+  preset: EPICENTER,
+  count: 7,
   globalHue: 0,
   globalSaturation: 0,
   globalLightness: 0,
-  ...data
+  ...epicenterArgs('light')
 }
-

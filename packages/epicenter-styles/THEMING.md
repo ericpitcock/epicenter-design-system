@@ -62,7 +62,7 @@ If you deliberately put your own CSS in layers, declare your theme layer after
 | `--font-family` | `sans-serif` | The document font and chart text |
 | `--font-family--mono` | Fira Code, Menlo, … | `EpCodeView` and anything monospace |
 | `--border-radius--small` / `--default` / `--large` / `--full` | `0.2rem` / `0.3rem` / `0.6rem` / `999rem` | Every component corner |
-| `--chart-sequence-00` … `-13` | fourteen `light-dark()` pairs | Chart series colors, in order |
+| `--chart-sequence-00` … `-13` | fourteen `light-dark()` pairs | The chart palette. See [Your own chart palette](#your-own-chart-palette) |
 
 `dist/theme.css` carries the same list with a comment on each group.
 
@@ -150,6 +150,25 @@ so only the second and third numbers matter:
 Banners, badges, form errors and `--text-color--danger/warning/success` follow.
 Solid `success` / `danger` / `warning` **button** variants keep their own palette; set
 `--ep-button-bg-color` on `.ep-button-var--success` and friends to change those.
+
+### Your own chart palette
+
+A chart doesn't take the palette in order. It counts the colors it needs, and
+the stylesheet gives it the set of that size that is easiest to tell apart, for
+readers with and without color blindness. The sets are worked out when the
+package is built, from the default `--chart-sequence-NN` colors, and published in
+`@ericpitcock/epicenter-styles/chart-sets.json`.
+
+Replace those colors and the sets still pick by position, so they are no longer
+the best ones. To choose for yourself, set the slots directly, on the chart or
+anything around it:
+
+```css
+.my-charts {
+  --highcharts-color-0: var(--primary-color);
+  --highcharts-color-1: var(--primary-color--300);
+}
+```
 
 ### Fonts
 
