@@ -30,6 +30,12 @@
     credits: {
       enabled: false
     },
+    plotOptions: {
+      // Square slices, bars, and columns. Highcharts rounds them by default.
+      series: {
+        borderRadius: 0
+      },
+    },
     title: {
       text: undefined
     },

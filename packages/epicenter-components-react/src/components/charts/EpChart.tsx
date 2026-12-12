@@ -15,7 +15,7 @@ export interface EpChartProps {
   options?: any
 }
 
-const chartDefaults = {
+const chartDefaults: Record<string, unknown> = {
   accessibility: {
     enabled: false
   },
@@ -24,6 +24,12 @@ const chartDefaults = {
   },
   credits: {
     enabled: false
+  },
+  plotOptions: {
+    // Square slices, bars, and columns. Highcharts rounds them by default.
+    series: {
+      borderRadius: 0
+    }
   },
   title: {
     text: undefined

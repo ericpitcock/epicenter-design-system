@@ -52,7 +52,7 @@ const distinctCharts = [2, 3, 4, 5, 6, 7, 8, 10, 14].map(count => ({
   options: {
     chart: { type: 'pie', animation: false },
     plotOptions: {
-      pie: { animation: false, borderRadius: 0, dataLabels: { enabled: false } },
+      pie: { animation: false, dataLabels: { enabled: false } },
     },
     series: [{ colorByPoint: true, data: Array.from({ length: count }, () => 1) }],
   },

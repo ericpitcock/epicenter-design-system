@@ -76,7 +76,7 @@ export const DistinctColors = () => ({
       options: {
         chart: { type: 'pie', animation: false },
         plotOptions: {
-          pie: { animation: false, borderRadius: 0, dataLabels: { enabled: false } },
+          pie: { animation: false, dataLabels: { enabled: false } },
         },
         series: [{ colorByPoint: true, data: Array.from({ length: count }, () => 1) }],
       },
