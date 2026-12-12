@@ -57,7 +57,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | Property | Default | State |
 |---|---|---|
 | `--ep-multi-search-bg-color` | `var(--interface-foreground)` | — |
-| `--ep-multi-search-operator-bg-color` | `hsl(var(--amber-300))` | — |
+| `--ep-multi-search-operator-bg-color` | `var(--amber-300)` | — |
 | `--ep-multi-search-query-bg-color` | `var(--primary-color)` | — |
 | `--ep-multi-search-query-hover-bg-color` | `var(--primary-color--600)` | hover |
 
@@ -336,7 +336,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-multi-search-query-text-color: var(--primary-color--contrast);
   --ep-multi-search-query-hover-bg-color: var(--primary-color--600);
   --ep-multi-search-query-line-height: 2rem;
-  --ep-multi-search-operator-bg-color: hsl(var(--amber-300));
+  --ep-multi-search-operator-bg-color: var(--amber-300);
   --ep-multi-search-operator-text-color: hsl(var(--gray-500));
   --ep-multi-search-queries-padding-inline-end: 0.6rem;
 

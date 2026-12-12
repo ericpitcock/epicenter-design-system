@@ -10,9 +10,9 @@ import { markRaw, ref, watch } from 'vue'
 // Each app has its own color. Without one, a tile takes the primary color.
 const apps = () => [
   { key: 'payday', label: 'Payday', href: '#payday', icon: markRaw(Wallet01), accent: 'var(--primary-color)' },
-  { key: 'crypto', label: 'Crypto', href: '#crypto', icon: markRaw(BitcoinCircle), accent: 'hsl(var(--amber-500))' },
-  { key: 'net-worth', label: 'Net worth', href: '#net-worth', icon: markRaw(PiggyBank), accent: 'hsl(var(--emerald-500))' },
-  { key: 'retirement', label: 'Retirement', href: '#retirement', icon: markRaw(Beach), accent: 'hsl(var(--sky-500))' },
+  { key: 'crypto', label: 'Crypto', href: '#crypto', icon: markRaw(BitcoinCircle), accent: 'var(--amber-500)' },
+  { key: 'net-worth', label: 'Net worth', href: '#net-worth', icon: markRaw(PiggyBank), accent: 'var(--emerald-500)' },
+  { key: 'retirement', label: 'Retirement', href: '#retirement', icon: markRaw(Beach), accent: 'var(--sky-500)' },
 ]
 
 // The stories don't navigate: a click on a tile makes it the current app, as

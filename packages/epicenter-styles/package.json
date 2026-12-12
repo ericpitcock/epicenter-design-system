@@ -8,6 +8,7 @@
     "./theme.css": "./dist/theme.css",
     "./custom-properties.json": "./dist/custom-properties.json",
     "./chart-sets.json": "./dist/chart-sets.json",
+    "./ramps.json": "./dist/ramps.json",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
@@ -22,6 +23,7 @@
   "description": "Epicenter Design System - Styles",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:ramps": "node scripts/ramps.mjs",
     "build:watch": "node scripts/build.mjs --watch",
     "validate": "node scripts/validate-properties.mjs",
     "validate:strict": "node scripts/validate-properties.mjs --strict",

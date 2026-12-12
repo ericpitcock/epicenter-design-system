@@ -58,7 +58,7 @@ If you deliberately put your own CSS in layers, declare your theme layer after
 | `--status-warning-color` | `hsl(38 92% 50%)` | The warning trio and `--text-color--warning` |
 | `--status-success-color` | `hsl(142 76% 36%)` | The success trio and `--text-color--success` |
 | `--status-info-color` | `hsl(199 89% 48%)` | The info trio |
-| `--link-color` | `light-dark(sky-600, sky-300)` | `--text-color--link` and the `.text--link` utility |
+| `--link-color` | `light-dark(sky-700, sky-300)` | `--text-color--link` and the `.text--link` utility |
 | `--font-family` | `sans-serif` | The document font and chart text |
 | `--font-family--mono` | Fira Code, Menlo, … | `EpCodeView` and anything monospace |
 | `--border-radius--small` / `--default` / `--large` / `--full` | `0.2rem` / `0.3rem` / `0.6rem` / `999rem` | Every component corner |

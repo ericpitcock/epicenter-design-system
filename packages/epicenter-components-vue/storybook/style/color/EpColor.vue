@@ -69,8 +69,8 @@
       key: 'css',
     },
     {
-      label: 'HSL',
-      key: 'hsl',
+      label: 'Value',
+      key: 'value',
     }
   ]
 
@@ -91,32 +91,35 @@
 
   const tableData = computed(() => {
 
-    // Ramp families (colors, grayscale) store bare HSL triplets so they can be
-    // composed inside hsl(); themed families like chart-sequence store whole
-    // colors, because they end up as light-dark() arguments. Accept either.
-    const toColor = value => (/^[a-z-]+\(/i.test(String(value).trim()) ? String(value) : `hsl(${value})`)
+    // Grays store bare HSL triplets so they can be composed inside hsl(). The
+    // color ramps store whole colors, some with a wide-gamut version beside the
+    // one listed here, and chart-sequence stores whole colors too.
+    const toColor = value => {
+      const color = String(value.srgb ?? value).trim()
+      return /^[a-z-]+\(/i.test(color) ? color : `hsl(${color})`
+    }
 
-    const createColorEntry = (name, hsl, source = '') => {
-      const colorValue = toColor(hsl)
+    const createColorEntry = (name, value, source = '') => {
+      const colorValue = toColor(value)
       return {
         sample: colorValue,
         color: name.replace(/-/g, ' '),
         contrast: checkContrast(colorValue),
         css: `--${name}`,
-        hsl: colorValue,
+        value: colorValue,
         source
       }
     }
 
     return [
       // Base
-      ...Object.entries(colors).map(([name, hsl]) =>
-        createColorEntry(name, hsl, getColorFamily(name))
+      ...Object.entries(colors).map(([name, value]) =>
+        createColorEntry(name, value, getColorFamily(name))
       ),
 
       // Grayscale
-      ...Object.entries(grayscale).map(([name, hsl]) =>
-        createColorEntry(name, hsl, 'grayscale')
+      ...Object.entries(grayscale).map(([name, value]) =>
+        createColorEntry(name, value, 'grayscale')
       ),
 
       // Chart sequence
@@ -169,9 +172,10 @@
 
   const checkContrast = (color) => {
     const background = backgroundColor.value
-    // Convert modern HSL syntax to legacy comma syntax for chroma
-    // From: hsl(0 0% 100%) to hsl(0, 0%, 100%)
-    const chromaColor = color.replace(/hsl\(([\d.]+)\s+([\d.]+%)\s+([\d.]+%)\)/, 'hsl($1, $2, $3)')
+    // chroma can't read oklch(), or hsl() without commas.
+    const chromaColor = color.startsWith('oklch(')
+      ? chroma.oklch(...color.match(/[\d.]+/g).map(Number))
+      : color.replace(/hsl\(([\d.]+)\s+([\d.]+%)\s+([\d.]+%)\)/, 'hsl($1, $2, $3)')
     const contrast = chroma.contrast(chromaColor, background)
 
     if (contrast < 4.5) {
@@ -226,7 +230,7 @@
           <template #cell-color="{ row }">
             <span
               class="text--capitalize"
-              :style="{ color: row.hsl }"
+              :style="{ color: row.value }"
             >{{ row.color }}</span>
           </template>
           <template #cell-contrast="{ row }">
@@ -256,17 +260,17 @@
               </span>
             </ep-tooltip>
           </template>
-          <template #cell-hsl="{ row }">
+          <template #cell-value="{ row }">
             <ep-tooltip>
               <template #tooltip>
-                <span v-if="copiedCell !== `hsl-${row.css}`">Copy</span>
+                <span v-if="copiedCell !== `value-${row.css}`">Copy</span>
                 <span v-else>Copied!</span>
               </template>
               <span
                 class="clickable"
-                @click="copyToClipboard(row.hsl, `hsl-${row.css}`)"
+                @click="copyToClipboard(row.value, `value-${row.css}`)"
               >{{
-                row.hsl }}</span>
+                row.value }}</span>
             </ep-tooltip>
           </template>
         </ep-table>
@@ -277,8 +281,8 @@
 
 <style lang="scss" scoped>
   .colors {
-    --icon-color--success: hsl(var(--emerald-400));
-    --icon-color--error: hsl(var(--rose-400));
+    --icon-color--success: var(--emerald-400);
+    --icon-color--error: var(--rose-400);
     display: flex;
     justify-content: stretch;
     gap: 3rem;
@@ -330,7 +334,7 @@
   }
 
   .light-theme .colors {
-    --icon-color--success: hsl(var(--emerald-600));
-    --icon-color--error: hsl(var(--rose-600));
+    --icon-color--success: var(--emerald-600);
+    --icon-color--error: var(--rose-600);
   }
 </style>

@@ -10,7 +10,7 @@
   --status-warning-color: hsl(38 92% 50%);
   --status-success-color: hsl(142 76% 36%);
   --status-info-color: hsl(199 89% 48%);
-  --link-color: light-dark(hsl(var(--sky-600)), hsl(var(--sky-300)));
+  --link-color: light-dark(var(--sky-700), var(--sky-300));
   --font-family: sans-serif;
   --font-family--mono: "Fira Code", "Fira Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --border-radius--small: 0.2rem;

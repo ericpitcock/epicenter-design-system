@@ -26,6 +26,7 @@ const distDir = join(packageDir, 'dist')
 const distCSS = join(distDir, 'epicenter-design-system.css')
 const distThemeCSS = join(distDir, 'theme.css')
 const distChartSets = join(distDir, 'chart-sets.json')
+const distRamps = join(distDir, 'ramps.json')
 const chartSetsSCSS = join(packageDir, 'scss/color/_chart-sets.scss')
 const seedsSCSS = join(packageDir, 'scss/theme/_seeds.scss')
 
@@ -202,6 +203,32 @@ function buildChartSets() {
 }
 
 // ---------------------------------------------------------------------------
+// Ramps as data (color.yaml → JSON)
+// ---------------------------------------------------------------------------
+
+/**
+ * The color ramps for anything that wants to show or measure them: each step's
+ * color, its richer version where there is one, and how light it looks.
+ */
+function buildRamps() {
+  const ramps = {}
+  for (const [key, value] of Object.entries(readYAML(join(tokensDir, 'color/color.yaml')))) {
+    const [, name, step] = key.match(/^([a-z]+)-(\d+)$/)
+    const color = value.srgb ?? value
+    ramps[name] ??= []
+    ramps[name].push({
+      step: Number(step),
+      color,
+      ...(value.p3 && { p3: value.p3 }),
+      lightness: Number(color.match(/[\d.]+/)[0])
+    })
+  }
+  fs.mkdirSync(distDir, { recursive: true })
+  fs.writeFileSync(distRamps, `${JSON.stringify(ramps, null, 2)}\n`)
+  console.log(`✅ Ramps built: ${distRamps}`)
+}
+
+// ---------------------------------------------------------------------------
 // Build color tokens (YAML → SCSS)
 // ---------------------------------------------------------------------------
 
@@ -219,11 +246,24 @@ function loadYAMLFiles(pattern) {
   return yamlData
 }
 
-// The primitive ramps hold unwrapped HSL channel triplets, so referencing one
-// without an hsl() wrapper produces an invalid value that fails silently.
-const RAMP_TOKEN = /var\(\s*--(?:gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+\s*\)/
+// The gray ramp holds unwrapped HSL channel triplets, so referencing one without
+// an hsl() wrapper produces an invalid value that fails silently. The color ramps
+// are the other way around: each step is a whole color, and wrapping one is what
+// breaks it. Both mistakes are caught here.
+const GRAY_TOKEN = /var\(\s*--gray-\d+\s*\)/
+const WRAPPED_COLOR = /hsla?\(\s*var\(\s*(--(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+)/
 
-// `262 51% 58%` standing on its own is an HSL triplet, not a color. Ramp tokens
+function assertNoWrappedColors(css) {
+  const wrapped = css.match(WRAPPED_COLOR)
+  if (wrapped) {
+    throw new Error(
+      `hsl(var(${wrapped[1]})) wraps a token that is already a color, so the browser ` +
+      `drops it. Write var(${wrapped[1]}).`
+    )
+  }
+}
+
+// `262 51% 58%` standing on its own is an HSL triplet, not a color. Gray tokens
 // are stored that way on purpose so they can be reused inside hsl(), but a themed
 // token is substituted into light-dark(), which takes colors — so a bare triplet
 // there produces a declaration the browser drops. Nothing errors; the element just
@@ -250,7 +290,7 @@ function assertIsColor(key, value, filePath, seedNames) {
   // Anything already inside a color function is fine; strip those and see what is left.
   const bare = stripColorFns(value)
 
-  if (RAMP_TOKEN.test(bare)) {
+  if (GRAY_TOKEN.test(bare)) {
     throw new Error(
       `${path.basename(filePath)}: "${key}: ${value}" references a raw HSL triplet ` +
       'without an hsl() wrapper — the resulting value is invalid. Write hsl(var(--…)).'
@@ -334,11 +374,15 @@ function writeCSS(filePath, yamlData, { grayscale, seedNames }) {
     value => value && typeof value === 'object' && ('dark' in value || 'light' in value)
   )
 
+  // Richer versions of colors, for screens that can show them.
+  const wideGamut = []
+
   cssOutput += `:root {\n`
 
   Object.entries(yamlData).forEach(([key, value]) => {
     if (!isThemed) {
-      cssOutput += `  --${key}: ${value};\n`
+      cssOutput += `  --${key}: ${value.srgb ?? value};\n`
+      if (value.p3) wideGamut.push(`    --${key}: ${value.p3};\n`)
       return
     }
 
@@ -350,6 +394,12 @@ function writeCSS(filePath, yamlData, { grayscale, seedNames }) {
   })
 
   cssOutput += `}\n`
+
+  // A browser clips a color its screen can't show, which shifts the hue, so a
+  // wide-gamut color is only ever given to a wide-gamut screen.
+  if (wideGamut.length) {
+    cssOutput += `\n@media (color-gamut: p3) {\n  :root {\n${wideGamut.join('')}  }\n}\n`
+  }
 
   fs.writeFileSync(fileName, cssOutput)
   console.log(`  SCSS file generated: ${fileName}`)
@@ -418,6 +468,7 @@ async function compileSass(preamble) {
     }
 
     const css = `${chunks.filter(Boolean).join('\n')}\n`
+    assertNoWrappedColors(css)
     fs.writeFileSync(distCSS, css)
 
     // The landing site serves its own copy; write it here so the two cannot
@@ -476,6 +527,7 @@ async function build() {
   try {
     const { seedNames, preamble } = buildThemeSeeds()
     buildColorTokens(seedNames)
+    buildRamps()
     buildChartSets()
     await compileSass(preamble)
     await validateProperties()

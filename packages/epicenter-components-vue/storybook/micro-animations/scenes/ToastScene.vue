@@ -116,7 +116,7 @@
       gap: 0.8rem;
 
       svg {
-        color: hsl(var(--emerald-600));
+        color: var(--emerald-600);
         font-size: 1.8rem;
       }
     }

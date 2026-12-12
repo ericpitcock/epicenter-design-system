@@ -11,7 +11,7 @@ node node_modules/@ericpitcock/epicenter-styles/scripts/codemod-v2.mjs --dry-run
 node node_modules/@ericpitcock/epicenter-styles/scripts/codemod-v2.mjs src/
 ```
 
-It rewrites every renamed property across `.css`, `.scss`, `.vue`, `.ts(x)`, `.js(x)`
+It rewrites every renamed property, and every `hsl(var(--red-500))`, across `.css`, `.scss`, `.vue`, `.ts(x)`, `.js(x)`
 and `.html` — declarations, `var()` references, and inline style objects. It is the
 same tool the design system used on itself.
 
@@ -188,10 +188,22 @@ These were broken, not merely renamed — check whether you have workarounds for
 - **Status colors derive from four seeds.** `--status-danger/warning/success/info-bg-color`,
   `-border-color` and `-text-color` were twelve hand-picked ramp steps; they now step off
   `--status-<name>-color` with one shared ladder. The seed is the old light border
-  (red-500, amber-500, green-600, sky-500) so that value is exact; the others land within
+  (v1's red-500, amber-500, green-600, sky-500) so that value is exact; the others land within
   a few hundredths of OKLCH lightness of where they were. Solid button variants are
-  **not** driven by these and are unchanged.
-- **`--text-color--link` is `--link-color`.** Same default values (sky-600 / sky-300).
+  **not** driven by these.
+- **The color ramps are rebuilt, and each step is a whole color.** `--red-50` …
+  `--rose-1000` were HSL triplets picked by hand; they are now OKLCH colors with even
+  steps, and richer versions for wide-gamut screens. Write `var(--red-500)`, not
+  `hsl(var(--red-500))` — the browser drops the old form without an error. The codemod
+  rewrites it, with or without an alpha. If you **set** a ramp step yourself, set a
+  color: `--red-500: hsl(0 84% 60%)`, not `0 84% 60%`. `--gray-*` is unchanged, and
+  still needs its `hsl()`.
+- **Solid buttons darken in OKLCH** on hover and active, by about as much as before. The
+  HSL step overshot on wide-gamut colors.
+- **The success button is emerald-700.** It was emerald-600, where white text fell short
+  of 4.5:1.
+- **`--text-color--link` is `--link-color`.** Defaults to sky-700 / sky-300; it was
+  sky-600, which fell short of 4.5:1 on white.
 - **Interface, border and text tokens derive from `--neutral-color`.** With the default
   seed (chroma 0) every value is the same gray as before, to within rounding.
 - **`--highcharts-font-family` no longer hard-codes InterVariable.** It follows

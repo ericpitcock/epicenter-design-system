@@ -71,7 +71,7 @@
 <style lang="scss">
   .micro-toggle-scene {
     .ep-status-indicator {
-      --ep-status-indicator-dot-bg-color: hsl(var(--emerald-500));
+      --ep-status-indicator-dot-bg-color: var(--emerald-500);
     }
 
     &__list {

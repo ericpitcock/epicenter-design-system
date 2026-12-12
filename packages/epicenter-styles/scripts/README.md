@@ -32,12 +32,14 @@ dist/
 ├── epicenter-design-system.css
 ├── theme.css
 ├── custom-properties.json
+├── ramps.json
 └── mixins/
     └── _mixins.scss
 ```
 
 **Token file format:**
 - Simple properties: `property-name: value`
+- A color with a wide-gamut version: `property-name: { srgb: value1, p3: value2 }` — `p3` goes in a `@media (color-gamut: p3)` block
 - Theme-specific: `property-name: { dark: value1, light: value2 }` — any file with that shape becomes `light-dark()` pairs
 - `neutral(N)` / `neutral(N, alpha)` in a themed value: the lightness of `gray-N` on the `--neutral-color` seed
 - Relative-color derivations must originate from a seed declared in `tokens/theme.yaml`; the build fails otherwise
@@ -48,6 +50,14 @@ dist/
 - `glob` - File pattern matching
 - `js-yaml` - YAML parsing
 - `sass` - SCSS compilation
+
+### ramps.mjs
+
+**Purpose:** Builds the color ramps in OKLCH, with even steps that clear their contrast floors, and writes them to `../tokens/color/color.yaml`. Change the recipe at the top of the script, never the YAML. Gray is not built here.
+
+```bash
+npm run build:ramps && npm run build
+```
 
 ---
 

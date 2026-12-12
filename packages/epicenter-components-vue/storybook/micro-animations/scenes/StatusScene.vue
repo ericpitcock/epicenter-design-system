@@ -5,9 +5,9 @@
   import { useMicroScript } from '../useMicroScript.js'
 
   const STATES = {
-    ok: { label: 'Operational', color: 'hsl(var(--emerald-500))' },
-    degraded: { label: 'Degraded', color: 'hsl(var(--amber-500))' },
-    down: { label: 'Outage', color: 'hsl(var(--red-500))' },
+    ok: { label: 'Operational', color: 'var(--emerald-500)' },
+    degraded: { label: 'Degraded', color: 'var(--amber-500)' },
+    down: { label: 'Outage', color: 'var(--red-500)' },
   }
 
   const services = reactive([

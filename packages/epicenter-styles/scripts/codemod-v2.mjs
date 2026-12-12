@@ -7,6 +7,10 @@
  *   npx @ericpitcock/epicenter-styles/scripts/codemod-v2.mjs src/
  *   node codemod-v2.mjs --dry-run src/ app/styles/
  *
+ * It also unwraps the color ramps. Their steps were HSL triplets and are now whole
+ * colors, so hsl(var(--red-500)) becomes var(--red-500). Gray is still a triplet
+ * and keeps its hsl().
+ *
  * Rewrites every occurrence of a renamed property — declarations, var()
  * references, inline styles in .vue/.tsx, and object keys in JS/TS. Defaults to
  * the current directory. Pass --dry-run to preview.
@@ -45,6 +49,21 @@ const patterns = renames.map(([from, to]) => ({
   to,
   pattern: new RegExp(`${escape(from)}(?![\\w-])`, 'g')
 }))
+
+const RAMP_STEP = 'var\\(\\s*--(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d+\\s*\\)'
+const unwraps = [
+  {
+    from: 'hsl(var(--<color>-<step>))',
+    to: '$1',
+    pattern: new RegExp(`hsla?\\(\\s*(${RAMP_STEP})\\s*\\)`, 'g')
+  },
+  {
+    from: 'hsl(var(--<color>-<step>) / <alpha>)',
+    to: 'oklch(from $1 l c h / $2)',
+    // The alpha may itself be a function: a var(), or a calc().
+    pattern: new RegExp(`hsla?\\(\\s*(${RAMP_STEP})\\s*/\\s*((?:[^()]|\\([^()]*\\))+?)\\s*\\)`, 'g')
+  }
+]
 
 const walk = function* (target) {
   const stats = fs.statSync(target)
@@ -86,7 +105,7 @@ for (const target of targets.length ? targets : [process.cwd()]) {
     let updated = original
     let fileReplacements = 0
 
-    for (const { from, to, pattern } of patterns) {
+    for (const { from, to, pattern } of [...patterns, ...unwraps]) {
       pattern.lastIndex = 0
       const count = (updated.match(pattern) ?? []).length
       if (!count) continue

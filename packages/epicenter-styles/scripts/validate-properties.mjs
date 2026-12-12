@@ -213,6 +213,14 @@ const readFileMeta = (root, filePath) => {
 // Collection
 // ---------------------------------------------------------------------------
 
+// A color's richer version, declared again for screens that can show it.
+const isWideGamut = decl => {
+  for (let node = decl.parent; node; node = node.parent) {
+    if (node.type === 'atrule' && node.params.includes('color-gamut')) return true
+  }
+  return false
+}
+
 const declarations = new Map() // name -> [{ file, line, selector, value, isRoot, block }]
 const usages = new Map()       // name -> [{ file, line }]
 const components = new Map()   // block -> { block, rootSelector, file, properties: [] }
@@ -308,6 +316,7 @@ for (const { rel, root, meta } of parsed) {
       line,
       selector,
       value: decl.value,
+      wideGamut: isWideGamut(decl),
       isRoot: isRootBlock,
       block: meta?.block ?? null
     })
@@ -617,7 +626,7 @@ const globals = [...declarations.entries()]
   .map(([name, sites]) => {
     const entry = {
       name,
-      default: sites[sites.length - 1].value,
+      default: sites.findLast(site => !site.wideGamut).value,
       file: sites[0].file,
       themeAware: sites.some(site => site.value.includes('light-dark('))
     }

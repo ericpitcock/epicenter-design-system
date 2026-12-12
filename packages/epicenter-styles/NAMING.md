@@ -64,9 +64,16 @@ family already uses.
 Raw values with no meaning attached. Generated from `tokens/color/*.yaml`; do not
 edit `scss/color/_color.scss` or `_grayscale.scss` by hand.
 
-These hold **unwrapped HSL channel triplets**, so they must always be wrapped:
-`hsl(var(--red-500))`, never `var(--red-500)`. The build fails if a themed token
-references one without the wrapper.
+**Color ramps hold whole colors**, in OKLCH: write `var(--red-500)`. Wide-gamut
+screens get a richer version of most steps through `@media (color-gamut: p3)`. For
+transparency, `oklch(from var(--red-500) l c h / 0.5)`. The ramps are built by
+`scripts/ramps.mjs`, not edited by hand. White text clears 3:1 on every 600, 4.5:1 on
+every 700 and 7:1 on every 800.
+
+**Gray holds unwrapped HSL channel triplets**, so it must always be wrapped:
+`hsl(var(--gray-430))`, never `var(--gray-430)`.
+
+The build fails if the styles wrap a color or a themed token leaves a gray bare.
 
 The `--gray-*` ramp still ships for direct use, but the `--interface-*`,
 `--border-color*` and `--text-color*` tokens no longer point at it: they derive from

@@ -12,9 +12,9 @@ import { paddedBg } from '../../../storybook/helpers/decorators'
 // Each app has its own color. Without one, a tile takes the primary color.
 const apps = (): AppMenuItem[] => [
   { key: 'payday', label: 'Payday', href: '#payday', icon: <Wallet01 />, accent: 'var(--primary-color)' },
-  { key: 'crypto', label: 'Crypto', href: '#crypto', icon: <BitcoinCircle />, accent: 'hsl(var(--amber-500))' },
-  { key: 'net-worth', label: 'Net worth', href: '#net-worth', icon: <PiggyBank />, accent: 'hsl(var(--emerald-500))' },
-  { key: 'retirement', label: 'Retirement', href: '#retirement', icon: <Beach />, accent: 'hsl(var(--sky-500))' },
+  { key: 'crypto', label: 'Crypto', href: '#crypto', icon: <BitcoinCircle />, accent: 'var(--amber-500)' },
+  { key: 'net-worth', label: 'Net worth', href: '#net-worth', icon: <PiggyBank />, accent: 'var(--emerald-500)' },
+  { key: 'retirement', label: 'Retirement', href: '#retirement', icon: <Beach />, accent: 'var(--sky-500)' },
 ]
 
 const meta: Meta<typeof EpAppMenu> = {

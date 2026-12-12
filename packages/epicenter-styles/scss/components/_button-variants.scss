@@ -8,30 +8,33 @@
 //   .checkout .ep-button-var--primary { --ep-button-bg-color: rebeccapurple; }
 // still hovers and depresses correctly.
 
-// Solid fills, darkened by `shade` percentage points on hover and 2× on active.
+// Solid fills, darkened by `shade` on hover and 2× on active. The step is OKLCH
+// lightness: HSL's math overshoots on wide-gamut colors, where the same step took
+// success twice as dark. Chroma eases with it, since darker colors have less room.
 $solid-variants: (
   primary: (
     bg: var(--primary-color),
     text: var(--primary-color--contrast),
-    shade: 5
+    shade: 0.04
   ),
   success: (
-    bg: hsl(var(--emerald-600)),
+    bg: var(--emerald-700),
     text: hsl(var(--gray-0)),
-    shade: 5
+    shade: 0.06
   ),
   danger: (
-    bg: hsl(var(--rose-600)),
+    bg: var(--rose-600),
     text: hsl(var(--gray-0)),
-    shade: 5
+    shade: 0.045
   ),
-  // Warning is intentionally off-ramp. Success and danger sit on emerald-600 and
-  // rose-600, but these two values were chosen deliberately — do not "normalise"
-  // them onto the amber ramp for consistency.
+  // Warning is intentionally off-ramp. Success and danger sit on emerald-700 and
+  // rose-600, the lightest steps of each where white text clears 4.5:1, but these
+  // two values were chosen deliberately — do not "normalise" them onto the amber
+  // ramp for consistency.
   warning: (
     bg: hsl(29, 72%, 61%),
     text: hsl(0, 77%, 12%),
-    shade: 7
+    shade: 0.045
   )
 );
 
@@ -44,11 +47,11 @@ $solid-variants: (
     --ep-button-bg-color: #{$bg};
     --ep-button-border-color: #{$bg};
     --ep-button-text-color: #{$text};
-    --ep-button-hover-bg-color: hsl(from var(--ep-button-bg-color) h s calc(l - #{$shade}));
-    --ep-button-hover-border-color: hsl(from var(--ep-button-border-color) h s calc(l - #{$shade}));
+    --ep-button-hover-bg-color: oklch(from var(--ep-button-bg-color) calc(l - #{$shade}) calc(c * 0.93) h);
+    --ep-button-hover-border-color: oklch(from var(--ep-button-border-color) calc(l - #{$shade}) calc(c * 0.93) h);
     --ep-button-hover-text-color: #{$text};
-    --ep-button-active-bg-color: hsl(from var(--ep-button-bg-color) h s calc(l - #{$shade * 2}));
-    --ep-button-active-border-color: hsl(from var(--ep-button-border-color) h s calc(l - #{$shade * 2}));
+    --ep-button-active-bg-color: oklch(from var(--ep-button-bg-color) calc(l - #{$shade * 2}) calc(c * 0.86) h);
+    --ep-button-active-border-color: oklch(from var(--ep-button-border-color) calc(l - #{$shade * 2}) calc(c * 0.86) h);
     --ep-button-active-text-color: #{$text};
   }
 }

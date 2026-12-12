@@ -45,7 +45,7 @@ $names: ('interface-bg', 'interface-bg--accent', 'interface-surface', 'interface
   --status-info-border-color: light-dark(var(--status-info-color), oklch(from var(--status-info-color) calc(l + 0.08) calc(c * 0.85) h));
   --status-info-text-color: light-dark(oklch(from var(--status-info-color) calc(l - 0.08) c h), oklch(from var(--status-info-color) calc(l + 0.08) calc(c * 0.85) h));
   --bg-color--alert-low: light-dark(oklch(from var(--neutral-color) 0.7974 c h), oklch(from var(--neutral-color) 0.5103 c h));
-  --bg-color--alert-medium: light-dark(hsl(var(--yellow-400)), hsl(var(--yellow-400)));
-  --bg-color--alert-high: light-dark(hsl(var(--amber-500)), hsl(var(--amber-500)));
-  --bg-color--alert-critical: light-dark(hsl(var(--red-500)), hsl(var(--red-500)));
+  --bg-color--alert-medium: light-dark(var(--yellow-400), var(--yellow-400));
+  --bg-color--alert-high: light-dark(var(--amber-500), var(--amber-500));
+  --bg-color--alert-critical: light-dark(var(--red-500), var(--red-500));
 }

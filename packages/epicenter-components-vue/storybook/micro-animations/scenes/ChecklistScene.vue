@@ -79,7 +79,7 @@
     }
 
     &__badge {
-      --ep-badge-bg-color: hsl(var(--emerald-600));
+      --ep-badge-bg-color: var(--emerald-600);
       --ep-badge-text-color: hsl(var(--gray-0));
     }
   }

@@ -84,9 +84,9 @@
     Link text. A light-dark() pair by default; a single color works too.
   seeds:
     link-color:
-      value: light-dark(hsl(var(--sky-600)), hsl(var(--sky-300)))
+      value: light-dark(var(--sky-700), var(--sky-300))
       property: '<color>'
-      initial: hsl(200 98% 39%)
+      initial: oklch(0.541 0.118 239.5)
 
 - group: Typography
   intro: |

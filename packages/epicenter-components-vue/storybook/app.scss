@@ -24,14 +24,14 @@
   }
 
   .ep-badge--success {
-    --ep-badge-bg-color: hsl(var(--emerald-1000));
-    --ep-badge-border-color: hsl(var(--emerald-600));
+    --ep-badge-bg-color: var(--emerald-1000);
+    --ep-badge-border-color: var(--emerald-600);
     --ep-badge-text-color: var(--text-color--loud);
   }
 
   .ep-badge--warning {
-    --ep-badge-bg-color: hsl(var(--yellow-1000));
-    --ep-badge-border-color: hsl(var(--yellow-600));
+    --ep-badge-bg-color: var(--yellow-1000);
+    --ep-badge-border-color: var(--yellow-600);
     --ep-badge-text-color: var(--text-color--loud);
   }
 }
@@ -43,13 +43,13 @@
 
   .ep-badge--success {
     --ep-badge-bg-color: hsl(81, 58%, 80%);
-    --ep-badge-border-color: hsl(var(--emerald-800));
+    --ep-badge-border-color: var(--emerald-800);
     --ep-badge-text-color: var(--text-color--loud);
   }
 
   .ep-badge--warning {
     --ep-badge-bg-color: hsl(32, 68%, 83%);
-    --ep-badge-border-color: hsl(var(--orange-800));
+    --ep-badge-border-color: var(--orange-800);
     --ep-badge-text-color: var(--text-color--loud);
   }
 }
@@ -103,8 +103,8 @@ h6 {
 }
 
 .badge-variant-success {
-  --ep-badge-bg-color: hsl(var(--emerald-600));
-  --ep-badge-border-color: hsl(var(--emerald-600));
+  --ep-badge-bg-color: var(--emerald-600);
+  --ep-badge-border-color: var(--emerald-600);
   --ep-badge-text-color: var(--text-color--loud);
 }
 
@@ -115,8 +115,8 @@ h6 {
 }
 
 .badge-variant-danger {
-  --ep-badge-bg-color: hsl(var(--rose-600));
-  --ep-badge-border-color: hsl(var(--rose-600));
+  --ep-badge-bg-color: var(--rose-600);
+  --ep-badge-border-color: var(--rose-600);
   --ep-badge-text-color: var(--text-color--loud);
 }
 

@@ -166,11 +166,11 @@ bg-color--alert-low:
   dark: neutral(300)
   light: neutral(130)
 bg-color--alert-medium:
-  dark: hsl(var(--yellow-400))
-  light: hsl(var(--yellow-400))
+  dark: var(--yellow-400)
+  light: var(--yellow-400)
 bg-color--alert-high:
-  dark: hsl(var(--amber-500))
-  light: hsl(var(--amber-500))
+  dark: var(--amber-500)
+  light: var(--amber-500)
 bg-color--alert-critical:
-  dark: hsl(var(--red-500))
-  light: hsl(var(--red-500))
+  dark: var(--red-500)
+  light: var(--red-500)

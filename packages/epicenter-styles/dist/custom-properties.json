@@ -30,79 +30,79 @@
     },
     {
       "name": "--amber-100",
-      "default": "48 96% 89%",
+      "default": "oklch(0.963 0.055 94.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-1000",
-      "default": "21 78% 16%",
+      "default": "oklch(0.280 0.055 52.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-200",
-      "default": "48 97% 77%",
+      "default": "oklch(0.932 0.090 92.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-300",
-      "default": "46 97% 65%",
+      "default": "oklch(0.886 0.120 86.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-400",
-      "default": "43 96% 56%",
+      "default": "oklch(0.825 0.150 76.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-50",
-      "default": "48 100% 96%",
+      "default": "oklch(0.980 0.029 95.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-500",
-      "default": "38 92% 50%",
+      "default": "oklch(0.749 0.159 70.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-600",
-      "default": "32 95% 44%",
+      "default": "oklch(0.661 0.142 68.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-700",
-      "default": "26 90% 37%",
+      "default": "oklch(0.567 0.124 63.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-800",
-      "default": "23 83% 31%",
+      "default": "oklch(0.470 0.102 58.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--amber-900",
-      "default": "22 78% 26%",
+      "default": "oklch(0.374 0.080 53.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--bg-color--alert-critical",
-      "default": "light-dark(hsl(var(--red-500)), hsl(var(--red-500)))",
+      "default": "light-dark(var(--red-500), var(--red-500))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
     {
       "name": "--bg-color--alert-high",
-      "default": "light-dark(hsl(var(--amber-500)), hsl(var(--amber-500)))",
+      "default": "light-dark(var(--amber-500), var(--amber-500))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
@@ -114,73 +114,73 @@
     },
     {
       "name": "--bg-color--alert-medium",
-      "default": "light-dark(hsl(var(--yellow-400)), hsl(var(--yellow-400)))",
+      "default": "light-dark(var(--yellow-400), var(--yellow-400))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
     {
       "name": "--blue-100",
-      "default": "214 95% 93%",
+      "default": "oklch(0.930 0.032 252.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-1000",
-      "default": "225 64% 20%",
+      "default": "oklch(0.280 0.091 264.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-200",
-      "default": "213 97% 87%",
+      "default": "oklch(0.877 0.057 254.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-300",
-      "default": "212 96% 78%",
+      "default": "oklch(0.815 0.087 256.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-400",
-      "default": "213 94% 68%",
+      "default": "oklch(0.745 0.125 258.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-50",
-      "default": "214 100% 97%",
+      "default": "oklch(0.974 0.012 252.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-500",
-      "default": "217 91% 60%",
+      "default": "oklch(0.671 0.172 259.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-600",
-      "default": "221 83% 53%",
+      "default": "oklch(0.593 0.210 259.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-700",
-      "default": "224 76% 48%",
+      "default": "oklch(0.515 0.194 260.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-800",
-      "default": "226 71% 40%",
+      "default": "oklch(0.436 0.161 262.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--blue-900",
-      "default": "224 64% 33%",
+      "default": "oklch(0.358 0.128 263.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -502,67 +502,67 @@
     },
     {
       "name": "--cyan-100",
-      "default": "185 96% 90%",
+      "default": "oklch(0.954 0.038 207.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-1000",
-      "default": "197 64% 14%",
+      "default": "oklch(0.280 0.041 225.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-200",
-      "default": "186 94% 82%",
+      "default": "oklch(0.917 0.069 209.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-300",
-      "default": "187 92% 69%",
+      "default": "oklch(0.865 0.091 210.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-400",
-      "default": "188 86% 53%",
+      "default": "oklch(0.799 0.115 212.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-50",
-      "default": "183 100% 96%",
+      "default": "oklch(0.979 0.019 207.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-500",
-      "default": "189 94% 43%",
+      "default": "oklch(0.720 0.124 213.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-600",
-      "default": "192 91% 36%",
+      "default": "oklch(0.632 0.109 214.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-700",
-      "default": "193 82% 31%",
+      "default": "oklch(0.540 0.093 217.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-800",
-      "default": "194 70% 27%",
+      "default": "oklch(0.449 0.075 220.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--cyan-900",
-      "default": "196 64% 24%",
+      "default": "oklch(0.362 0.058 223.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -616,67 +616,67 @@
     },
     {
       "name": "--emerald-100",
-      "default": "149 80% 90%",
+      "default": "oklch(0.951 0.043 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-1000",
-      "default": "164 84% 10%",
+      "default": "oklch(0.280 0.044 167.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-200",
-      "default": "152 76% 80%",
+      "default": "oklch(0.912 0.079 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-300",
-      "default": "156 72% 67%",
+      "default": "oklch(0.858 0.104 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-400",
-      "default": "158 64% 52%",
+      "default": "oklch(0.790 0.132 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-50",
-      "default": "152 81% 96%",
+      "default": "oklch(0.978 0.022 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-500",
-      "default": "160 84% 39%",
+      "default": "oklch(0.710 0.148 164.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-600",
-      "default": "161 94% 30%",
+      "default": "oklch(0.622 0.129 164.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-700",
-      "default": "163 94% 24%",
+      "default": "oklch(0.531 0.107 165.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-800",
-      "default": "163 88% 20%",
+      "default": "oklch(0.442 0.084 165.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--emerald-900",
-      "default": "164 86% 16%",
+      "default": "oklch(0.358 0.063 166.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -822,67 +822,67 @@
     },
     {
       "name": "--fuchsia-100",
-      "default": "287 100% 95%",
+      "default": "oklch(0.939 0.048 323.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-1000",
-      "default": "297 64% 16%",
+      "default": "oklch(0.280 0.098 328.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-200",
-      "default": "288 96% 91%",
+      "default": "oklch(0.893 0.087 324.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-300",
-      "default": "291 93% 83%",
+      "default": "oklch(0.836 0.140 324.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-400",
-      "default": "292 91% 73%",
+      "default": "oklch(0.769 0.210 325.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-50",
-      "default": "289 100% 98%",
+      "default": "oklch(0.976 0.018 323.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-500",
-      "default": "292 84% 61%",
+      "default": "oklch(0.695 0.250 326.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-600",
-      "default": "293 69% 49%",
+      "default": "oklch(0.616 0.255 326.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-700",
-      "default": "295 72% 40%",
+      "default": "oklch(0.534 0.235 326.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-800",
-      "default": "295 70% 33%",
+      "default": "oklch(0.450 0.190 327.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--fuchsia-900",
-      "default": "297 64% 28%",
+      "default": "oklch(0.366 0.143 327.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -1194,67 +1194,67 @@
     },
     {
       "name": "--green-100",
-      "default": "141 84% 93%",
+      "default": "oklch(0.955 0.054 149.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-1000",
-      "default": "144 61% 12%",
+      "default": "oklch(0.280 0.059 150.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-200",
-      "default": "141 79% 85%",
+      "default": "oklch(0.917 0.099 149.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-300",
-      "default": "142 77% 73%",
+      "default": "oklch(0.864 0.129 148.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-400",
-      "default": "142 69% 58%",
+      "default": "oklch(0.796 0.165 148.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-50",
-      "default": "138 76% 97%",
+      "default": "oklch(0.979 0.027 150.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-500",
-      "default": "142 71% 45%",
+      "default": "oklch(0.715 0.196 148.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-600",
-      "default": "142 76% 36%",
+      "default": "oklch(0.624 0.176 148.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-700",
-      "default": "142 72% 29%",
+      "default": "oklch(0.530 0.145 148.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-800",
-      "default": "143 64% 24%",
+      "default": "oklch(0.439 0.112 149.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--green-900",
-      "default": "144 61% 20%",
+      "default": "oklch(0.355 0.084 149.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -1494,67 +1494,67 @@
     },
     {
       "name": "--indigo-100",
-      "default": "226 100% 94%",
+      "default": "oklch(0.923 0.035 275.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-1000",
-      "default": "242 48% 20%",
+      "default": "oklch(0.280 0.101 280.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-200",
-      "default": "228 96% 89%",
+      "default": "oklch(0.864 0.062 276.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-300",
-      "default": "230 94% 82%",
+      "default": "oklch(0.798 0.095 276.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-400",
-      "default": "234 89% 74%",
+      "default": "oklch(0.726 0.137 277.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-50",
-      "default": "226 100% 97%",
+      "default": "oklch(0.973 0.012 275.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-500",
-      "default": "239 84% 67%",
+      "default": "oklch(0.650 0.185 278.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-600",
-      "default": "243 75% 59%",
+      "default": "oklch(0.574 0.233 278.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-700",
-      "default": "245 58% 51%",
+      "default": "oklch(0.499 0.217 278.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-800",
-      "default": "244 55% 41%",
+      "default": "oklch(0.425 0.180 279.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--indigo-900",
-      "default": "242 47% 34%",
+      "default": "oklch(0.352 0.143 279.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -1614,73 +1614,73 @@
     },
     {
       "name": "--lime-100",
-      "default": "80 89% 89%",
+      "default": "oklch(0.967 0.069 122.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-1000",
-      "default": "88 61% 12%",
+      "default": "oklch(0.280 0.059 131.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-200",
-      "default": "81 88% 80%",
+      "default": "oklch(0.938 0.127 123.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-300",
-      "default": "82 85% 67%",
+      "default": "oklch(0.891 0.165 125.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-400",
-      "default": "83 78% 55%",
+      "default": "oklch(0.826 0.201 126.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-50",
-      "default": "78 92% 95%",
+      "default": "oklch(0.981 0.035 122.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-500",
-      "default": "84 81% 44%",
+      "default": "oklch(0.744 0.188 127.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-600",
-      "default": "85 85% 35%",
+      "default": "oklch(0.650 0.165 127.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-700",
-      "default": "86 78% 27%",
+      "default": "oklch(0.550 0.139 128.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-800",
-      "default": "86 69% 23%",
+      "default": "oklch(0.453 0.110 129.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--lime-900",
-      "default": "88 61% 20%",
+      "default": "oklch(0.362 0.084 130.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--link-color",
-      "default": "light-dark(hsl(var(--sky-600)), hsl(var(--sky-300)))",
+      "default": "light-dark(var(--sky-700), var(--sky-300))",
       "file": "packages/epicenter-styles/scss/theme/_seeds.scss",
       "themeAware": true,
       "seed": true,
@@ -1696,67 +1696,67 @@
     },
     {
       "name": "--orange-100",
-      "default": "34 100% 92%",
+      "default": "oklch(0.947 0.031 60.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-1000",
-      "default": "15 74% 16%",
+      "default": "oklch(0.280 0.067 40.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-200",
-      "default": "32 98% 83%",
+      "default": "oklch(0.906 0.054 57.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-300",
-      "default": "31 97% 72%",
+      "default": "oklch(0.853 0.085 52.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-400",
-      "default": "27 96% 61%",
+      "default": "oklch(0.790 0.127 49.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-50",
-      "default": "33 100% 96%",
+      "default": "oklch(0.978 0.013 62.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-500",
-      "default": "25 95% 53%",
+      "default": "oklch(0.717 0.188 48.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-600",
-      "default": "21 90% 48%",
+      "default": "oklch(0.636 0.172 47.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-700",
-      "default": "17 88% 40%",
+      "default": "oklch(0.551 0.151 45.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-800",
-      "default": "15 79% 34%",
+      "default": "oklch(0.462 0.125 42.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--orange-900",
-      "default": "15 75% 28%",
+      "default": "oklch(0.372 0.098 40.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -1768,67 +1768,67 @@
     },
     {
       "name": "--pink-100",
-      "default": "326 78% 95%",
+      "default": "oklch(0.934 0.039 346.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-1000",
-      "default": "336 70% 18%",
+      "default": "oklch(0.280 0.087 358.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-200",
-      "default": "326 85% 90%",
+      "default": "oklch(0.883 0.070 347.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-300",
-      "default": "327 87% 82%",
+      "default": "oklch(0.823 0.110 349.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-400",
-      "default": "329 86% 70%",
+      "default": "oklch(0.755 0.166 350.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-50",
-      "default": "327 73% 97%",
+      "default": "oklch(0.975 0.014 346.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-500",
-      "default": "330 81% 60%",
+      "default": "oklch(0.681 0.225 351.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-600",
-      "default": "333 71% 51%",
+      "default": "oklch(0.603 0.230 351.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-700",
-      "default": "335 78% 42%",
+      "default": "oklch(0.523 0.207 353.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-800",
-      "default": "336 74% 35%",
+      "default": "oklch(0.442 0.165 355.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--pink-900",
-      "default": "336 69% 30%",
+      "default": "oklch(0.361 0.125 357.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -1910,199 +1910,199 @@
     },
     {
       "name": "--purple-100",
-      "default": "269 100% 95%",
+      "default": "oklch(0.932 0.040 308.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-1000",
-      "default": "273 65% 19%",
+      "default": "oklch(0.280 0.108 307.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-200",
-      "default": "269 100% 92%",
+      "default": "oklch(0.880 0.072 308.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-300",
-      "default": "269 97% 85%",
+      "default": "oklch(0.819 0.111 308.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-400",
-      "default": "270 95% 75%",
+      "default": "oklch(0.749 0.163 308.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-50",
-      "default": "270 100% 98%",
+      "default": "oklch(0.975 0.015 308.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-500",
-      "default": "271 91% 65%",
+      "default": "oklch(0.675 0.225 309.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-600",
-      "default": "271 81% 56%",
+      "default": "oklch(0.597 0.250 308.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-700",
-      "default": "272 72% 47%",
+      "default": "oklch(0.518 0.230 308.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-800",
-      "default": "273 67% 39%",
+      "default": "oklch(0.439 0.191 307.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--purple-900",
-      "default": "274 66% 32%",
+      "default": "oklch(0.359 0.152 307.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-100",
-      "default": "0 93% 94%",
+      "default": "oklch(0.930 0.033 20.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-1000",
-      "default": "0 63% 18%",
+      "default": "oklch(0.280 0.087 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-200",
-      "default": "0 96% 89%",
+      "default": "oklch(0.877 0.060 22.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-300",
-      "default": "0 94% 82%",
+      "default": "oklch(0.815 0.097 24.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-400",
-      "default": "0 91% 71%",
+      "default": "oklch(0.745 0.146 26.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-50",
-      "default": "0 86% 97%",
+      "default": "oklch(0.974 0.012 20.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-500",
-      "default": "0 84% 60%",
+      "default": "oklch(0.671 0.212 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-600",
-      "default": "0 72% 51%",
+      "default": "oklch(0.593 0.222 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-700",
-      "default": "0 74% 42%",
+      "default": "oklch(0.515 0.202 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-800",
-      "default": "0 70% 35%",
+      "default": "oklch(0.436 0.162 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--red-900",
-      "default": "0 63% 31%",
+      "default": "oklch(0.358 0.124 27.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-100",
-      "default": "356 100% 95%",
+      "default": "oklch(0.930 0.034 8.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-1000",
-      "default": "341 76% 18%",
+      "default": "oklch(0.280 0.085 14.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-200",
-      "default": "353 96% 90%",
+      "default": "oklch(0.877 0.062 9.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-300",
-      "default": "353 96% 82%",
+      "default": "oklch(0.815 0.099 10.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-400",
-      "default": "351 95% 71%",
+      "default": "oklch(0.745 0.150 11.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-50",
-      "default": "356 100% 97%",
+      "default": "oklch(0.974 0.012 8.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-500",
-      "default": "350 89% 60%",
+      "default": "oklch(0.671 0.218 12.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-600",
-      "default": "347 77% 50%",
+      "default": "oklch(0.593 0.222 12.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-700",
-      "default": "345 83% 41%",
+      "default": "oklch(0.515 0.198 12.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-800",
-      "default": "343 80% 35%",
+      "default": "oklch(0.436 0.159 13.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--rose-900",
-      "default": "342 75% 30%",
+      "default": "oklch(0.358 0.122 13.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -2138,67 +2138,67 @@
     },
     {
       "name": "--sky-100",
-      "default": "204 94% 94%",
+      "default": "oklch(0.943 0.031 232.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-1000",
-      "default": "202 81% 14%",
+      "default": "oklch(0.280 0.053 244.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-200",
-      "default": "201 94% 86%",
+      "default": "oklch(0.899 0.055 233.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-300",
-      "default": "199 95% 74%",
+      "default": "oklch(0.844 0.085 235.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-400",
-      "default": "198 93% 60%",
+      "default": "oklch(0.778 0.124 236.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-50",
-      "default": "204 100% 97%",
+      "default": "oklch(0.977 0.013 232.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-500",
-      "default": "199 89% 48%",
+      "default": "oklch(0.705 0.151 237.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-600",
-      "default": "200 98% 39%",
+      "default": "oklch(0.625 0.135 237.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-700",
-      "default": "201 96% 32%",
+      "default": "oklch(0.541 0.118 239.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-800",
-      "default": "201 90% 27%",
+      "default": "oklch(0.455 0.098 241.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--sky-900",
-      "default": "202 80% 24%",
+      "default": "oklch(0.368 0.076 243.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -2368,67 +2368,67 @@
     },
     {
       "name": "--teal-100",
-      "default": "167 85% 89%",
+      "default": "oklch(0.952 0.037 183.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-1000",
-      "default": "177 61% 11%",
+      "default": "oklch(0.280 0.037 190.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-200",
-      "default": "168 84% 78%",
+      "default": "oklch(0.913 0.067 183.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-300",
-      "default": "171 77% 64%",
+      "default": "oklch(0.860 0.087 183.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-400",
-      "default": "172 66% 50%",
+      "default": "oklch(0.793 0.111 183.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-50",
-      "default": "166 76% 97%",
+      "default": "oklch(0.978 0.018 183.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-500",
-      "default": "173 80% 40%",
+      "default": "oklch(0.714 0.124 184.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-600",
-      "default": "175 84% 32%",
+      "default": "oklch(0.626 0.108 184.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-700",
-      "default": "175 77% 26%",
+      "default": "oklch(0.535 0.090 186.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-800",
-      "default": "176 69% 22%",
+      "default": "oklch(0.445 0.070 187.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--teal-900",
-      "default": "176 61% 19%",
+      "default": "oklch(0.359 0.053 189.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -2536,133 +2536,133 @@
     },
     {
       "name": "--violet-100",
-      "default": "251 91% 95%",
+      "default": "oklch(0.926 0.037 293.1)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-1000",
-      "default": "264 68% 21%",
+      "default": "oklch(0.280 0.106 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-200",
-      "default": "251 95% 92%",
+      "default": "oklch(0.870 0.066 293.4)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-300",
-      "default": "252 95% 85%",
+      "default": "oklch(0.805 0.101 293.6)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-400",
-      "default": "255 92% 76%",
+      "default": "oklch(0.734 0.146 293.9)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-50",
-      "default": "250 100% 98%",
+      "default": "oklch(0.973 0.013 293.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-500",
-      "default": "258 90% 66%",
+      "default": "oklch(0.658 0.199 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-600",
-      "default": "262 83% 58%",
+      "default": "oklch(0.582 0.245 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-700",
-      "default": "263 70% 50%",
+      "default": "oklch(0.505 0.226 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-800",
-      "default": "263 69% 42%",
+      "default": "oklch(0.429 0.187 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--violet-900",
-      "default": "264 67% 35%",
+      "default": "oklch(0.354 0.149 294.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-100",
-      "default": "55 97% 88%",
+      "default": "oklch(0.973 0.061 101.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-1000",
-      "default": "28 72% 15%",
+      "default": "oklch(0.280 0.048 66.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-200",
-      "default": "53 98% 77%",
+      "default": "oklch(0.947 0.096 98.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-300",
-      "default": "50 98% 64%",
+      "default": "oklch(0.903 0.147 95.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-400",
-      "default": "48 96% 53%",
+      "default": "oklch(0.840 0.163 93.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-50",
-      "default": "55 92% 95%",
+      "default": "oklch(0.982 0.035 102.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-500",
-      "default": "45 93% 47%",
+      "default": "oklch(0.759 0.152 92.0)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-600",
-      "default": "41 96% 40%",
+      "default": "oklch(0.666 0.133 89.3)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-700",
-      "default": "35 92% 33%",
+      "default": "oklch(0.566 0.112 82.8)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-800",
-      "default": "32 81% 29%",
+      "default": "oklch(0.466 0.090 75.2)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
     {
       "name": "--yellow-900",
-      "default": "28 73% 26%",
+      "default": "oklch(0.370 0.069 68.7)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
       "themeAware": false
     },
@@ -7832,7 +7832,7 @@
         },
         {
           "name": "--ep-multi-search-operator-bg-color",
-          "default": "hsl(var(--amber-300))",
+          "default": "var(--amber-300)",
           "group": "surface",
           "part": "operator",
           "state": null,
