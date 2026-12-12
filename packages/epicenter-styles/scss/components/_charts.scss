@@ -41,6 +41,11 @@
   // palette length by construction.
   --chart-sequence-count: #{list.length(chart-sequence.$names)};
 
+  // For charts that color by how much rather than by which, such as a heatmap:
+  // the brand hue, from nearly the surface to as far from it as reads well.
+  --chart-scale--min: light-dark(oklch(from var(--primary-color) 0.93 calc(c * 0.15) h), oklch(from var(--primary-color) 0.3 calc(c * 0.25) h));
+  --chart-scale--max: light-dark(oklch(from var(--primary-color) 0.42 c h), oklch(from var(--primary-color) 0.86 calc(c * 0.5) h));
+
   @each $name in chart-sequence.$names {
     $slot: list.index(chart-sequence.$names, $name) - 1;
 
@@ -71,31 +76,84 @@
   }
 }
 
+// Fills for `patterns`, which is also on for readers whose system asks for more
+// contrast. EpChart draws a pattern per slot (the slot's own color, with marks in
+// the surface color) and hands over its address; an id has to be unique on the
+// page, so it can't be written here.
+@each $name in chart-sequence.$names {
+  $slot: list.index(chart-sequence.$names, $name) - 1;
+  $dashes: (none, 8 5, 2 5, 12 4 2 4, 5 3, 14 5, 6 3 2 3 2 3);
+
+  .ep-chart--patterns {
+    // A Sankey's links are translucent and overlap, so they stay plain.
+    .highcharts-series .highcharts-point.highcharts-color-#{$slot}:not(.highcharts-link),
+    .highcharts-legend-item.highcharts-color-#{$slot} > .highcharts-point,
+    .highcharts-color-#{$slot} > .highcharts-area {
+      fill: var(--highcharts-pattern-#{$slot});
+    }
+
+    // Styled mode ignores Highcharts' own `dashStyle` option.
+    .highcharts-color-#{$slot} > .highcharts-graph {
+      stroke-dasharray: list.nth($dashes, $slot % list.length($dashes) + 1);
+    }
+  }
+
+  // A treemap's labels sit on the colors, so they go black or white by how light
+  // the color under them is. Other charts ask for it on labels they put inside,
+  // with `dataLabels: { className: 'ep-chart__label--on-color' }`.
+  .ep-chart {
+    $color: var(--highcharts-color-#{$slot}, var(--chart-color-#{$slot}, var(--#{$name})));
+
+    --chart-contrast-#{$slot}: oklch(from #{$color} clamp(0, (0.64 - l) * 1000, 1) 0 0);
+
+    .highcharts-treemap-series .highcharts-data-label-color-#{$slot} text,
+    .ep-chart__label--on-color.highcharts-data-label-color-#{$slot} text {
+      fill: var(--chart-contrast-#{$slot});
+    }
+
+    // Keeps the pattern's marks out of the letters.
+    &--patterns .highcharts-treemap-series .highcharts-data-label-color-#{$slot} text,
+    &--patterns .ep-chart__label--on-color.highcharts-data-label-color-#{$slot} text {
+      paint-order: stroke;
+      stroke: #{$color};
+      stroke-linejoin: round;
+      stroke-width: var(--ep-chart-label-border-width);
+    }
+  }
+}
+
+// Highcharts' neutrals are fixed grays picked by the system's color scheme, so
+// they ignore the page's theme until they are pointed at its tokens.
 .highcharts-container {
   --highcharts-background-color: transparent;
   --highcharts-font-family: var(--font-family);
+  --highcharts-neutral-color-100: var(--text-color--loud);
+  --highcharts-neutral-color-80: var(--text-color);
+  --highcharts-neutral-color-60: var(--text-color--subtle);
+  --highcharts-neutral-color-40: var(--text-color--subtle);
+  --highcharts-neutral-color-20: var(--border-color--lighter);
   --highcharts-neutral-color-10: var(--border-color);
-  --highcharts-neutral-color-80: var(--border-color);
-  --highcharts-highlight-color-20: var(--border-color);
-  --highcharts-tooltip-background: var(--interface-overlay);
+  --highcharts-neutral-color-5: var(--border-color);
+  --highcharts-neutral-color-3: var(--interface-foreground);
+  --highcharts-highlight-color-100: var(--primary-color);
+  --highcharts-highlight-color-80: var(--primary-color);
+  --highcharts-highlight-color-60: var(--primary-color);
+  --highcharts-highlight-color-20: var(--border-color--lighter);
+  --highcharts-highlight-color-10: var(--border-color--lighter);
   font-family: var(--highcharts-font-family);
   font-size: var(--font-size--default);
 
   * {
     font-family: var(--highcharts-font-family);
-    font-size: var(--font-size--default);
   }
 
   text {
     fill: var(--text-color);
+    font-size: var(--font-size--default);
   }
 
   .highcharts-halo {
     fill-opacity: 0;
-  }
-
-  .highcharts-bar-series rect.highcharts-point {
-    stroke: var(--highcharts-background-color);
   }
 }
 
@@ -104,9 +162,138 @@
 }
 
 .ep-chart {
+  --ep-chart-axis-text-color: var(--text-color--subtle);
+  --ep-chart-axis-font-size: var(--font-size--small);
+  --ep-chart-axis-border-color: var(--border-color--lighter);
+  --ep-chart-grid-border-color: var(--border-color);
+  --ep-chart-label-text-color: var(--text-color);
+  --ep-chart-label-border-width: 0.5rem;
+  --ep-chart-pattern-border-width: 0.2rem;
+  --ep-chart-label-font-size: var(--font-size--small);
+
+  // The gap between neighboring fills is an outline in the color of whatever
+  // the chart sits on. Set this when that isn't the surface.
+  --ep-chart-point-border-color: var(--interface-surface);
+  --ep-chart-point-border-width: var(--border-width--hairline);
+  --ep-chart-line-border-width: var(--border-width--thick);
+  --ep-chart-area-opacity: 0.7;
+  --ep-chart-range-opacity: 0.25;
+  --ep-chart-bubble-opacity: 0.8;
+  --ep-chart-tooltip-bg-color: var(--interface-overlay);
+  --ep-chart-tooltip-border-color: var(--border-color--lighter);
+  --ep-chart-tooltip-border-width: var(--border-width--hairline);
+  --ep-chart-tooltip-text-color: var(--text-color);
+  --ep-chart-tooltip-header-text-color: var(--text-color--subtle);
+  --ep-chart-tooltip-font-size: var(--font-size--small);
+  --ep-chart-focus-outline-color: var(--focus-outline-color);
+  --ep-chart-focus-outline-width: var(--focus-outline-width);
   --ep-chart-legend-font-size: var(--font-size--default);
   --ep-chart-legend-text-color: var(--text-color);
   --ep-chart-legend-hover-text-color: var(--text-color--loud);
+
+  .highcharts-axis-labels text {
+    fill: var(--ep-chart-axis-text-color);
+    font-feature-settings: 'tnum';
+    font-size: var(--ep-chart-axis-font-size);
+  }
+
+  text.highcharts-axis-title {
+    fill: var(--ep-chart-axis-text-color);
+    font-size: var(--ep-chart-axis-font-size);
+  }
+
+  .highcharts-axis-line,
+  .highcharts-tick {
+    stroke: var(--ep-chart-axis-border-color);
+  }
+
+  .highcharts-grid-line {
+    stroke: var(--ep-chart-grid-border-color);
+  }
+
+  // Highcharts bolds these and sets them at 70%.
+  .highcharts-data-label text,
+  text.highcharts-data-label {
+    fill: var(--ep-chart-label-text-color);
+    font-size: var(--ep-chart-label-font-size);
+    font-weight: inherit;
+  }
+
+  .highcharts-graph {
+    stroke-width: var(--ep-chart-line-border-width);
+  }
+
+  .highcharts-area {
+    fill-opacity: var(--ep-chart-area-opacity);
+  }
+
+  // Bands overlap each other and the line they belong to.
+  .highcharts-arearange-series .highcharts-area,
+  .highcharts-areasplinerange-series .highcharts-area {
+    fill-opacity: var(--ep-chart-range-opacity);
+  }
+
+  .highcharts-arearange-series .highcharts-graph,
+  .highcharts-areasplinerange-series .highcharts-graph {
+    stroke: none;
+  }
+
+  .highcharts-bubble-series .highcharts-point {
+    fill-opacity: var(--ep-chart-bubble-opacity);
+  }
+
+  .highcharts-series .highcharts-point:not(.highcharts-link),
+  .highcharts-markers .highcharts-point {
+    stroke: var(--ep-chart-point-border-color);
+    stroke-width: var(--ep-chart-point-border-width);
+  }
+
+  .highcharts-tooltip {
+    filter: drop-shadow(0 0.2rem 0.6rem var(--box-shadow-color));
+
+    text {
+      fill: var(--ep-chart-tooltip-text-color);
+      font-feature-settings: 'tnum';
+      font-size: var(--ep-chart-tooltip-font-size);
+    }
+
+    .highcharts-header {
+      fill: var(--ep-chart-tooltip-header-text-color);
+      font-size: inherit;
+    }
+
+    // The bullet takes its series' class, which would outline the letters too.
+    tspan {
+      stroke: none;
+    }
+  }
+
+  .highcharts-tooltip-box {
+    fill: var(--ep-chart-tooltip-bg-color);
+    stroke: var(--ep-chart-tooltip-border-color);
+    stroke-width: var(--ep-chart-tooltip-border-width);
+  }
+
+  .highcharts-focus-border {
+    fill: none;
+    stroke: var(--ep-chart-focus-outline-color);
+    stroke-width: var(--ep-chart-focus-outline-width);
+  }
+
+  &__pattern-fill {
+    stroke: none;
+  }
+
+  &__pattern-mark {
+    fill: none;
+    stroke: var(--ep-chart-point-border-color);
+    stroke-width: var(--ep-chart-pattern-border-width);
+  }
+
+  &--patterns {
+    // Marks over a translucent fill would disappear.
+    --ep-chart-area-opacity: 1;
+  }
 
   // Highcharts sets legend text at 80% of the text around it, and paints a
   // hovered item in a neutral that turns white when the system is dark, even on
@@ -117,7 +304,9 @@
     font-weight: inherit;
   }
 
-  .highcharts-legend-item:hover > text {
+  // The class is EpChart's. With the accessibility module on, a button covers the
+  // item and `:hover` goes to that.
+  .highcharts-legend-item:is(:hover, .ep-chart__legend-item--hover) > text {
     fill: var(--ep-chart-legend-hover-text-color);
   }
 
@@ -128,7 +317,7 @@
   }
 
   // Hovering an item fades the other slices and their markers. Its own stays.
-  .highcharts-legend-point-active .highcharts-legend-item:hover .highcharts-point {
+  .highcharts-legend-point-active .highcharts-legend-item:is(:hover, .ep-chart__legend-item--hover) .highcharts-point {
     opacity: 1;
   }
 

@@ -339,6 +339,108 @@
       "themeAware": true
     },
     {
+      "name": "--chart-contrast-#{$slot}",
+      "default": "oklch(from #{$color} clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-0",
+      "default": "oklch(from var(--highcharts-color-0, var(--chart-color-0, var(--chart-sequence-00))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-1",
+      "default": "oklch(from var(--highcharts-color-1, var(--chart-color-1, var(--chart-sequence-01))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-10",
+      "default": "oklch(from var(--highcharts-color-10, var(--chart-color-10, var(--chart-sequence-10))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-11",
+      "default": "oklch(from var(--highcharts-color-11, var(--chart-color-11, var(--chart-sequence-11))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-12",
+      "default": "oklch(from var(--highcharts-color-12, var(--chart-color-12, var(--chart-sequence-12))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-13",
+      "default": "oklch(from var(--highcharts-color-13, var(--chart-color-13, var(--chart-sequence-13))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-2",
+      "default": "oklch(from var(--highcharts-color-2, var(--chart-color-2, var(--chart-sequence-02))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-3",
+      "default": "oklch(from var(--highcharts-color-3, var(--chart-color-3, var(--chart-sequence-03))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-4",
+      "default": "oklch(from var(--highcharts-color-4, var(--chart-color-4, var(--chart-sequence-04))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-5",
+      "default": "oklch(from var(--highcharts-color-5, var(--chart-color-5, var(--chart-sequence-05))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-6",
+      "default": "oklch(from var(--highcharts-color-6, var(--chart-color-6, var(--chart-sequence-06))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-7",
+      "default": "oklch(from var(--highcharts-color-7, var(--chart-color-7, var(--chart-sequence-07))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-8",
+      "default": "oklch(from var(--highcharts-color-8, var(--chart-color-8, var(--chart-sequence-08))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-contrast-9",
+      "default": "oklch(from var(--highcharts-color-9, var(--chart-color-9, var(--chart-sequence-09))) clamp(0, (0.64 - l) * 1000, 1) 0 0)",
+      "file": "dist/epicenter-design-system.css",
+      "themeAware": false
+    },
+    {
+      "name": "--chart-scale--max",
+      "default": "light-dark(oklch(from var(--primary-color) 0.42 c h), oklch(from var(--primary-color) 0.86 calc(c * 0.5) h))",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
+      "themeAware": true
+    },
+    {
+      "name": "--chart-scale--min",
+      "default": "light-dark(oklch(from var(--primary-color) 0.93 calc(c * 0.15) h), oklch(from var(--primary-color) 0.3 calc(c * 0.25) h))",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
+      "themeAware": true
+    },
+    {
       "name": "--chart-sequence-00",
       "default": "light-dark(hsl(262 51% 58%), hsl(262 51% 58%))",
       "file": "packages/epicenter-styles/scss/color/_chart-sequence.scss",
@@ -1398,32 +1500,32 @@
     },
     {
       "name": "--highcharts-highlight-color-10",
-      "default": "#e6e9ff",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--border-color--lighter)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-highlight-color-100",
-      "default": "#0022ff",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--primary-color)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-highlight-color-20",
-      "default": "var(--border-color)",
+      "default": "var(--border-color--lighter)",
       "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-highlight-color-60",
-      "default": "#667aff",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--primary-color)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-highlight-color-80",
-      "default": "#334eff",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--primary-color)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
@@ -1440,43 +1542,43 @@
     },
     {
       "name": "--highcharts-neutral-color-100",
-      "default": "#000000",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--text-color--loud)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-20",
-      "default": "#cccccc",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--border-color--lighter)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-3",
-      "default": "#f7f7f7",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--interface-foreground)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-40",
-      "default": "#999999",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--text-color--subtle)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-5",
-      "default": "#f2f2f2",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--border-color)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-60",
-      "default": "#666666",
-      "file": "dist/epicenter-design-system.css",
+      "default": "var(--text-color--subtle)",
+      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
       "name": "--highcharts-neutral-color-80",
-      "default": "var(--border-color)",
+      "default": "var(--text-color)",
       "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
@@ -1484,12 +1586,6 @@
       "name": "--highcharts-positive-color",
       "default": "#06b535",
       "file": "dist/epicenter-design-system.css",
-      "themeAware": false
-    },
-    {
-      "name": "--highcharts-tooltip-background",
-      "default": "var(--interface-overlay)",
-      "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "themeAware": false
     },
     {
@@ -4429,6 +4525,94 @@
       "file": "packages/epicenter-styles/scss/components/_charts.scss",
       "properties": [
         {
+          "name": "--ep-chart-area-opacity",
+          "default": "0.7",
+          "group": "effect",
+          "part": "area",
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-chart-axis-border-color",
+          "default": "var(--border-color--lighter)",
+          "group": "border",
+          "part": "axis",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-chart-axis-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "axis",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-chart-axis-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "axis",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-chart-bubble-opacity",
+          "default": "0.8",
+          "group": "effect",
+          "part": "bubble",
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-chart-focus-outline-color",
+          "default": "var(--focus-outline-color)",
+          "group": "effect",
+          "part": null,
+          "state": "focus",
+          "property": "outline-color"
+        },
+        {
+          "name": "--ep-chart-focus-outline-width",
+          "default": "var(--focus-outline-width)",
+          "group": "effect",
+          "part": null,
+          "state": "focus",
+          "property": "outline-width"
+        },
+        {
+          "name": "--ep-chart-grid-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "grid",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-chart-label-border-width",
+          "default": "0.5rem",
+          "group": "border",
+          "part": "label",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-chart-label-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-chart-label-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "text-color"
+        },
+        {
           "name": "--ep-chart-legend-font-size",
           "default": "var(--font-size--default)",
           "group": "text",
@@ -4449,6 +4633,94 @@
           "default": "var(--text-color)",
           "group": "text",
           "part": "legend",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-chart-line-border-width",
+          "default": "var(--border-width--thick)",
+          "group": "border",
+          "part": "line",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-chart-pattern-border-width",
+          "default": "0.2rem",
+          "group": "border",
+          "part": "pattern",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-chart-point-border-color",
+          "default": "var(--interface-surface)",
+          "group": "border",
+          "part": "point",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-chart-point-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": "point",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-chart-range-opacity",
+          "default": "0.25",
+          "group": "effect",
+          "part": "range",
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-chart-tooltip-bg-color",
+          "default": "var(--interface-overlay)",
+          "group": "surface",
+          "part": "tooltip",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-chart-tooltip-border-color",
+          "default": "var(--border-color--lighter)",
+          "group": "border",
+          "part": "tooltip",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-chart-tooltip-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": "tooltip",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-chart-tooltip-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "tooltip",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-chart-tooltip-header-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "tooltip-header",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-chart-tooltip-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "tooltip",
           "state": null,
           "property": "text-color"
         }
@@ -5882,62 +6154,6 @@
       "class": ".ep-donut-chart",
       "file": "packages/epicenter-styles/scss/components/_donut-chart.scss",
       "properties": [
-        {
-          "name": "--ep-donut-chart-tooltip-bg-color",
-          "default": "var(--interface-overlay)",
-          "group": "surface",
-          "part": "tooltip",
-          "state": null,
-          "property": "bg-color"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-border-color",
-          "default": "var(--border-color--lighter)",
-          "group": "border",
-          "part": "tooltip",
-          "state": null,
-          "property": "border-color"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-border-radius",
-          "default": "var(--border-radius--default)",
-          "group": "border",
-          "part": "tooltip",
-          "state": null,
-          "property": "border-radius"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-border-style",
-          "default": "solid",
-          "group": "border",
-          "part": "tooltip",
-          "state": null,
-          "property": "border-style"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-border-width",
-          "default": "var(--border-width--hairline)",
-          "group": "border",
-          "part": "tooltip",
-          "state": null,
-          "property": "border-width"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-size",
-          "default": "5rem",
-          "group": "box",
-          "part": "tooltip",
-          "state": null,
-          "property": "size"
-        },
-        {
-          "name": "--ep-donut-chart-tooltip-z-index",
-          "default": "var(--z-index--tooltip)",
-          "group": "layout",
-          "part": "tooltip",
-          "state": null,
-          "property": "z-index"
-        },
         {
           "name": "--ep-donut-chart-value-z-index",
           "default": "var(--z-index--negative)",

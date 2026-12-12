@@ -138,8 +138,8 @@ from data or a computed dimension becomes a custom property; anything with a fix
 set of values stays a BEM modifier class.
 
 React's specific tell is `style={{ display: x ? undefined : 'none' }}`, which appears
-in `EpDropdown`, `EpMenuItem`, `EpTable`, and `EpDonutChart`. All four should be
-modifier classes.
+in `EpDropdown`, `EpMenuItem`, and `EpTable`. All three should be modifier
+classes.
 
 ---
 

@@ -2,7 +2,9 @@
 
 
 
-`EpDonutChart` is a D3-based donut chart component. Very basic. But it animates, bro.
+`EpDonutChart` is a ring with a value in the middle. It is drawn by `EpChart`, so it needs `highcharts` and the same [setup](./EpChart).
+
+It has no legend, so its names only show on hover. Put a list beside it, or use a pie chart with labels, when readers need to know which slice is which.
 
 ## Usage
 ```vue
@@ -15,22 +17,26 @@ import { EpDonutChart } from '@ericpitcock/epicenter-components-vue'
 
 const chartProps = {
   data: [28, 33, 44, 51],
+  label: 'Accounts by status',
   labels: ['Active', 'Inactive', 'Archived', 'Unknown'],
   value: '156',
 }
 </script>
 ```
+
     
 
 ## Props
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
-| `animate` | - | `boolean` | `-` |
+| `animate` | Sweeps the ring in when it is first drawn. | `boolean` | `-` |
 | `data` | - | `Array` | `-` |
 | `height` | - | `number` | `-` |
-| `labels` | - | `Array` | `-` |
+| `label` | What the chart shows, for screen readers. | `string` | `-` |
+| `labels` | A name for each number in `data`, shown in the tooltip. | `Array` | `-` |
 | `margin` | - | `number` | `-` |
-| `value` | - | `string` | `-` |
+| `patterns` | Tells slices apart by pattern as well as color. | `boolean` | `-` |
+| `value` | The text in the middle. | `string` | `-` |
 | `valueTextClass` | - | `string` | `-` |
 | `width` | - | `number` | `-` |
 
@@ -50,36 +56,14 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```css
 .my-app .ep-donut-chart {
-  --ep-donut-chart-tooltip-bg-color: /* … */;
+  --ep-donut-chart-value-z-index: /* … */;
 }
 ```
-
-### Surface
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-donut-chart-tooltip-bg-color` | `var(--interface-overlay)` | — |
-
-### Border
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-donut-chart-tooltip-border-color` | `var(--border-color--lighter)` | — |
-| `--ep-donut-chart-tooltip-border-radius` | `var(--border-radius--default)` | — |
-| `--ep-donut-chart-tooltip-border-style` | `solid` | — |
-| `--ep-donut-chart-tooltip-border-width` | `var(--border-width--hairline)` | — |
-
-### Box
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-donut-chart-tooltip-size` | `5rem` | — |
 
 ### Layout
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-donut-chart-tooltip-z-index` | `var(--z-index--tooltip)` | — |
 | `--ep-donut-chart-value-z-index` | `var(--z-index--negative)` | — |
 | `--ep-donut-chart-z-index` | `var(--z-index--overlap)` | — |
 
@@ -87,14 +71,23 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+  import { computed } from 'vue'
+
+  import EpChart from './EpChart.vue'
 
   interface Props {
+    /** Sweeps the ring in when it is first drawn. */
     animate?: boolean
     data: number[]
     height?: number
+    /** What the chart shows, for screen readers. */
+    label?: string
+    /** A name for each number in `data`, shown in the tooltip. */
     labels: string[]
     margin?: number
+    /** Tells slices apart by pattern as well as color. */
+    patterns?: boolean
+    /** The text in the middle. */
     value?: string
     valueTextClass?: string
     width?: number
@@ -102,181 +95,84 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   const {
     data,
+    labels,
     animate = true,
-    width = 200,
     height = 200,
+    label = undefined,
     margin = 0,
+    patterns = false,
     value = 'Value',
     valueTextClass = 'font-size--jumbo',
+    width = 200,
   } = defineProps<Props>()
 
   defineOptions({ name: 'EpDonutChart' })
 
-  const container = useTemplateRef<HTMLDivElement>('container')
-  const tooltip = useTemplateRef<HTMLDivElement>('tooltip')
-  const epDonut = useTemplateRef<HTMLDivElement>('ep-donut')
+  const RING = 26
 
-  const tooltipVisible = ref(false)
-  const tooltipStyles = ref<{ top: string; left: string }>({
-    top: '0',
-    left: '0',
+  const options = computed(() => {
+    const size = Math.min(width, height) - margin * 2
+
+    return {
+      chart: { type: 'pie', margin: 0, spacing: [0, 0, 0, 0] },
+      plotOptions: {
+        pie: {
+          ...(!animate && { animation: false }),
+          center: ['50%', '50%'],
+          dataLabels: { enabled: false },
+          innerSize: Math.max(0, size - RING * 2),
+          size,
+          states: { inactive: { enabled: false } },
+        },
+      },
+      series: [{ data: data.map((y, i) => ({ name: labels[i], y })) }],
+      tooltip: {
+        enabled: true,
+        headerFormat: '',
+        outside: true,
+        pointFormat: '{point.name}: <b>{point.y}</b>',
+        // Beside its slice, away from the value in the middle
+        positioner: (w: number, h: number, { plotX, plotY }: { plotX: number, plotY: number }) => ({
+          x: plotX < width / 2 ? plotX - w - RING : plotX + RING,
+          y: plotY - h / 2,
+        }),
+      },
+    }
   })
-  const tooltipText = ref<string | number>('tooltip')
-
-  const containerStyles = computed(() => ({
-    width: `${width}px`,
-    height: `${height}px`,
-  }))
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let d3: any = null
-  let unmounted = false
-
-  onMounted(async () => {
-    d3 = await import('d3')
-    // Unmounted while d3 loaded: there is nothing left to draw into
-    if (unmounted) return
-
-    drawChart()
-  })
-
-  onBeforeUnmount(() => {
-    unmounted = true
-  })
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const onMouseOver = (event: MouseEvent, d: any): void => {
-    tooltipVisible.value = true
-    const containerRect = container.value!.getBoundingClientRect()
-    const tooltipRect = tooltip.value!.getBoundingClientRect()
-    const x = event.clientX - containerRect.left
-    const y = event.clientY - containerRect.top
-    let tooltipX = x + 10
-    let tooltipY = y + 10
-    if (x > containerRect.width / 2) {
-      tooltipX = x + 10
-    } else {
-      tooltipX = x - tooltipRect.width - 10
-    }
-    if (y > containerRect.height / 2) {
-      tooltipY = y + 10
-    } else {
-      tooltipY = y - tooltipRect.height - 10
-    }
-    tooltipStyles.value = {
-      top: `${tooltipY}px`,
-      left: `${tooltipX}px`,
-    }
-    tooltipText.value = d.data
-  }
-
-  const onMouseOut = (): void => {
-    tooltipVisible.value = false
-  }
-
-  const drawChart = (): void => {
-    const radius = Math.min(width, height) / 2 - margin
-
-    const svg = d3.select(epDonut.value)
-      .append('svg')
-      .attr('width', width)
-      .attr('height', height)
-
-    const g = svg.append('g')
-      .attr('transform', `translate(${width / 2}, ${height / 2})`)
-
-    // The palette lives in CSS: _donut-chart.scss defines one arc class per
-    // --chart-sequence-NN token and publishes how many there are. Reading the
-    // count is all this needs to know to wrap around, and the colors stay
-    // overridable and theme-aware because they never leave the stylesheet.
-    const paletteSize = Number.parseInt(
-      getComputedStyle(container.value!).getPropertyValue('--chart-sequence-count'),
-      10
-    ) || 1
-
-    const arc = d3.arc()
-      .innerRadius(radius - 26)
-      .outerRadius(radius)
-
-    const pie = d3.pie()
-      .sort(null)
-      .value((d: number) => d)
-
-    const arcs = g.selectAll('arc')
-      .data(pie(data))
-      .enter()
-      .append('g')
-      .attr('class', 'arc')
-
-    arcs.append('path')
-      .attr('d', arc)
-      .attr('class', (_d: unknown, i: number) => `ep-donut-chart__arc--${i % paletteSize}`)
-      .attr('stroke', 'var(--interface-surface)')
-      .attr('stroke-width', '0.3rem')
-      .on('mouseover', onMouseOver)
-      .on('mousemove', onMouseOver)
-      .on('mouseout', onMouseOut)
-
-    if (animate) {
-      arcs.select('path')
-        .attr('d', arc)
-        .transition()
-        .duration(700)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .attrTween('d', function(d: any) {
-          const interpolate = d3.interpolate(d.startAngle, d.endAngle)
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return function(t: number): any {
-            d.endAngle = interpolate(t)
-            return arc(d)
-          }
-        })
-    }
-  }
 </script>
 
 <template>
   <div
-    ref="container"
     class="ep-donut-chart"
-    :style="containerStyles"
+    :style="{ width: `${width}px`, height: `${height}px` }"
   >
-    <div
-      v-show="tooltipVisible"
-      ref="tooltip"
-      class="ep-donut-chart__tooltip"
-      :style="tooltipStyles"
-    >
-      {{ tooltipText }}
-    </div>
-    <div ref="ep-donut" />
+    <ep-chart
+      :height="height"
+      :label="label"
+      :options="options"
+      :patterns="patterns"
+    />
     <div :class="['ep-donut-chart__value', valueTextClass]">
       {{ value }}
     </div>
   </div>
 </template>
+
 ```
 
 ## Styles (SCSS)
 
 ```scss
-@use 'sass:list';
-@use '../color/chart-sequence';
-
+// The ring, its colors, and its tooltip are EpChart's, in _charts.scss. This
+// only puts a value in the middle.
 .ep-donut-chart {
   --ep-donut-chart-z-index: var(--z-index--overlap);
   --ep-donut-chart-value-z-index: var(--z-index--negative);
-  --ep-donut-chart-tooltip-size: 5rem;
-  --ep-donut-chart-tooltip-z-index: var(--z-index--tooltip);
-  --ep-donut-chart-tooltip-bg-color: var(--interface-overlay);
-  --ep-donut-chart-tooltip-border-width: var(--border-width--hairline);
-  --ep-donut-chart-tooltip-border-style: solid;
-  --ep-donut-chart-tooltip-border-color: var(--border-color--lighter);
-  --ep-donut-chart-tooltip-border-radius: var(--border-radius--default);
 
   position: relative;
   z-index: var(--ep-donut-chart-z-index);
 
+  // Behind the chart, so the tooltip passes over it.
   &__value {
     position: absolute;
     z-index: var(--ep-donut-chart-value-z-index);
@@ -287,33 +183,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
     height: 100%;
     align-items: center;
     justify-content: center;
-  }
-
-  &__tooltip {
-    position: absolute;
-    z-index: var(--ep-donut-chart-tooltip-z-index);
-    display: flex;
-    width: var(--ep-donut-chart-tooltip-size);
-    height: var(--ep-donut-chart-tooltip-size);
-    align-items: center;
-    justify-content: center;
-    border-width: var(--ep-donut-chart-tooltip-border-width);
-    border-style: var(--ep-donut-chart-tooltip-border-style);
-    border-color: var(--ep-donut-chart-tooltip-border-color);
-    border-radius: var(--ep-donut-chart-tooltip-border-radius);
-    background: var(--ep-donut-chart-tooltip-bg-color);
-  }
-}
-
-// The donut is drawn by d3, not Highcharts, but it eats from the same palette.
-// Coloring by class rather than by a fill attribute keeps the value in CSS,
-// where a theme switch can repaint it and a consumer can override it; the
-// component only decides which slot each arc lands in.
-@each $name in chart-sequence.$names {
-  $slot: list.index(chart-sequence.$names, $name) - 1;
-
-  .ep-donut-chart__arc--#{$slot} {
-    fill: var(--#{$name});
   }
 }
 

@@ -1,4 +1,6 @@
-`EpDonutChart` is a D3-based donut chart component. Very basic. But it animates, bro.
+`EpDonutChart` is a ring with a value in the middle. It is drawn by `EpChart`, so it needs `highcharts` and the same [setup](./EpChart).
+
+It has no legend, so its names only show on hover. Put a list beside it, or use a pie chart with labels, when readers need to know which slice is which.
 
 ## Usage
 ```vue
@@ -11,6 +13,7 @@ import { EpDonutChart } from '@ericpitcock/epicenter-components-vue'
 
 const chartProps = {
   data: [28, 33, 44, 51],
+  label: 'Accounts by status',
   labels: ['Active', 'Inactive', 'Archived', 'Unknown'],
   value: '156',
 }

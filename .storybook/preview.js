@@ -3,8 +3,9 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { watch } from 'vue'
 import { createPinia } from 'pinia'
 import { useStorybookStore } from '@sb/store'
-import { useTheme } from '@ericpitcock/epicenter-components-vue'
+import { registerChartModules, useTheme } from '@ericpitcock/epicenter-components-vue'
 import { PRESETS, applySeeds } from '../packages/storybook-shared/theme-presets.js'
+import { chartModules } from '../packages/epicenter-components-vue/storybook/charts.js'
 
 const routes = [
   {
@@ -87,6 +88,10 @@ import '../static/epicenter-design-system.css'
 // The consumer theme setup: seeds in a plain CSS file loaded right after the package.
 import '../packages/epicenter-components-vue/storybook/theme.css'
 import '../packages/epicenter-components-vue/storybook/storybook.scss'
+import '../packages/storybook-shared/chart-stories.css'
+
+// What an app does once, at startup, to use charts beyond the basics.
+registerChartModules(chartModules)
 
 const { getInitialTheme } = useTheme()
 

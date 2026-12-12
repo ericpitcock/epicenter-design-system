@@ -12,8 +12,6 @@
   }
 
   const source = ref('web')
-  // EpDonutChart draws once, on mount. Re-keying it is what replays the sweep.
-  const drawKey = ref(0)
 
   const current = computed(() => datasets[source.value])
 
@@ -21,11 +19,6 @@
     { label: 'Web', value: 'web' },
     { label: 'Mobile', value: 'mobile' },
   ]
-
-  const onChange = value => {
-    source.value = value
-    drawKey.value++
-  }
 
   useMicroScript(async ({ click, wait }) => {
     await wait(2200)
@@ -41,30 +34,32 @@
     <header class="micro-scene__header">
       <h3>Traffic sources</h3>
       <ep-segmented-control
-        :model-value="source"
+        v-model="source"
         :options="options"
         size="small"
         aria-label="Platform"
-        @update:model-value="onChange"
       />
     </header>
     <div class="micro-donut-scene__body">
       <ep-donut-chart
-        :key="drawKey"
         :data="current.data"
         :labels="labels"
         :value="current.total"
         :width="190"
         :height="190"
       />
-      <ul class="micro-donut-scene__legend">
+      <!-- The attribute asks the stylesheet for the colors the donut chose. -->
+      <ul
+        class="micro-donut-scene__legend"
+        :data-chart-colors="labels.length"
+      >
         <li
           v-for="(label, i) in labels"
           :key="label"
         >
           <span
             class="micro-donut-scene__swatch"
-            :style="{ background: `var(--chart-sequence-0${i})` }"
+            :style="{ background: `var(--chart-color-${i})` }"
           />
           <span>{{ label }}</span>
           <strong>{{ current.data[i] }}%</strong>

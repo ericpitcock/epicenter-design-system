@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import { countColors, paletteSize, setChartColors } from '../../utils/chart-colors'
-import { legendOptions, type LegendSize } from '../../utils/chart-legend'
+import { countColors, paletteSize, resetColorCounters, setChartColors } from '../../utils/chart-colors'
+import { type LegendSize, markLegendHover } from '../../utils/chart-legend'
+import { loadHighcharts } from '../../utils/chart-modules'
+import { chartOptions, nameImage } from '../../utils/chart-options'
+import { setPatterns, watchContrast } from '../../utils/chart-patterns'
 
 export interface EpChartProps {
   /** Custom color overrides for chart series (CSS custom properties) */
@@ -12,51 +15,41 @@ export interface EpChartProps {
   colorCount?: number
   /** Height of the chart in pixels */
   height?: number
+  /** What the chart shows, for screen readers. A visible `options.title` takes its place */
+  label?: string
   /** The size of the legend, if the chart shows one. Where it sits is up to `options.legend` */
   legendSize?: LegendSize
-  /** Highcharts configuration options object */
+  /** Highcharts options. Pass a new object to update the chart */
   options?: any
-}
-
-const chartDefaults: Record<string, unknown> = {
-  accessibility: {
-    enabled: false
-  },
-  chart: {
-    styledMode: true
-  },
-  credits: {
-    enabled: false
-  },
-  plotOptions: {
-    // Square slices, bars, and columns. Highcharts rounds them by default.
-    series: {
-      borderRadius: 0
-    }
-  },
-  title: {
-    text: undefined
-  },
-  tooltip: {
-    enabled: false
-  }
+  /** Tells series apart by more than color: patterns in fills, dashes and point shapes on lines. Always on for readers whose system asks for more contrast */
+  patterns?: boolean
 }
 
 // Defaults that are objects have to be one shared reference: a fresh `{}` on
-// every render would read as new options and redraw the chart each time.
+// every render would read as new options and update the chart each time.
 const NO_OPTIONS = {}
 const NO_COLORS: React.CSSProperties = {}
 
 /**
  * EpChart - Highcharts wrapper component
- * 
- * Dynamically loads Highcharts and renders charts with styled mode enabled.
- * Provides chart reflow method for responsive resizing.
+ *
+ * Loads Highcharts, and whatever was passed to `registerChartModules`, when the
+ * first chart is drawn. New options update the chart in place.
  */
 export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProps>(
-  ({ chartColors = NO_COLORS, colorCount, height = 400, legendSize = 'default', options = NO_OPTIONS, className = '' }, ref) => {
+  ({ chartColors = NO_COLORS, colorCount, height = 400, label, legendSize = 'default', options = NO_OPTIONS, patterns = false, className = '' }, ref) => {
+    const elementRef = useRef<HTMLDivElement>(null)
+    const highchartsRef = useRef<any>(null)
     const chartRef = useRef<any>(null)
     const [chartId] = useState(() => `ep-chart-${Math.random().toString(36).substring(7)}`)
+
+    const [moreContrast, setMoreContrast] = useState(false)
+    const patterned = patterns || moreContrast
+
+    // What the chart should look like as of the latest render. Highcharts loads
+    // after the first one, and its render event outlives them all.
+    const latest = useRef({ colorCount, label, legendSize, options, patterned })
+    latest.current = { colorCount, label, legendSize, options, patterned }
 
     const reflowChart = () => {
       if (chartRef.current) {
@@ -67,43 +60,51 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
     // The palette's first few colors are not its best few, so the chart counts
     // what it drew and the stylesheet answers with the most distinguishable
     // set of that size. Again on every render, since data can come and go.
-    // Read through a ref, so a new count doesn't redraw the chart.
-    const colorCountRef = useRef(colorCount)
-
     const chooseColors = () => {
-      const element = document.getElementById(chartId)
-      if (!chartRef.current || !element) return
-      setChartColors(element, colorCountRef.current ?? countColors(chartRef.current.series))
+      if (!chartRef.current || !elementRef.current) return
+      setChartColors(
+        elementRef.current,
+        latest.current.colorCount ?? countColors(chartRef.current.series),
+      )
     }
 
+    const currentOptions = (element: HTMLElement) => {
+      const count = paletteSize(element)
+      const { patterned: on, ...settings } = latest.current
+      setPatterns(element, count, on)
+      return chartOptions(highchartsRef.current, {
+        id: chartId,
+        label: settings.label,
+        legendSize: settings.legendSize,
+        options: settings.options,
+        paletteSize: count,
+        patterns: on,
+      })
+    }
+
+    useEffect(chooseColors, [colorCount])
+
+    useEffect(() => watchContrast(setMoreContrast), [])
+
     useEffect(() => {
-      colorCountRef.current = colorCount
-      chooseColors()
-    }, [colorCount])
+      if (elementRef.current) markLegendHover(elementRef.current)
+    }, [])
 
     React.useImperativeHandle(ref, () => ({
       reflowChart
     }))
 
-    // Redraws when options change. Pass a memoized or module-level options
-    // object; an inline literal is new on every render.
     useEffect(() => {
       let cancelled = false
 
       const drawChart = async () => {
-        const Highcharts = (await import('highcharts')).default
-        const element = document.getElementById(chartId)
+        highchartsRef.current = await loadHighcharts()
+        const element = elementRef.current
         if (cancelled || !element) return
 
-        // A shallow spread would let an options object that names `chart` drop
-        // styledMode with it, which turns every series black — the defaults have to
-        // merge deeply. Caller options come last so they still win.
-        chartRef.current = Highcharts.chart(element, Highcharts.merge(
-          chartDefaults,
-          { chart: { colorCount: paletteSize(element) }, legend: legendOptions(legendSize) },
-          options
-        ))
-        Highcharts.addEvent(chartRef.current, 'render', chooseColors)
+        chartRef.current = highchartsRef.current.chart(element, currentOptions(element))
+        highchartsRef.current.addEvent(chartRef.current, 'render', chooseColors)
+        nameImage(chartRef.current, latest.current.label)
         chooseColors()
       }
 
@@ -114,12 +115,28 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
         chartRef.current?.destroy()
         chartRef.current = null
       }
-    }, [options, legendSize])
+    }, [])
+
+    // Series are matched by `id`, or by position, so the ones that stay move to
+    // their new values rather than being drawn again. Pass a memoized or
+    // module-level options object: an inline literal is new on every render.
+    useEffect(() => {
+      if (!chartRef.current || !elementRef.current) return
+      resetColorCounters(chartRef.current.series)
+      chartRef.current.update(currentOptions(elementRef.current), true, true)
+      nameImage(chartRef.current, label)
+    }, [options, legendSize, label, patterned])
 
     return (
       <div
+        ref={elementRef}
         id={chartId}
-        className={['ep-chart', legendSize === 'small' && 'ep-chart--legend-small', className].filter(Boolean).join(' ')}
+        className={[
+          'ep-chart',
+          legendSize === 'small' && 'ep-chart--legend-small',
+          patterned && 'ep-chart--patterns',
+          className,
+        ].filter(Boolean).join(' ')}
         style={{ height: `${height}px`, ...chartColors }}
       />
     )

@@ -1,13 +1,18 @@
 import React from 'react'
-import { ThemeProvider } from '@ericpitcock/epicenter-components-react'
+import { registerChartModules, ThemeProvider } from '@ericpitcock/epicenter-components-react'
 import { MemoryRouter } from 'react-router-dom'
 import { PRESETS, applySeeds } from '../packages/storybook-shared/theme-presets.js'
+import { chartModules } from '../packages/epicenter-components-react/storybook/charts'
 
 // global styles
 import '../packages/epicenter-styles/dist/epicenter-design-system.css'
 // The consumer theme setup: seeds in a plain CSS file loaded right after the package.
 import '../packages/epicenter-components-vue/storybook/theme.css'
 import '../packages/epicenter-components-react/storybook/storybook.scss'
+import '../packages/storybook-shared/chart-stories.css'
+
+// What an app does once, at startup, to use charts beyond the basics.
+registerChartModules(chartModules)
 
 // Read initial theme from localStorage or default to dark
 const getInitialTheme = () => {

@@ -1,0 +1,96 @@
+/* Layout for the chart stories, shared by the Vue and React Storybooks. */
+.chart-story {
+  width: 100%;
+  max-width: 96rem;
+}
+
+.chart-story__bar {
+  margin-bottom: 2rem;
+}
+
+.chart-story__description {
+  max-width: 64ch;
+  margin-top: 2rem;
+  color: var(--text-color--subtle);
+}
+
+.chart-grid {
+  display: grid;
+  width: min(100rem, 90vw);
+  gap: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+}
+
+.chart-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(36rem, 1fr));
+}
+
+.chart-grid--centered {
+  text-align: center;
+}
+
+.chart-dashboard {
+  display: grid;
+  width: 100%;
+  max-width: 130rem;
+  margin: 0 auto;
+  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.chart-dashboard__card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 2rem;
+  border-radius: var(--border-radius--large);
+  background: var(--interface-surface);
+  gap: 1.6rem;
+}
+
+.chart-dashboard__card--wide {
+  grid-column: span 2;
+}
+
+.chart-dashboard__card h2 {
+  color: var(--text-color--loud);
+  font-size: var(--font-size--body);
+  font-variation-settings: var(--font-weight--semi-bold);
+}
+
+.chart-dashboard__donut {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  gap: 1.6rem;
+}
+
+.chart-dashboard__key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: var(--font-size--small);
+  gap: 0.6rem 1.6rem;
+}
+
+.chart-dashboard__key li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.chart-dashboard__key span {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0.2rem;
+}
+
+@media (max-width: 900px) {
+  .chart-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-dashboard__card--wide {
+    grid-column: auto;
+  }
+}

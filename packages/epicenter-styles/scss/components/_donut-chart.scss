@@ -1,20 +1,13 @@
-@use 'sass:list';
-@use '../color/chart-sequence';
-
+// The ring, its colors, and its tooltip are EpChart's, in _charts.scss. This
+// only puts a value in the middle.
 .ep-donut-chart {
   --ep-donut-chart-z-index: var(--z-index--overlap);
   --ep-donut-chart-value-z-index: var(--z-index--negative);
-  --ep-donut-chart-tooltip-size: 5rem;
-  --ep-donut-chart-tooltip-z-index: var(--z-index--tooltip);
-  --ep-donut-chart-tooltip-bg-color: var(--interface-overlay);
-  --ep-donut-chart-tooltip-border-width: var(--border-width--hairline);
-  --ep-donut-chart-tooltip-border-style: solid;
-  --ep-donut-chart-tooltip-border-color: var(--border-color--lighter);
-  --ep-donut-chart-tooltip-border-radius: var(--border-radius--default);
 
   position: relative;
   z-index: var(--ep-donut-chart-z-index);
 
+  // Behind the chart, so the tooltip passes over it.
   &__value {
     position: absolute;
     z-index: var(--ep-donut-chart-value-z-index);
@@ -25,32 +18,5 @@
     height: 100%;
     align-items: center;
     justify-content: center;
-  }
-
-  &__tooltip {
-    position: absolute;
-    z-index: var(--ep-donut-chart-tooltip-z-index);
-    display: flex;
-    width: var(--ep-donut-chart-tooltip-size);
-    height: var(--ep-donut-chart-tooltip-size);
-    align-items: center;
-    justify-content: center;
-    border-width: var(--ep-donut-chart-tooltip-border-width);
-    border-style: var(--ep-donut-chart-tooltip-border-style);
-    border-color: var(--ep-donut-chart-tooltip-border-color);
-    border-radius: var(--ep-donut-chart-tooltip-border-radius);
-    background: var(--ep-donut-chart-tooltip-bg-color);
-  }
-}
-
-// The donut is drawn by d3, not Highcharts, but it eats from the same palette.
-// Coloring by class rather than by a fill attribute keeps the value in CSS,
-// where a theme switch can repaint it and a consumer can override it; the
-// component only decides which slot each arc lands in.
-@each $name in chart-sequence.$names {
-  $slot: list.index(chart-sequence.$names, $name) - 1;
-
-  .ep-donut-chart__arc--#{$slot} {
-    fill: var(--chart-color-#{$slot}, var(--#{$name}));
   }
 }

@@ -86,6 +86,7 @@ export { EpKeyValueTable } from './components/key-value-table/EpKeyValueTable';
 // Charts & Visualization
 export { EpChart } from './components/charts/EpChart';
 export { EpDonutChart } from './components/charts/EpDonutChart';
+export { registerChartModules } from './utils/chart-modules';
 export { EpAppMenu } from './components/app-menu/EpAppMenu';
 export { EpManageMenu } from './components/manage-menu/EpManageMenu';
 export { EpMap } from './components/map/EpMap';
@@ -199,6 +200,7 @@ export type { EpTableCheckboxFiltersProps } from './components/table/EpTableChec
 export type { EpKeyValueTableProps } from './components/key-value-table/EpKeyValueTable';
 export type { EpChartProps } from './components/charts/EpChart';
 export type { EpDonutChartProps } from './components/charts/EpDonutChart';
+export type { ChartModuleLoader } from './utils/chart-modules';
 export type { AppMenuItem, EpAppMenuProps } from './components/app-menu/EpAppMenu';
 export type { EpManageMenuProps, ManageMenuAction, ManageMenuOption } from './components/manage-menu/EpManageMenu';
 export type { EpMapProps } from './components/map/EpMap';

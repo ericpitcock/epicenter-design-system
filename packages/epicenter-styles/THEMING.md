@@ -170,6 +170,15 @@ anything around it:
 }
 ```
 
+A chart that colors by how much rather than by which, such as a heatmap, shades
+one hue from `--chart-scale--min` to `--chart-scale--max`. Both derive from
+`--primary-color`. Set them on `:root`, as `light-dark()` pairs whose low end is
+close to the surface.
+
+The outline that separates neighboring bars, slices, and points is the color of
+the surface. On any other background, set `--ep-chart-point-border-color` on the
+chart to match. The tooltip, axes, and labels have `--ep-chart-*` properties too.
+
 ### Fonts
 
 The package ships no font files. Load your own `@font-face` rules and point the seeds

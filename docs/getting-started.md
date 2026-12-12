@@ -24,13 +24,12 @@ stylesheet. The rule is not uniform, so here it is in full:
 |---|---|---|
 | `EpMap` | `mapbox-gl` | **`import 'mapbox-gl/dist/mapbox-gl.css'`** — required |
 | `EpDatePicker` | `flatpickr` | **Nothing.** Do not import flatpickr's CSS |
-| `EpChart` | `highcharts` | Nothing — Highcharts styles its own SVG |
-| `EpDonutChart` | `d3` | Nothing — d3 ships no stylesheet |
+| `EpChart`, `EpDonutChart` | `highcharts` | Nothing — but [register its modules](./components/EpChart#setup) |
 | `EpCodeView` | `shiki` | Nothing — Shiki emits inline styles |
 
 ### Why `EpMap` is your job now
 
-The component used to import mapbox's stylesheet itself. It cannot any more. These five
+The component used to import mapbox's stylesheet itself. It cannot any more. These four
 libraries are **optional peer dependencies**, and a bundler resolving this package can
 handle the bare specifier of one you have not installed — Vite substitutes a stub that
 throws only if the code actually runs — but it cannot resolve a **subpath** of one.
@@ -50,10 +49,10 @@ A white calendar on a dark page means something in your app is importing it.
 
 ### Optional peers and install size
 
-`d3`, `highcharts`, `mapbox-gl`, `shiki` and `flatpickr` are optional peers, so install
+`highcharts`, `mapbox-gl`, `shiki` and `flatpickr` are optional peers, so install
 only the ones you use. Note that GitHub Packages drops `peerDependenciesMeta` from its
 registry metadata, and npm reads peers from that metadata rather than from the package
-itself — so npm installs all five regardless of the `optional` flag. Marking them
+itself — so npm installs all four regardless of the `optional` flag. Marking them
 optional is still the correct contract; it just does not shrink an `npm install` against
 this registry today.
 

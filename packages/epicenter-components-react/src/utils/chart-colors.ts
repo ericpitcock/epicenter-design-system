@@ -8,6 +8,8 @@ interface DrawnPoint {
 
 interface DrawnSeries {
   colorIndex?: number
+  /** A Sankey's blocks. Its points are the links between them. */
+  nodes?: DrawnPoint[]
   points?: (DrawnPoint | null | undefined)[]
 }
 
@@ -21,11 +23,14 @@ export const paletteSize = (element: HTMLElement, fallback = 10): number => {
   return Number.parseInt(declared, 10) || fallback
 }
 
-/** How many colors a drawn chart uses: one per series, or per slice of a pie. */
+/**
+ * How many colors a drawn chart uses: one per series, per slice of a pie, or
+ * per block of a Sankey.
+ */
 export const countColors = (series: DrawnSeries[]): number =>
   series.reduce(
-    (count, { colorIndex = 0, points }) =>
-      (points ?? []).reduce(
+    (count, { colorIndex = 0, nodes, points }) =>
+      [...(points ?? []), ...(nodes ?? [])].reduce<number>(
         (highest, point) => Math.max(highest, (point?.colorIndex ?? 0) + 1),
         Math.max(count, colorIndex + 1),
       ),
@@ -36,4 +41,13 @@ export const countColors = (series: DrawnSeries[]): number =>
 export const setChartColors = (element: HTMLElement, count: number): void => {
   const value = String(Math.min(count, paletteSize(element)))
   if (element.getAttribute(ATTRIBUTE) !== value) element.setAttribute(ATTRIBUTE, value)
+}
+
+/**
+ * Highcharts numbers the slices of a pie as they are added, and never counts
+ * back down when they go. Called before an update, this has it carry on from
+ * the slices still there.
+ */
+export const resetColorCounters = (series: { colorCounter: number, points?: unknown[] }[]): void => {
+  for (const item of series) item.colorCounter = item.points?.length ?? 0
 }

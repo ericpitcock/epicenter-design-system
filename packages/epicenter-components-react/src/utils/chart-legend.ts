@@ -26,3 +26,18 @@ const legends: Record<LegendSize, Record<string, number>> = {
 }
 
 export const legendOptions = (size: LegendSize): Record<string, number> => ({ ...legends[size] })
+
+const HOVER_CLASS = 'ep-chart__legend-item--hover'
+
+/**
+ * Marks the legend item under the pointer. With Highcharts' accessibility module
+ * on, each item is covered by a button that passes mouse events through, so
+ * `:hover` never reaches the item itself.
+ */
+export const markLegendHover = (chart: HTMLElement): void => {
+  const mark = (on: boolean) => ({ target }: Event): void => {
+    (target as Element).closest('.highcharts-legend-item')?.classList.toggle(HOVER_CLASS, on)
+  }
+  chart.addEventListener('mouseover', mark(true))
+  chart.addEventListener('mouseout', mark(false))
+}
