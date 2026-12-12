@@ -4424,10 +4424,35 @@
       ]
     },
     {
-      "block": "charts",
-      "class": ".ep-charts",
+      "block": "chart",
+      "class": ".ep-chart",
       "file": "packages/epicenter-styles/scss/components/_charts.scss",
-      "properties": []
+      "properties": [
+        {
+          "name": "--ep-chart-legend-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": "legend",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-chart-legend-hover-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "legend",
+          "state": "hover",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-chart-legend-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "legend",
+          "state": null,
+          "property": "text-color"
+        }
+      ]
     },
     {
       "block": "checkbox",

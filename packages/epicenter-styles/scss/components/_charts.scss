@@ -1,3 +1,6 @@
+// @block chart
+// @root .ep-chart
+
 @use 'sass:list';
 @use 'sass:map';
 @use '../color/chart-sequence';
@@ -98,4 +101,32 @@
 
 .highcharts-data-label-connector {
   fill: none;
+}
+
+.ep-chart {
+  --ep-chart-legend-font-size: var(--font-size--default);
+  --ep-chart-legend-text-color: var(--text-color);
+  --ep-chart-legend-hover-text-color: var(--text-color--loud);
+
+  // Highcharts sets legend text at 80% of the text around it, and paints a
+  // hovered item in a neutral that turns white when the system is dark, even on
+  // a light page.
+  .highcharts-legend-item > text {
+    fill: var(--ep-chart-legend-text-color);
+    font-size: var(--ep-chart-legend-font-size);
+    font-weight: inherit;
+  }
+
+  .highcharts-legend-item:hover > text {
+    fill: var(--ep-chart-legend-hover-text-color);
+  }
+
+  // Hovering an item fades the other slices and their markers. Its own stays.
+  .highcharts-legend-point-active .highcharts-legend-item:hover .highcharts-point {
+    opacity: 1;
+  }
+
+  &--legend-small {
+    --ep-chart-legend-font-size: var(--font-size--small);
+  }
 }

@@ -2,6 +2,7 @@
   import { onBeforeUnmount, onMounted, shallowRef, useId, watch } from 'vue'
 
   import { countColors, paletteSize, setChartColors } from '../../utils/chart-colors'
+  import { legendOptions, type LegendSize } from '../../utils/chart-legend'
 
   interface Props {
     /** Color overrides, as `--highcharts-color-N` custom properties. */
@@ -9,10 +10,18 @@
     /** How many colors to choose for. Defaults to how many the chart draws; set it to keep the colors steady in a chart that gets filtered. */
     colorCount?: number
     height?: number
+    /** The size of the legend, if the chart shows one. Where it sits is up to `options.legend`. Read when the chart is drawn. */
+    legendSize?: LegendSize
     options?: Record<string, unknown>
   }
 
-  const { chartColors = {}, colorCount = undefined, height = 400, options = {} } = defineProps<Props>()
+  const {
+    chartColors = {},
+    colorCount = undefined,
+    height = 400,
+    legendSize = 'default',
+    options = {},
+  } = defineProps<Props>()
 
   defineOptions({ name: 'EpChart' })
 
@@ -69,7 +78,7 @@
     // merge deeply. Caller options come last so they still win.
     chart.value = Highcharts.chart(chartId, Highcharts.merge(
       chartDefaults,
-      { chart: { colorCount: paletteSize(element) } },
+      { chart: { colorCount: paletteSize(element) }, legend: legendOptions(legendSize) },
       options
     ))
     Highcharts.addEvent(chart.value, 'render', chooseColors)
@@ -101,6 +110,7 @@
 <template>
   <div
     :id="chartId"
+    :class="['ep-chart', { 'ep-chart--legend-small': legendSize === 'small' }]"
     :style="[{ height: `${height}px` }, chartColors]"
   />
 </template>

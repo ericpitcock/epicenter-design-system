@@ -70,3 +70,30 @@ export const DistinctColors: Story = {
     </div>
   ),
 };
+
+// One legend for every chart: square markers, set in two sizes by `legendSize`.
+// Where it sits is the chart's business, through `options.legend`.
+const legendData = ['Open', 'In progress', 'Resolved', 'Closed'].map((name, i) => ({ name, y: 4 - i }));
+const legendPie = (legend: object) => ({
+  chart: { type: 'pie', animation: false },
+  plotOptions: { pie: { animation: false, dataLabels: { enabled: false }, showInLegend: true } },
+  legend,
+  series: [{ colorByPoint: true, data: legendData }],
+});
+const legendCharts = (['default', 'small'] as const).flatMap(size => [
+  { size, options: legendPie({}) },
+  { size, options: legendPie({ layout: 'vertical', align: 'right', verticalAlign: 'middle' }) },
+]);
+
+export const Legend: Story = {
+  render: () => (
+    <div style={{ display: 'grid', width: 'min(100rem, 90vw)', gap: '3rem', gridTemplateColumns: 'repeat(auto-fit, minmax(36rem, 1fr))' }}>
+      {legendCharts.map(({ size, options }, i) => (
+        <div key={i}>
+          {size}
+          <EpChart options={options} legendSize={size} height={240} />
+        </div>
+      ))}
+    </div>
+  ),
+};

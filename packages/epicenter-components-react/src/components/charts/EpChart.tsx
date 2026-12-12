@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { countColors, paletteSize, setChartColors } from '../../utils/chart-colors'
+import { legendOptions, type LegendSize } from '../../utils/chart-legend'
 
 export interface EpChartProps {
   /** Custom color overrides for chart series (CSS custom properties) */
@@ -11,6 +12,8 @@ export interface EpChartProps {
   colorCount?: number
   /** Height of the chart in pixels */
   height?: number
+  /** The size of the legend, if the chart shows one. Where it sits is up to `options.legend` */
+  legendSize?: LegendSize
   /** Highcharts configuration options object */
   options?: any
 }
@@ -51,7 +54,7 @@ const NO_COLORS: React.CSSProperties = {}
  * Provides chart reflow method for responsive resizing.
  */
 export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProps>(
-  ({ chartColors = NO_COLORS, colorCount, height = 400, options = NO_OPTIONS, className = '' }, ref) => {
+  ({ chartColors = NO_COLORS, colorCount, height = 400, legendSize = 'default', options = NO_OPTIONS, className = '' }, ref) => {
     const chartRef = useRef<any>(null)
     const [chartId] = useState(() => `ep-chart-${Math.random().toString(36).substring(7)}`)
 
@@ -97,7 +100,7 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
         // merge deeply. Caller options come last so they still win.
         chartRef.current = Highcharts.chart(element, Highcharts.merge(
           chartDefaults,
-          { chart: { colorCount: paletteSize(element) } },
+          { chart: { colorCount: paletteSize(element) }, legend: legendOptions(legendSize) },
           options
         ))
         Highcharts.addEvent(chartRef.current, 'render', chooseColors)
@@ -111,12 +114,12 @@ export const EpChart = React.forwardRef<{ reflowChart: () => void }, EpChartProp
         chartRef.current?.destroy()
         chartRef.current = null
       }
-    }, [options])
+    }, [options, legendSize])
 
     return (
       <div
         id={chartId}
-        className={className}
+        className={['ep-chart', legendSize === 'small' && 'ep-chart--legend-small', className].filter(Boolean).join(' ')}
         style={{ height: `${height}px`, ...chartColors }}
       />
     )

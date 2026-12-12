@@ -92,3 +92,31 @@ export const DistinctColors = () => ({
     </div>
   `,
 })
+
+// One legend for every chart: square markers, set in two sizes by `legendSize`.
+// Where it sits is the chart's business, through `options.legend`.
+export const Legend = () => ({
+  components: { EpChart },
+  setup() {
+    const data = ['Open', 'In progress', 'Resolved', 'Closed'].map((name, i) => ({ name, y: 4 - i }))
+    const options = legend => ({
+      chart: { type: 'pie', animation: false },
+      plotOptions: { pie: { animation: false, dataLabels: { enabled: false }, showInLegend: true } },
+      legend,
+      series: [{ colorByPoint: true, data }],
+    })
+    const charts = ['default', 'small'].flatMap(size => [
+      { size, options: options({}) },
+      { size, options: options({ layout: 'vertical', align: 'right', verticalAlign: 'middle' }) },
+    ])
+    return { charts }
+  },
+  template: `
+    <div style="display: grid; width: min(100rem, 90vw); gap: 3rem; grid-template-columns: repeat(auto-fit, minmax(36rem, 1fr));">
+      <div v-for="({ size, options }, i) in charts" :key="i">
+        {{ size }}
+        <ep-chart :options="options" :legend-size="size" :height="240" />
+      </div>
+    </div>
+  `,
+})
