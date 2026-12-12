@@ -35,7 +35,7 @@ export const History = () => ({
         </h1>
         <p style="max-width: 62ch; margin-block-start: var(--space--2); color: var(--text-color--subtle); font-size: var(--font-size--small);">
           {{ milestones.length }} milestones, from the first commit in August 2020
-          to the most recent one. Drawn from 1,401 commits &mdash; the ones that
+          to the most recent one. Drawn from more than 1,500 commits &mdash; the ones that
           changed the shape of the thing, not every fix along the way.
         </p>
       </header>

@@ -364,5 +364,124 @@
     ],
     "variant": "info",
     "commit": "8b16a7ea"
+  },
+  {
+    "date": "2026-08-26",
+    "title": "EpTimeline",
+    "description": "Built to draw this page. The project gets a memory, and the library gets a component out of it.",
+    "tags": [
+      "Components",
+      "Docs"
+    ],
+    "commit": "7ddc1dd2"
+  },
+  {
+    "date": "2026-09-06",
+    "title": "Compiled packages",
+    "description": "Vue had been publishing a copy of its source, and React had no build at all. Both now ship compiled output with type declarations, and a script that checks what they ship.",
+    "tags": [
+      "Tooling",
+      "Structure"
+    ],
+    "variant": "primary",
+    "commit": "333ede15"
+  },
+  {
+    "date": "2026-09-07",
+    "title": "A table header that keeps up",
+    "description": "The pinned header trailed the body when scrolled sideways. The browser now moves it with a scroll-driven animation, so nothing has to catch up.",
+    "tags": [
+      "Components"
+    ],
+    "commit": "6948d8d1"
+  },
+  {
+    "date": "2026-09-16",
+    "title": "Theming from one CSS file",
+    "description": "Set a handful of seed colors and every ramp, surface, border, and status color follows at runtime. No SCSS and no build step.",
+    "tags": [
+      "Styles"
+    ],
+    "variant": "success",
+    "commit": "0a5dae42"
+  },
+  {
+    "date": "2026-10-10",
+    "title": "Hugeicons Pro",
+    "description": "The icon packages stop carrying artwork. They ship a generator instead, and each project builds its icons from its own license.",
+    "tags": [
+      "Tooling"
+    ],
+    "variant": "primary",
+    "commit": "5bf3a179"
+  },
+  {
+    "date": "2026-10-11",
+    "title": "Four at once",
+    "description": "Card, progress bar, segmented control, and toast, in both frameworks on the same day.",
+    "tags": [
+      "Components"
+    ],
+    "commit": "b3c02076"
+  },
+  {
+    "date": "2026-10-19",
+    "title": "EpManageMenu",
+    "description": "A picker where every option carries its own actions. Bulk selection follows within the week.",
+    "tags": [
+      "Components"
+    ],
+    "commit": "25f7cbc9"
+  },
+  {
+    "date": "2026-10-29",
+    "title": "The best-practices audit",
+    "description": "A pass through React, then Vue, turns up bugs that had been hiding in plain sight, including a Save button that saved twice.",
+    "tags": [
+      "React",
+      "Vue"
+    ],
+    "variant": "warning",
+    "commit": "4fa66243"
+  },
+  {
+    "date": "2026-11-10",
+    "title": "Command palette",
+    "description": "Fuzzy search, nested pages, scopes, and recents. The logic is framework-free, and identical in both packages.",
+    "tags": [
+      "Components"
+    ],
+    "variant": "success",
+    "commit": "5ec169ea"
+  },
+  {
+    "date": "2026-12-12",
+    "title": "Charts choose their own colors",
+    "description": "The build scores every possible set of chart colors, for normal vision and three kinds of color blindness. A chart counts what it needs and gets the set that is easiest to tell apart.",
+    "tags": [
+      "Styles",
+      "Components"
+    ],
+    "variant": "success",
+    "commit": "d3d9f8d0"
+  },
+  {
+    "date": "2026-12-12",
+    "title": "Color ramps rebuilt in OKLCH",
+    "description": "The hand-picked HSL steps give way to smooth curves, with contrast solved for rather than hoped for.",
+    "tags": [
+      "Styles"
+    ],
+    "commit": "0c642fed"
+  },
+  {
+    "date": "2026-12-12",
+    "title": "Charts grow up",
+    "description": "Heatmaps, treemaps, Sankeys, and more. Charts update in place, work from the keyboard, and can tell series apart without color. d3 leaves the building.",
+    "tags": [
+      "Components"
+    ],
+    "variant": "primary",
+    "commit": "ecf711e0"
   }
 ]
