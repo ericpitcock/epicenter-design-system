@@ -1,15 +1,16 @@
+import { EpTable, EpTableHead, EpTableSortableHeader, useSorting } from '@ericpitcock/epicenter-components-vue'
+import { surfaceOverflow } from '@sb/helpers/decorators.js'
+import { ref } from 'vue'
+
 import customProperties from '../../epicenter-styles/dist/custom-properties.json'
 
 /**
- * The acceptance test for the custom-property contract.
+ * Every custom property a component exposes, counted by what it changes.
  *
- * Properties are set with a plain selector matching the component's own element —
- * no `:deep()`, no `!important`, no out-specifying. If a property does not move the
- * pixel, that is a hole in the contract.
- *
- * Note this must target the element itself, not an ancestor: components declare their
- * defaults on their root class, and a declaration on the element beats an inherited
- * one. See NAMING.md.
+ * To set one, use a plain selector matching the component's own element: no
+ * `:deep()`, no `!important`, no out-specifying. It has to be the element itself, not
+ * an ancestor, because components declare their defaults on their root class and a
+ * declaration on the element beats an inherited one. See NAMING.md.
  *
  * The list is read from dist/custom-properties.json, so this story cannot drift out
  * of step with the stylesheet.
@@ -20,119 +21,95 @@ export default {
     docs: {
       description: {
         component:
-          'Reads the property API straight from `dist/custom-properties.json`. ' +
-          'Use it to confirm a component is fully restylable from the outside.'
+          'The custom properties each component exposes, read straight from ' +
+          '`dist/custom-properties.json`.'
       }
     }
   }
 }
 
-const GROUP_PROBE = {
-  surface: 'rgb(255 0 0)',
-  border: 'rgb(0 128 255)',
-  text: 'rgb(0 200 0)'
+// What each property changes, by the group the styles build files it under.
+const groups = [
+  { key: 'surface', label: 'Surface' },
+  { key: 'border', label: 'Border' },
+  { key: 'text', label: 'Text' },
+  { key: 'spacing', label: 'Spacing' },
+  { key: 'box', label: 'Size' },
+  { key: 'layout', label: 'Layout' },
+  { key: 'effect', label: 'Effects' },
+]
+
+const columns = [
+  { key: 'block', label: 'Block', sortable: true },
+  { key: 'class', label: 'Root class', sortable: true },
+  ...groups.map(group => ({
+    ...group,
+    sortable: true,
+    formatter: count => count || '–',
+  })),
+  { key: 'total', label: 'Total', sortable: true },
+]
+
+// The build lists every stylesheet, including ones with nothing to set, such as
+// the index.
+const rows = customProperties.components
+  .filter(({ properties }) => properties.length)
+  .map(({ block, class: rootClass, properties }) => ({
+    id: block,
+    block,
+    class: rootClass,
+    ...Object.fromEntries(groups.map(({ key }) => [
+      key,
+      properties.filter(property => property.group === key).length,
+    ])),
+    total: properties.length,
+  }))
+
+// The table is its own scroll area, the size of the window. That keeps the header
+// in view and the surface behind all of it, however wide it gets.
+const scrollArea = {
+  '--ep-table-container-width': '100vw',
+  '--ep-table-container-height': '100vh',
+  '--ep-table-cell-white-space': 'nowrap',
 }
 
-/** A value that will visibly change the component, per property group. */
-const probeFor = property => {
-  if (property.property === 'border-width') return '0.4rem'
-  if (property.property === 'border-radius') return '1.2rem'
-  if (property.property === 'border-style') return 'dashed'
-  return GROUP_PROBE[property.group]
-}
-
-const overridable = component =>
-  component.properties.filter(property => probeFor(property))
-
-export const Contract = {
+// Named after the title, so Storybook shows it without a folder of its own.
+export const CustomProperties = {
+  decorators: [surfaceOverflow],
   render: () => ({
+    components: { EpTable, EpTableHead, EpTableSortableHeader },
     setup() {
-      const blocks = customProperties.components
-        .map(component => ({
-          ...component,
-          probes: overridable(component)
-        }))
-        .filter(component => component.probes.length)
-        .sort((a, b) => b.probes.length - a.probes.length)
-
-      const total = customProperties.components.reduce(
-        (sum, component) => sum + component.properties.length, 0
-      )
-
-      return { blocks, total, componentCount: customProperties.components.length }
-    },
-    template: `
-      <div style="padding: 2rem; display: flex; flex-direction: column; gap: 2rem;">
-        <div>
-          <h2 class="text-style--section">Custom property contract</h2>
-          <p>
-            {{ componentCount }} components, {{ total }} properties.
-            Each row lists the color, border and radius properties that block exposes.
-          </p>
-        </div>
-        <table class="ep-table">
-          <thead>
-            <tr><th><div>Block</div></th><th><div>Root class</div></th><th><div>Properties</div></th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="block in blocks" :key="block.block">
-              <td>{{ block.block }}</td>
-              <td><code>{{ block.class }}</code></td>
-              <td>{{ block.probes.length }} / {{ block.properties.length }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    `
-  })
-}
-
-/**
- * A worked example: one plain selector retints the whole button, including states
- * that are derived rather than declared.
- */
-export const OverrideFromOutside = {
-  render: () => ({
-    setup() {
-      // A stylesheet rule, because that is what a consumer actually writes. It sits
-      // outside any cascade layer, so a single class beats the whole library.
-      const id = 'contract-demo-style'
-      if (!document.getElementById(id)) {
-        const style = document.createElement('style')
-        style.id = id
-        style.textContent = `
-          .contract-demo .ep-button {
-            --ep-button-bg-color: rebeccapurple;
-            --ep-button-border-color: rebeccapurple;
-            --ep-button-border-radius: var(--border-radius--full);
-            --ep-button-text-color: hsl(var(--gray-0));
-          }
-        `
-        document.head.appendChild(style)
+      return {
+        columns,
+        scrollArea,
+        ...useSorting(ref(columns), ref(rows), 'block'),
       }
-      return {}
     },
     template: `
-      <div style="padding: 2rem; display: flex; flex-direction: column; gap: 2rem;">
-        <div>
-          <p>Default</p>
-          <div style="display:flex; gap:1rem; margin-top:1rem;">
-            <button class="ep-button ep-button-var--primary"><span class="ep-button__label">Primary</span></button>
-            <button class="ep-button ep-button-var--secondary"><span class="ep-button__label">Secondary</span></button>
-          </div>
-        </div>
-        <div class="contract-demo">
-          <p>
-            Under <code>.contract-demo .ep-button</code>, which sets four properties and
-            nothing else. Hover the primary button: its hover color is <em>derived</em>
-            from the base color, so it follows without being set.
-          </p>
-          <div style="display:flex; gap:1rem; margin-top:1rem;">
-            <button class="ep-button ep-button-var--primary"><span class="ep-button__label">Primary</span></button>
-            <button class="ep-button ep-button-var--secondary"><span class="ep-button__label">Secondary</span></button>
-          </div>
-        </div>
-      </div>
+      <ep-table
+        :columns="columns"
+        :data="sortedData"
+        :style="scrollArea"
+        bordered
+        sticky-header
+        striped
+      >
+        <template #thead="{ visibleColumns }">
+          <ep-table-head :columns="visibleColumns">
+            <template #header="{ column }">
+              <ep-table-sortable-header
+                :column="column"
+                :sort-column="sortColumn"
+                :sort-order="sortOrder"
+                @sort="onSortChange"
+              />
+            </template>
+          </ep-table-head>
+        </template>
+        <template #cell-class="{ row }">
+          <code>{{ row.class }}</code>
+        </template>
+      </ep-table>
     `
   })
 }
