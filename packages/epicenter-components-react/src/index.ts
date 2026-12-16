@@ -46,6 +46,7 @@ export { EpAsyncButton } from './components/async-button/EpAsyncButton';
 export { EpBanner } from './components/banner/EpBanner';
 export { EpEmptyState } from './components/empty-state/EpEmptyState';
 export { EpTooltip } from './components/tooltip/EpTooltip';
+export { EpTruncate } from './components/truncate/EpTruncate';
 export { EpNotification } from './components/notification/EpNotification';
 export { EpNotifications } from './components/notification/EpNotifications';
 export { EpToast } from './components/toast/EpToast';
@@ -124,6 +125,7 @@ export {
 export { useTheme, ThemeProvider } from './hooks/useTheme';
 export { useValidation } from './hooks/useValidation';
 export { useClickOutside } from './hooks/useClickOutside';
+export { useOverflow } from './hooks/useOverflow';
 
 // Re-export NotificationItem type
 export type { NotificationItem } from './components/notification/EpNotifications';
@@ -158,6 +160,7 @@ export type { EpAsyncButtonProps } from './components/async-button/EpAsyncButton
 export type { EpBannerProps } from './components/banner/EpBanner';
 export type { EpEmptyStateProps } from './components/empty-state/EpEmptyState';
 export type { EpTooltipProps } from './components/tooltip/EpTooltip';
+export type { EpTruncateProps } from './components/truncate/EpTruncate';
 export type { EpNotificationProps } from './components/notification/EpNotification';
 export type { EpNotificationsProps } from './components/notification/EpNotifications';
 export type { EpOverlayProps } from './components/overlay/EpOverlay';

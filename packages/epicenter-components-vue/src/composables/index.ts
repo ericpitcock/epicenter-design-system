@@ -15,6 +15,7 @@ import { useNotifications } from '../components/notification/useNotifications'
 import { useActionsMenu } from './useActionsMenu'
 import { useCalculatedHeight } from './useCalculatedHeight'
 import { useImageLoad } from './useImageLoad'
+import { useOverflow } from './useOverflow'
 import { useTheme } from './useTheme'
 import { useValidation } from './useValidation'
 
@@ -27,6 +28,7 @@ export {
   useFixedHeader,
   useImageLoad,
   useNotifications,
+  useOverflow,
   usePagination,
   useSearch,
   useSorting,

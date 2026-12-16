@@ -77,6 +77,12 @@
     padding-top: 4rem;
     gap: 2rem;
 
+    // The tooltip renders in the top layer, outside the scaled device
+    .ep-tooltip {
+      scale: var(--micro-scale);
+      transform-origin: bottom;
+    }
+
     &__card {
       display: flex;
       align-items: center;

@@ -10663,6 +10663,14 @@
           "property": "font-variation-settings"
         },
         {
+          "name": "--ep-tooltip-max-width",
+          "default": "min(36rem, 100vw - 2rem)",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-width"
+        },
+        {
           "name": "--ep-tooltip-offset",
           "default": "0.5rem",
           "group": "layout",
@@ -10688,11 +10696,27 @@
         },
         {
           "name": "--ep-tooltip-padding",
-          "default": "0.5rem",
+          "default": "1rem",
           "group": "spacing",
           "part": null,
           "state": null,
           "property": "padding"
+        },
+        {
+          "name": "--ep-tooltip-position-area",
+          "default": "top span-all",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "position-area"
+        },
+        {
+          "name": "--ep-tooltip-position-try-fallbacks",
+          "default": "flip-block, flip-inline, flip-block flip-inline",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "position-try-fallbacks"
         },
         {
           "name": "--ep-tooltip-text-color",
@@ -10709,30 +10733,29 @@
           "part": null,
           "state": null,
           "property": "transition"
+        }
+      ]
+    },
+    {
+      "block": "truncate",
+      "class": ".ep-truncate",
+      "file": "packages/epicenter-styles/scss/components/_truncate.scss",
+      "properties": [
+        {
+          "name": "--ep-truncate-fade-width",
+          "default": "3rem",
+          "group": "box",
+          "part": "fade",
+          "state": null,
+          "property": "width"
         },
         {
-          "name": "--ep-tooltip-translate-x",
-          "default": "0rem",
-          "group": "effect",
-          "part": null,
+          "name": "--ep-truncate-label-min-width",
+          "default": "2ch",
+          "group": "box",
+          "part": "label",
           "state": null,
-          "property": "translate-x"
-        },
-        {
-          "name": "--ep-tooltip-translate-y",
-          "default": "0rem",
-          "group": "effect",
-          "part": null,
-          "state": null,
-          "property": "translate-y"
-        },
-        {
-          "name": "--ep-tooltip-z-index",
-          "default": "var(--z-index--tooltip)",
-          "group": "layout",
-          "part": null,
-          "state": null,
-          "property": "z-index"
+          "property": "min-width"
         }
       ]
     },

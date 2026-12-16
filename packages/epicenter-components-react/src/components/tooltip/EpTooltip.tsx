@@ -1,4 +1,6 @@
-import React, { ReactNode, useEffect, useRef, useState } from 'react'
+import React, { HTMLAttributes, ReactNode, useCallback, useEffect, useRef } from 'react'
+
+import { useLatest } from '../../hooks/useLatest'
 
 export type TooltipPosition =
   | 'top left'
@@ -14,7 +16,7 @@ export type TooltipPosition =
   | 'left center'
   | 'left bottom'
 
-export interface EpTooltipProps {
+export interface EpTooltipProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Trigger element that shows the tooltip on hover
    */
@@ -35,6 +37,12 @@ export interface EpTooltipProps {
    */
   dismissOnClick?: boolean
   /**
+   * Also open on keyboard focus, close on Escape, and stay open while the
+   * pointer moves onto the tooltip.
+   * @default false
+   */
+  openOnFocus?: boolean
+  /**
    * Position of the tooltip relative to the trigger element.
    * @default 'top center'
    */
@@ -45,60 +53,128 @@ export interface EpTooltipProps {
   tooltip?: ReactNode
 }
 
+// Long enough for the pointer to cross the gap onto the bubble.
+const HIDE_GRACE = 100
+
 export const EpTooltip: React.FC<EpTooltipProps> = ({
   delay = 0,
   position = 'top center',
   dismissOnClick = false,
   disabled = false,
+  openOnFocus = false,
   tooltip,
-  children
+  children,
+  className,
+  onMouseEnter,
+  onMouseLeave,
+  onFocus,
+  onBlur,
+  onClick,
+  ...rest
 }) => {
-  const [visible, setVisible] = useState(false)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const bubbleRef = useRef<HTMLDivElement>(null)
+  const showTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const disabledRef = useLatest(disabled)
 
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current)
-      }
-    }
+  const clearTimers = useCallback(() => {
+    clearTimeout(showTimer.current)
+    clearTimeout(hideTimer.current)
   }, [])
 
+  const hideTooltip = useCallback(() => {
+    clearTimers()
+    document.removeEventListener('keydown', onEscape.current)
+    const bubble = bubbleRef.current
+    if (bubble?.matches(':popover-open')) bubble.hidePopover()
+  }, [clearTimers])
+
+  // One stable listener, so the one removed is always the one added
+  const onEscape = useRef((event: KeyboardEvent) => {
+    if (event.key === 'Escape') hideTooltip()
+  })
+
   const showTooltip = () => {
+    clearTimers()
     if (disabled) return
-    timeoutRef.current = setTimeout(() => {
-      setVisible(true)
+    showTimer.current = setTimeout(() => {
+      const bubble = bubbleRef.current
+      if (!bubble || disabledRef.current || bubble.matches(':popover-open')) {
+        return
+      }
+      bubble.showPopover()
+      if (openOnFocus) document.addEventListener('keydown', onEscape.current)
     }, delay)
   }
 
-  const hideTooltip = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current)
+  // The tooltip may stop applying while it is open, e.g. when truncated text
+  // gains enough room to fit.
+  useEffect(() => {
+    if (disabled) hideTooltip()
+  }, [disabled, hideTooltip])
+
+  useEffect(() => {
+    const listener = onEscape.current
+    return () => {
+      clearTimers()
+      document.removeEventListener('keydown', listener)
     }
-    setVisible(false)
+  }, [clearTimers])
+
+  const handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
+    onMouseEnter?.(event)
+    showTooltip()
   }
 
-  const handleClick = () => {
-    if (dismissOnClick) {
+  const handleMouseLeave = (event: React.MouseEvent<HTMLDivElement>) => {
+    onMouseLeave?.(event)
+    if (!openOnFocus) {
       hideTooltip()
+      return
     }
+    // Keyboard focus keeps the tooltip open on its own.
+    if (wrapperRef.current?.querySelector(':focus-visible')) return
+    clearTimers()
+    hideTimer.current = setTimeout(hideTooltip, HIDE_GRACE)
+  }
+
+  const handleFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    onFocus?.(event)
+    if (openOnFocus && event.target.matches(':focus-visible')) showTooltip()
+  }
+
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    onBlur?.(event)
+    if (!openOnFocus || wrapperRef.current?.matches(':hover')) return
+    hideTooltip()
+  }
+
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    onClick?.(event)
+    if (dismissOnClick) hideTooltip()
   }
 
   const positionClass = `ep-tooltip--${position.replace(' ', '-')}`
 
   return (
     <div
-      className="ep-tooltip-wrapper"
-      onMouseEnter={showTooltip}
-      onMouseLeave={hideTooltip}
+      {...rest}
+      ref={wrapperRef}
+      className={['ep-tooltip-wrapper', className].filter(Boolean).join(' ')}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       onClick={handleClick}
     >
       <div
-        className={[
-          'ep-tooltip',
-          positionClass,
-          visible && 'ep-tooltip--visible'
-        ].filter(Boolean).join(' ')}
+        ref={bubbleRef}
+        className={`ep-tooltip ${positionClass}`}
+        // `manual`, not `auto`: showing an auto popover closes every other one,
+        // so a tooltip would shut an open dropdown. @types/react 18 has no
+        // `popover` attribute yet, hence the cast.
+        {...({ popover: 'manual' } as React.HTMLAttributes<HTMLDivElement>)}
       >
         {tooltip}
       </div>

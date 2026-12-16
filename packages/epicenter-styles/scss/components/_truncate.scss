@@ -1,0 +1,50 @@
+// The root is an EpTooltip wrapper, so this file has to come after _tooltip.scss
+// for its `display` to win.
+.ep-truncate {
+  --ep-truncate-fade-width: 3rem;
+  // Keeps the start of the text in view when the tail nearly fills the box.
+  --ep-truncate-label-min-width: 2ch;
+
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+
+  // Flex so that the tail, when there is one, sits after the shrinking label.
+  // The string itself is never split: the tail is generated content that
+  // repeats its last characters, and the label's ellipsis hides the originals.
+  // Copy, find in page, and screen readers all get the string once, whole.
+  &__text {
+    display: flex;
+    overflow: hidden;
+
+    &[data-tail]::after {
+      flex: none;
+      content: attr(data-tail);
+      // Same again with empty alternative text, so it is not announced.
+      content: attr(data-tail) / '';
+      white-space: pre;
+    }
+
+    &[data-tail] > .ep-truncate__label {
+      min-width: var(--ep-truncate-label-min-width);
+    }
+  }
+
+  &__label {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // A mask on the label rather than on the focusable element around it, whose
+  // focus ring it would hide.
+  &--fade.ep-truncate--truncated &__label {
+    mask-image: linear-gradient(to left, transparent, currentcolor var(--ep-truncate-fade-width));
+    text-overflow: clip;
+
+    &:dir(rtl) {
+      mask-image: linear-gradient(to right, transparent, currentcolor var(--ep-truncate-fade-width));
+    }
+  }
+}

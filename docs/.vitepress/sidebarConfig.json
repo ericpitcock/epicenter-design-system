@@ -322,6 +322,10 @@
       "link": "/components/EpTooltip"
     },
     {
+      "text": "EpTruncate",
+      "link": "/components/EpTruncate"
+    },
+    {
       "text": "EpZoomControl",
       "link": "/components/EpZoomControl"
     }

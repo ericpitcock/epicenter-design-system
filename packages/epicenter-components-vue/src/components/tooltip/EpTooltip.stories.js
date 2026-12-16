@@ -45,6 +45,12 @@ export default {
         type: 'boolean'
       }
     },
+    openOnFocus: {
+      name: 'Open on Focus',
+      control: {
+        type: 'boolean'
+      }
+    },
     offsetX: {
       name: 'Offset X',
       control: {
@@ -90,6 +96,28 @@ Tooltip.args = {
   position: 'top center',
   dismissOnClick: false,
   disabled: false,
+  openOnFocus: false,
   offsetX: '0px',
   offsetY: '0px',
 }
+
+export const InsideClippedContainer = () => ({
+  components: { EpTooltip },
+  template: `
+    <div
+      style="
+        overflow: hidden;
+        padding: var(--space--4);
+        border: var(--border-width--hairline) solid var(--border-color);
+        border-radius: var(--border-radius--default);
+      "
+    >
+      <ep-tooltip>
+        <template #tooltip>
+          The container hides its overflow, but the tooltip renders above the page, so it is never clipped. Long text wraps.
+        </template>
+        <button>Hover me</button>
+      </ep-tooltip>
+    </div>
+  `,
+})

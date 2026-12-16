@@ -90,11 +90,12 @@ Each of these needs `style?: EpCSSProperties` reachable and `...rest` spread ont
 `EpOverlay` `EpPagination` `EpRadio` `EpResizable` `EpStatusIndicator` `EpTabContent`
 `EpBasicTable` `EpTable` `EpTableCell` `EpTableCheckboxFilters` `EpTableHead`
 `EpTablePagination` `EpTableSearchInput` `EpTableSortableHeader` `EpTabs` `EpTextarea`
-`EpToggleButton` `EpToggle` `EpTooltip`
+`EpToggleButton` `EpToggle`
 
 Already spreading: `EpButton` `EpAsyncButton` `EpDatePicker` `EpFooter`
 `EpDatePickerFilter` `EpEnrichmentDropdown` `EpHeader` `EpInput` `EpMultiSearch`
-`EpRangeInputFilter` `EpSearchTypeahead` `EpSignIn` `EpSelect` `EpThemeToggle`
+`EpRangeInputFilter` `EpSearchTypeahead` `EpSignIn` `EpSelect` `EpThemeToggle` `EpTooltip`
+`EpTruncate`
 
 ### Two traps
 

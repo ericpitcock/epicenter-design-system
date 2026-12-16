@@ -40,6 +40,10 @@ const meta: Meta<typeof EpTooltip> = {
     disabled: {
       control: 'boolean',
       description: 'Whether the tooltip is disabled'
+    },
+    openOnFocus: {
+      control: 'boolean',
+      description: 'Also open on keyboard focus, and close on Escape'
     }
   }
 }
@@ -56,6 +60,23 @@ export const Tooltip: Story = {
   render: (args) => (
     <div style={{ padding: '100px' }}>
       <EpTooltip {...args} />
+    </div>
+  )
+}
+
+export const InsideClippedContainer: Story = {
+  render: () => (
+    <div
+      style={{
+        overflow: 'hidden',
+        padding: 'var(--space--4)',
+        border: 'var(--border-width--hairline) solid var(--border-color)',
+        borderRadius: 'var(--border-radius--default)'
+      }}
+    >
+      <EpTooltip tooltip="The container hides its overflow, but the tooltip renders above the page, so it is never clipped. Long text wraps.">
+        <EpButton>Hover me</EpButton>
+      </EpTooltip>
     </div>
   )
 }
