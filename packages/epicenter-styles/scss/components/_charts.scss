@@ -123,8 +123,12 @@
 }
 
 // Highcharts' neutrals are fixed grays picked by the system's color scheme, so
-// they ignore the page's theme until they are pointed at its tokens.
+// they ignore the page's theme until they are pointed at its tokens. It also
+// resets `color-scheme` to the system's, which every `light-dark()` token inside
+// would follow instead of the theme.
 .highcharts-container {
+  color-scheme: inherit;
+
   --highcharts-background-color: transparent;
   --highcharts-font-family: var(--font-family);
   --highcharts-neutral-color-100: var(--text-color--loud);
