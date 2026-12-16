@@ -43,7 +43,7 @@ type Story = StoryObj<typeof IconBrowserComponent>;
 export const IconBrowser: Story = {
   args: {
     size: 32,
-    color: '#a57cedff',
+    color: '#a57ced',
     strokeWidth: 1,
     showProblematicOnly: false,
     hideProblematic: false,
