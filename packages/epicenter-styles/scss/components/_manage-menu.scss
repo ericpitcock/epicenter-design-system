@@ -232,8 +232,10 @@
 }
 
 // New takes the options' tighter inset and gap, so its + and name line up
-// with their checks and names.
+// with their checks and names. It spans the panel, as the rows do, so its hover
+// is as wide as theirs.
 .ep-manage-menu__new {
+  --ep-button-max-width: none;
   --ep-button-icon-padding-inline: var(--ep-manage-menu-option-padding-inline-start);
   --ep-button-gap: var(--ep-manage-menu-option-button-padding-inline-start);
 }
@@ -244,8 +246,11 @@
 
   > * {
     grid-area: 1 / 1;
-    justify-self: start;
   }
+}
+
+.ep-manage-menu__bulk {
+  justify-self: start;
 }
 
 .ep-manage-menu__panel:not(.ep-manage-menu__panel--selecting) .ep-manage-menu__bulk {
