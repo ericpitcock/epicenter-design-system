@@ -2,7 +2,7 @@ import { Add01 } from '@ericpitcock/epicenter-icons-react/Add01.jsx'
 import { ArrowDown01 } from '@ericpitcock/epicenter-icons-react/ArrowDown01.jsx'
 import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizontal.jsx'
 import { Tick02 } from '@ericpitcock/epicenter-icons-react/Tick02.jsx'
-import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, useMemo, useRef, useState } from 'react'
 
 import { EpButton, type EpButtonProps } from '../button/EpButton'
 import { EpDivider } from '../divider/EpDivider'
@@ -192,6 +192,19 @@ export function EpManageMenu({
     setTimeout(() => panel.current?.querySelector<HTMLElement>(selector)?.focus())
   }
 
+  // Moving the pointer to another item closes the open ⋯ menu. The menu is
+  // inside its own row, so the pointer can cross into it without closing it.
+  const onPanelMouseOver = (event: MouseEvent<HTMLDivElement>) => {
+    const row = panel.current?.querySelector(':popover-open')?.closest('.ep-manage-menu__row')
+    const item = (event.target as Element).closest('.ep-manage-menu__row, .ep-manage-menu__new')
+    if (!row || !item || item === row) return
+
+    // EpDropdown follows its popover's state. Nested popovers don't restore
+    // focus when hidden, so hand it back to ⋯ rather than lose it.
+    row.querySelector<HTMLElement>(':popover-open')?.hidePopover()
+    row.querySelector<HTMLElement>('.ep-manage-menu__more')?.focus({ preventScroll: true })
+  }
+
   // Entering select mode removes the Select button, so focus moves to the
   // first option that can be checked; leaving it puts focus back on Select.
   const startSelecting = () => {
@@ -355,7 +368,11 @@ export function EpManageMenu({
             </EpDropdownTrigger>
             <EpDropdownContent>
               {({ close }) => (
-                <div ref={panel} className={`ep-manage-menu__panel${selecting ? ' ep-manage-menu__panel--selecting' : ''}`}>
+                <div
+                  ref={panel}
+                  className={`ep-manage-menu__panel${selecting ? ' ep-manage-menu__panel--selecting' : ''}`}
+                  onMouseOver={onPanelMouseOver}
+                >
                   {/* Select, or in select mode the select-all checkbox and Cancel. Both groups always render, stacked, so switching modes never
                       changes the panel's width. */}
                   {canSelect && (

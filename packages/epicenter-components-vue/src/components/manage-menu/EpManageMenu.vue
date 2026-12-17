@@ -189,6 +189,19 @@
     void nextTick(() => panel.value?.querySelector<HTMLElement>(selector)?.focus())
   }
 
+  // Moving the pointer to another item closes the open ⋯ menu. The menu is
+  // inside its own row, so the pointer can cross into it without closing it.
+  const onPanelMouseover = (event: MouseEvent): void => {
+    const row = panel.value?.querySelector(':popover-open')?.closest('.ep-manage-menu__row')
+    const item = (event.target as Element).closest('.ep-manage-menu__row, .ep-manage-menu__new')
+    if (!row || !item || item === row) return
+
+    // EpDropdown follows its popover's state. Nested popovers don't restore
+    // focus when hidden, so hand it back to ⋯ rather than lose it.
+    row.querySelector<HTMLElement>(':popover-open')?.hidePopover()
+    row.querySelector<HTMLElement>('.ep-manage-menu__more')?.focus({ preventScroll: true })
+  }
+
   // Entering select mode removes the Select button, so focus moves to the
   // first option that can be checked; leaving it puts focus back on Select.
   const startSelecting = (): void => {
@@ -273,6 +286,7 @@
             <div
               ref="panel"
               :class="['ep-manage-menu__panel', { 'ep-manage-menu__panel--selecting': selecting }]"
+              @mouseover="onPanelMouseover"
             >
               <!-- Select, or in select mode the select-all checkbox and Cancel. Both groups always render, stacked, so switching modes never
                    changes the panel's width. -->
