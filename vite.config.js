@@ -4,7 +4,6 @@ import ViteYaml from '@modyfi/vite-plugin-yaml'
 import react from '@vitejs/plugin-react'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
-import svgLoader from 'vite-svg-loader'
 
 export default defineConfig({
   css: {
@@ -17,7 +16,6 @@ export default defineConfig({
   plugins: [
     vue(),
     react(),
-    svgLoader(),
     ViteYaml(),
   ],
   resolve: {
