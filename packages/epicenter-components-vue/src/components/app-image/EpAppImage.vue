@@ -229,18 +229,19 @@
       it would drop in here without changing the container. Deliberately out
       of scope — format fallback belongs to CDN Accept negotiation.
 
-      `src` comes after everything that decides what to fetch, and how. Vue
-      sets attributes in this order, and Safari fetches as soon as it has a
-      src, so with `srcset` after it, it downloads the full image as well as
-      the one it picks.
+      `sizes`, then `srcset`, then `src`, after everything else that decides
+      how to fetch. Vue sets attributes in this order, and Safari fetches as
+      soon as it has a source. A `srcset` without its `sizes` is picked from
+      as if the image filled the window, and a `src` without its `srcset` is
+      the full image, so either way round it downloads one too many.
     -->
     <img
       v-if="state !== 'error'"
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :srcset.attr="released ? srcset : undefined"
       :sizes.attr="released && srcset ? sizes : undefined"
+      :srcset.attr="released ? srcset : undefined"
       :alt.attr="resolvedAlt"
       :width="width"
       :height="height"
