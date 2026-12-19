@@ -228,13 +228,17 @@
       v2 note: art-directed <picture> requires the <img> as a direct child, so
       it would drop in here without changing the container. Deliberately out
       of scope — format fallback belongs to CDN Accept negotiation.
+
+      `src` comes after everything that decides what to fetch, and how. Vue
+      sets attributes in this order, and Safari fetches as soon as it has a
+      src, so with `srcset` after it, it downloads the full image as well as
+      the one it picks.
     -->
     <img
       v-if="state !== 'error'"
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :src.attr="released ? src : undefined"
       :srcset.attr="released ? srcset : undefined"
       :sizes.attr="released && srcset ? sizes : undefined"
       :alt.attr="resolvedAlt"
@@ -245,6 +249,7 @@
       :decoding="decoding"
       :crossorigin="crossorigin"
       :referrerpolicy="resolvedReferrerPolicy"
+      :src.attr="released ? src : undefined"
       draggable="false"
       @load="onLoad"
       @error="onError"
