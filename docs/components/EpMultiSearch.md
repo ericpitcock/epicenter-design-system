@@ -104,6 +104,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-multi-search-disabled-text-color` | `var(--text-color--disabled)` | disabled |
 | `--ep-multi-search-font-size` | `var(--font-size--default)` | — |
 | `--ep-multi-search-icon-text-color` | `var(--text-color)` | — |
+| `--ep-multi-search-operator-font-size` | `var(--font-size--tiny)` | — |
 | `--ep-multi-search-operator-text-color` | `hsl(var(--gray-500))` | — |
 | `--ep-multi-search-placeholder-text-color` | `var(--text-color--subtle)` | — |
 | `--ep-multi-search-query-font-size` | `var(--font-size--small)` | — |
@@ -401,12 +402,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // stylelint-disable-next-line unit-disallowed-list
   --ep-multi-search-query-icon-stroke-width: 3px;
   --ep-multi-search-query-disabled-opacity: 0.5;
+  --ep-multi-search-operator-font-size: var(--font-size--tiny);
   --ep-multi-search-operator-bg-color: var(--amber-300);
   --ep-multi-search-operator-text-color: hsl(var(--gray-500));
   --ep-multi-search-operator-hover-bg-color: var(--amber-400);
 
   display: flex;
   width: var(--ep-multi-search-width);
+  // Not auto, so a flex row or grid cell can't stretch it taller than its pills.
+  height: fit-content;
   min-height: var(--ep-multi-search-min-height);
   align-items: flex-start;
   border-width: var(--ep-multi-search-border-width);
@@ -526,6 +530,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   &__operator {
     background: var(--ep-multi-search-operator-bg-color);
     color: var(--ep-multi-search-operator-text-color);
+    font-size: var(--ep-multi-search-operator-font-size);
 
     @include hover {
       background: var(--ep-multi-search-operator-hover-bg-color);

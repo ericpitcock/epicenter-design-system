@@ -50,6 +50,7 @@
   // stylelint-disable-next-line unit-disallowed-list
   --ep-multi-search-query-icon-stroke-width: 3px;
   --ep-multi-search-query-disabled-opacity: 0.5;
+  --ep-multi-search-operator-font-size: var(--font-size--tiny);
   --ep-multi-search-operator-bg-color: var(--amber-300);
   --ep-multi-search-operator-text-color: hsl(var(--gray-500));
   --ep-multi-search-operator-hover-bg-color: var(--amber-400);
@@ -177,6 +178,7 @@
   &__operator {
     background: var(--ep-multi-search-operator-bg-color);
     color: var(--ep-multi-search-operator-text-color);
+    font-size: var(--ep-multi-search-operator-font-size);
 
     @include hover {
       background: var(--ep-multi-search-operator-hover-bg-color);
