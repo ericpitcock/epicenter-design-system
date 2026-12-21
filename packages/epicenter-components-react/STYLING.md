@@ -109,8 +109,8 @@ Already spreading: `EpButton` `EpAsyncButton` `EpDatePicker` `EpFooter`
 
 Fix the component, then delete both workarounds.
 
-**Four props interfaces declare `[key: string]: unknown`** — `EpHeaderProps`,
-`EpMultiSearchProps`, `EpSignInProps`, `EpRangeInputFilterProps`. That defeats prop
+**Three props interfaces declare `[key: string]: unknown`** — `EpHeaderProps`,
+`EpSignInProps`, `EpRangeInputFilterProps`. That defeats prop
 typing entirely. Replace with a proper `HTMLAttributes` extension rather than adding
 `style` alongside it.
 
@@ -128,7 +128,6 @@ it, and three of them will now **double-apply** against stylesheets that v2 adde
 | `async-button/EpAsyncButton.tsx` | Injects `@keyframes ep-spin` on every render. Belongs in `epicenter-styles`. |
 | `logo/EpicenterLogo.tsx` | SVG `<defs><style>` with `#fff16c` and the same `hightlight` typo Vue had. v2 added `_logo.scss` using `--ep-logo-*` on a `.ep-logo` root class — but **React's SVG uses different inner class names** (`logo-path logo-shadow` vs Vue's `shadow`), so this one needs its markup aligned, not just its styles moved. |
 | `image/EpImage.tsx`, `lazy-image/EpLazyImage.tsx` | `placeholderColor = '#f5f5f5'` and fully inline visual definitions (`transition: 'opacity 0.3s ease-in-out'`, `objectFit`, `backgroundSize`). v2 added `_image.scss` covering `.ep-image` for both. |
-| `multi-search/EpMultiSearch.tsx` | Emits plain inline CSS from props — a 1:1 port of a Vue bug that v2 fixed. **Vue now emits `--ep-multi-search-*` custom properties instead, and the `borderColor`/`borderStyle`/`borderWidth` props were deleted as unused.** Until React follows, the two frameworks have diverged. |
 
 ---
 

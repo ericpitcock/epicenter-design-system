@@ -8023,6 +8023,22 @@
           "property": "caret-color"
         },
         {
+          "name": "--ep-multi-search-clear-hover-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "clear",
+          "state": "hover",
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-multi-search-clear-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "clear",
+          "state": null,
+          "property": "text-color"
+        },
+        {
           "name": "--ep-multi-search-disabled-border-color",
           "default": "var(--border-color--disabled)",
           "group": "border",
@@ -8039,12 +8055,52 @@
           "property": "text-color"
         },
         {
-          "name": "--ep-multi-search-height",
-          "default": "5rem",
+          "name": "--ep-multi-search-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-multi-search-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-multi-search-icon-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "icon",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-multi-search-icon-width",
+          "default": "var(--control-icon-width--default)",
+          "group": "box",
+          "part": "icon",
+          "state": null,
+          "property": "width"
+        },
+        {
+          "name": "--ep-multi-search-input-min-width",
+          "default": "14rem",
+          "group": "box",
+          "part": "input",
+          "state": null,
+          "property": "min-width"
+        },
+        {
+          "name": "--ep-multi-search-min-height",
+          "default": "var(--control-height--default)",
           "group": "box",
           "part": null,
           "state": null,
-          "property": "height"
+          "property": "min-height"
         },
         {
           "name": "--ep-multi-search-operator-bg-color",
@@ -8052,6 +8108,14 @@
           "group": "surface",
           "part": "operator",
           "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-multi-search-operator-hover-bg-color",
+          "default": "var(--amber-400)",
+          "group": "surface",
+          "part": "operator",
+          "state": "hover",
           "property": "bg-color"
         },
         {
@@ -8063,28 +8127,28 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-multi-search-padding-block",
+          "default": "calc(var(--ep-multi-search-min-height) / 2 - var(--ep-multi-search-border-width) - var(--ep-multi-search-query-height) / 2)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding-block"
+        },
+        {
           "name": "--ep-multi-search-padding-inline",
-          "default": "var(--space--3)",
+          "default": "var(--control-padding-inline--default)",
           "group": "spacing",
           "part": null,
           "state": null,
           "property": "padding-inline"
         },
         {
-          "name": "--ep-multi-search-placeholder-disabled-opacity",
-          "default": "0.3",
-          "group": "effect",
+          "name": "--ep-multi-search-placeholder-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
           "part": "placeholder",
-          "state": "disabled",
-          "property": "opacity"
-        },
-        {
-          "name": "--ep-multi-search-queries-padding-inline-end",
-          "default": "0.6rem",
-          "group": "spacing",
-          "part": "queries",
           "state": null,
-          "property": "padding-inline-end"
+          "property": "text-color"
         },
         {
           "name": "--ep-multi-search-query-bg-color",
@@ -8103,12 +8167,36 @@
           "property": "border-radius"
         },
         {
+          "name": "--ep-multi-search-query-disabled-opacity",
+          "default": "0.5",
+          "group": "effect",
+          "part": "query",
+          "state": "disabled",
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-multi-search-query-font-size",
+          "default": "var(--font-size--small)",
+          "group": "text",
+          "part": "query",
+          "state": null,
+          "property": "font-size"
+        },
+        {
           "name": "--ep-multi-search-query-gap",
-          "default": "0.3rem",
+          "default": "0.5rem",
           "group": "spacing",
           "part": "query",
           "state": null,
           "property": "gap"
+        },
+        {
+          "name": "--ep-multi-search-query-height",
+          "default": "2rem",
+          "group": "box",
+          "part": "query",
+          "state": null,
+          "property": "height"
         },
         {
           "name": "--ep-multi-search-query-hover-bg-color",
@@ -8119,20 +8207,28 @@
           "property": "bg-color"
         },
         {
-          "name": "--ep-multi-search-query-line-height",
-          "default": "2rem",
-          "group": "text",
-          "part": "query",
+          "name": "--ep-multi-search-query-icon-size",
+          "default": "1em",
+          "group": "box",
+          "part": "query-icon",
           "state": null,
-          "property": "line-height"
+          "property": "size"
         },
         {
-          "name": "--ep-multi-search-query-padding",
-          "default": "0 0.6rem 0 1rem",
+          "name": "--ep-multi-search-query-icon-stroke-width",
+          "default": "3px",
+          "group": "layout",
+          "part": "query-icon",
+          "state": null,
+          "property": "stroke-width"
+        },
+        {
+          "name": "--ep-multi-search-query-padding-inline",
+          "default": "var(--space--2)",
           "group": "spacing",
           "part": "query",
           "state": null,
-          "property": "padding"
+          "property": "padding-inline"
         },
         {
           "name": "--ep-multi-search-query-text-color",
@@ -8144,7 +8240,7 @@
         },
         {
           "name": "--ep-multi-search-text-color",
-          "default": "var(--text-color)",
+          "default": "var(--text-color--loud)",
           "group": "text",
           "part": null,
           "state": null,

@@ -214,6 +214,8 @@ export type { EpSliderProps } from './components/slider/EpSlider';
 export type { EpScrollAreaProps } from './components/scroll-area/EpScrollArea';
 export type { EpSearchTypeaheadProps, SearchResult } from './components/search-typeahead/EpSearchTypeahead';
 export type { EpMultiSearchProps } from './components/multi-search/EpMultiSearch';
+export { matchesSearchTerms, toSearchTerms } from './utils/search-terms';
+export type { SearchOperator, SearchQuery, SearchTerms } from './utils/search-terms';
 export type { EpContextualLookupProps, EpEnrichmentDropdownProps, EnrichmentOption, EnrichmentResult } from './components/contextual-lookup/EpContextualLookup';
 export type { EpSignInProps } from './components/sign-in/EpSignIn';
 export type { EpThemeToggleProps } from './components/theme-toggle/EpThemeToggle';

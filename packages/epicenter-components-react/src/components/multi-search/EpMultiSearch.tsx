@@ -1,257 +1,250 @@
+import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
+import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx'
 import {
+  type ChangeEvent,
   forwardRef,
-  useState,
+  Fragment,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
   useRef,
-  KeyboardEvent,
-  ChangeEvent,
-  CSSProperties,
-} from 'react';
+  useState,
+} from 'react'
 
-// Placeholder icons - replace with actual icons when available
-const Search01 = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.35-4.35" />
-  </svg>
-);
+import {
+  parseSearchInput,
+  type SearchQuery,
+  type SearchTerms,
+  toSearchTerms,
+} from '../../utils/search-terms'
 
-const Cancel01 = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path d="M18 6 6 18M6 6l12 12" />
-  </svg>
-);
-
-interface ParsedQuery {
-  and: string[];
-  or: string[];
+export interface EpMultiSearchProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'children' | 'defaultValue' | 'onBlur' | 'onChange' | 'onFocus'
+> {
+  /**
+   * Placeholder shown once there is at least one term.
+   * @default 'Add to your search'
+   */
+  addPlaceholder?: string
+  /**
+   * Focuses the input on mount.
+   * @default false
+   */
+  autofocus?: boolean
+  /**
+   * Disables the input, the pills, and the clear button.
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * Hides the leading search icon.
+   * @default false
+   */
+  hideIcon?: boolean
+  /** Replaces the leading search icon. */
+  iconLeft?: ReactNode
+  /**
+   * Accessible name of the input.
+   * @default 'Search'
+   */
+  label?: string
+  /** Called when the input loses focus. */
+  onBlur?: () => void
+  /** Called with the text being typed. */
+  onChange?: (value: string) => void
+  /** Called when Escape is pressed in the input. */
+  onEsc?: () => void
+  /** Called when the input gains focus. */
+  onFocus?: () => void
+  /** Called with the new ordered terms, for controlling `queries`. */
+  onQueriesChange?: (queries: SearchQuery[]) => void
+  /** Called when the terms or an operator change, with AND groups joined by OR. */
+  onSearch?: (terms: SearchTerms) => void
+  /** Placeholder shown while there are no terms. */
+  placeholder?: string
+  /** The committed terms, in order. Omit to let the component keep them. */
+  queries?: SearchQuery[]
+  /**
+   * The size variant, matching EpInput.
+   * @default 'default'
+   */
+  size?: 'default' | 'large' | 'xlarge'
+  /** The text being typed. Omit to let the component keep it. */
+  value?: string
 }
 
-export interface EpMultiSearchProps {
-  autofocus?: boolean;
-  backgroundColor?: string;
-  borderColor?: string;
-  borderRadius?: string;
-  borderStyle?: string;
-  borderWidth?: string;
-  className?: string;
-  color?: string;
-  disabled?: boolean;
-  height?: string;
-  icon?: boolean;
-  onBlur?: (query: ParsedQuery) => void;
-  onClear?: (query: ParsedQuery) => void;
-  onDelete?: (query: ParsedQuery) => void;
-  onEnter?: (query: ParsedQuery) => void;
-  onEsc?: (query: ParsedQuery) => void;
-  onFocus?: (query: ParsedQuery) => void;
-  onInput?: (value: string) => void;
-  onQueryClose?: (query: ParsedQuery) => void;
-  placeholder?: string;
-  queries?: string[];
-  value?: string;
-  width?: string;
-}
+export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(({
+  addPlaceholder = 'Add to your search',
+  autofocus = false,
+  className = '',
+  disabled = false,
+  hideIcon = false,
+  iconLeft,
+  label = 'Search',
+  onBlur,
+  onChange,
+  onEsc,
+  onFocus,
+  onQueriesChange,
+  onSearch,
+  placeholder = '',
+  queries: queriesProp,
+  size = 'default',
+  value: valueProp,
+  ...rest
+}, ref) => {
+  const [internalValue, setInternalValue] = useState('')
+  const [internalQueries, setInternalQueries] = useState<SearchQuery[]>([])
+  const inputRef = useRef<HTMLInputElement>(null)
 
-export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(
-  (
-    {
-      placeholder = '',
-      icon = false,
-      disabled = false,
-      autofocus = false,
-      width = '100%',
-      height = '5rem',
-      borderRadius = 'var(--border-radius--default)',
-      backgroundColor = 'var(--interface-foreground)',
-      color = 'var(--text-color)',
-      value: controlledValue,
-      queries: controlledQueries,
-      onInput,
-      onFocus,
-      onBlur,
-      onEnter,
-      onEsc,
-      onClear,
-      onQueryClose,
-      onDelete,
-      className = '',
-      ...props
-    },
-    ref
-  ) => {
-    const [value, setValue] = useState(controlledValue || '');
-    const [query, setQuery] = useState<string[]>(controlledQueries || []);
-    const inputRef = useRef<HTMLInputElement>(null);
+  const value = valueProp ?? internalValue
+  const queries = queriesProp ?? internalQueries
 
-    const isOperator = (term: string) => term === 'AND' || term === 'OR';
+  const classes = [
+    'ep-multi-search',
+    size !== 'default' && `ep-multi-search--${size}`,
+    disabled && 'ep-multi-search--disabled',
+    className,
+  ].filter(Boolean).join(' ')
 
-    const parseQuery = (queries: string[]): ParsedQuery => {
-      const andQueries: string[] = [];
-      const orQueries: string[] = [];
-      let currentOperator = 'OR';
+  const clearable = !disabled && (queries.length > 0 || value.length > 0)
 
-      queries.forEach((q) => {
-        if (isOperator(q)) {
-          currentOperator = q;
-        } else {
-          if (currentOperator === 'AND') {
-            andQueries.push(q);
-          } else {
-            orQueries.push(q);
-          }
-        }
-      });
+  const updateValue = (next: string) => {
+    setInternalValue(next)
+    onChange?.(next)
+  }
 
-      return { and: andQueries, or: orQueries };
-    };
+  const commit = (next: SearchQuery[]) => {
+    setInternalQueries(next)
+    onQueriesChange?.(next)
+    onSearch?.(toSearchTerms(next))
+  }
 
-    const classes = [
-      'ep-multi-search',
-      icon && 'ep-multi-search--has-icon',
-      disabled && 'ep-multi-search--disabled',
-      className,
-    ]
-      .filter(Boolean)
-      .join(' ');
+  const focusInput = () => {
+    inputRef.current?.focus()
+  }
 
-    const clearable = query.length > 0 || value.length > 0;
+  const handleEnter = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter that confirms an IME composition is not a submit.
+    if (event.nativeEvent.isComposing) return
 
-    const iconStyles: CSSProperties = {
-      flex: `0 0 ${height}`,
-      height,
-    };
+    const { operator, text, typedOperator } = parseSearchInput(value, queries.length > 0)
 
-    const inputStyles: CSSProperties = {
-      width,
-      height,
-      borderRadius,
-      backgroundColor,
-      color,
-    };
+    if (text) {
+      event.preventDefault()
+      updateValue('')
+      commit([...queries, { operator, text }])
+    } else if (typedOperator) {
+      // An operator alone waits in the input for its term.
+      event.preventDefault()
+      updateValue(`${operator} `)
+    }
+  }
 
-    const placeholderValue =
-      value === '' && query.length === 0 ? placeholder : '+ Add to your search';
+  const handleBackspace = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Holding the key to erase text must not run on into the pills.
+    if (event.repeat || value !== '' || !queries.length) return
+    commit(queries.slice(0, -1))
+  }
 
-    const handleQueryClose = (index: number) => {
-      const newQuery = [...query];
-      newQuery.splice(index, 1);
-      setQuery(newQuery);
-      onQueryClose?.(parseQuery(newQuery));
-    };
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      handleEnter(event)
+    } else if (event.key === 'Backspace') {
+      handleBackspace(event)
+    } else if (event.key === 'Escape') {
+      event.currentTarget.blur()
+      onEsc?.()
+    }
+  }
 
-    const handleInput = (e: ChangeEvent<HTMLInputElement>) => {
-      const newValue = e.target.value;
-      setValue(newValue);
-      onInput?.(newValue);
-    };
+  const handleRemove = (index: number) => {
+    commit(queries.filter((_, i) => i !== index))
+    // The button that had focus is about to go.
+    focusInput()
+  }
 
-    const handleEsc = () => {
-      inputRef.current?.blur();
-      onEsc?.(parseQuery(query));
-    };
+  const handleToggleOperator = (index: number) => {
+    commit(queries.map((query, i) => {
+      return i === index
+        ? { ...query, operator: query.operator === 'AND' ? 'OR' : 'AND' }
+        : query
+    }))
+  }
 
-    const handleFocus = () => {
-      onFocus?.(parseQuery(query));
-    };
+  const handleClear = () => {
+    updateValue('')
+    if (queries.length) commit([])
+    focusInput()
+  }
 
-    const handleBlur = () => {
-      onBlur?.(parseQuery(query));
-    };
+  const handleFieldClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) focusInput()
+  }
 
-    const handleEnter = (_e: KeyboardEvent<HTMLInputElement>) => {
-      const trimmedValue = value.trim();
-      if (!trimmedValue) return;
-
-      const lastQueryItem = query[query.length - 1];
-
-      if (isOperator(trimmedValue)) {
-        // Prevent consecutive operators
-        if (!query.length || isOperator(lastQueryItem)) return;
-      }
-
-      const newQuery = [...query, trimmedValue];
-      setQuery(newQuery);
-      onEnter?.(parseQuery(newQuery));
-      setValue('');
-    };
-
-    const handleDelete = (_e: KeyboardEvent<HTMLInputElement>) => {
-      if (value === '') {
-        const newQuery = [...query];
-        newQuery.pop();
-        setQuery(newQuery);
-        onDelete?.(parseQuery(newQuery));
-      }
-    };
-
-    const handleClear = () => {
-      setQuery([]);
-      setValue('');
-      inputRef.current?.focus();
-      onClear?.(parseQuery([]));
-    };
-
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-      switch (e.key) {
-        case 'Enter':
-          e.preventDefault();
-          handleEnter(e);
-          break;
-        case 'Backspace':
-        case 'Delete':
-          handleDelete(e);
-          break;
-        case 'Escape':
-          e.preventDefault();
-          handleEsc();
-          break;
-      }
-    };
-
-    return (
-      <div ref={ref} className={classes} style={inputStyles} {...props}>
-        {icon && (
-          <div className="ep-multi-search__icon" style={iconStyles}>
-            <Search01 />
-          </div>
-        )}
-        <div className="queries">
-          {query.map((item, index) => (
-            <div
-              key={index}
-              className={`query ${isOperator(item) ? 'query--operator' : ''}`}
-              onClick={() => handleQueryClose(index)}
-            >
-              <span className="query__text font-size--small">{item}</span>
-              <Cancel01 />
-            </div>
-          ))}
+  return (
+    <div ref={ref} className={classes} {...rest}>
+      {!hideIcon && (
+        <div className="ep-multi-search__icon" onClick={focusInput}>
+          {iconLeft ?? <Search01 />}
         </div>
+      )}
+      <div className="ep-multi-search__field" onClick={handleFieldClick}>
+        {queries.map((query, index) => (
+          <Fragment key={index}>
+            {index > 0 && (
+              <button
+                type="button"
+                className="ep-multi-search__operator"
+                aria-label={`${query.operator}, switch to ${query.operator === 'AND' ? 'OR' : 'AND'}`}
+                disabled={disabled}
+                onClick={() => handleToggleOperator(index)}
+              >
+                {query.operator}
+              </button>
+            )}
+            <button
+              type="button"
+              className="ep-multi-search__query"
+              aria-label={`${query.text}, remove`}
+              disabled={disabled}
+              onClick={() => handleRemove(index)}
+            >
+              <span className="ep-multi-search__query-text">{query.text}</span>
+              <Cancel01 aria-hidden="true" />
+            </button>
+          </Fragment>
+        ))}
         <input
           ref={inputRef}
+          className="ep-multi-search__input"
           type="text"
           data-focus-ring="none"
-          value={value}
-          placeholder={placeholderValue}
-          disabled={disabled}
+          aria-label={label}
           autoFocus={autofocus}
-          onChange={handleInput}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+          disabled={disabled}
+          placeholder={queries.length ? addPlaceholder : placeholder}
+          value={value}
+          onBlur={() => onBlur?.()}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => updateValue(event.target.value)}
+          onFocus={() => onFocus?.()}
           onKeyDown={handleKeyDown}
         />
-        {clearable && (
-          <div
-            className="ep-multi-search__clear"
-            style={iconStyles}
-            onClick={handleClear}
-          >
-            <Cancel01 />
-          </div>
-        )}
       </div>
-    );
-  }
-);
+      {clearable && (
+        <button
+          type="button"
+          className="ep-multi-search__clear"
+          aria-label="Clear search"
+          onClick={handleClear}
+        >
+          <Cancel01 aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  )
+})
 
-EpMultiSearch.displayName = 'EpMultiSearch';
+EpMultiSearch.displayName = 'EpMultiSearch'

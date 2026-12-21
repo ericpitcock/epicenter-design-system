@@ -1,189 +1,197 @@
 <script setup lang="ts">
   import Cancel01 from '@ericpitcock/epicenter-icons-vue/Cancel01'
   import Search01 from '@ericpitcock/epicenter-icons-vue/Search01'
-  import { computed, ref, useTemplateRef } from 'vue'
+  import { computed, useTemplateRef } from 'vue'
 
-  interface ParsedQuery {
-    and: string[]
-    or: string[]
-  }
+  import { parseSearchInput, type SearchQuery, type SearchTerms, toSearchTerms } from '../../utils/search-terms'
 
   interface Props {
+    /** Placeholder shown once there is at least one term. */
+    addPlaceholder?: string
+    /** Focuses the input on mount. */
     autofocus?: boolean
-    backgroundColor?: string
-    borderRadius?: string
-    color?: string
+    /** Disables the input, the pills, and the clear button. */
     disabled?: boolean
-    height?: string
-    icon?: Record<string, unknown>
+    /** Hides the leading search icon. */
+    hideIcon?: boolean
+    /** Accessible name of the input. */
+    label?: string
+    /** Placeholder shown while there are no terms. */
     placeholder?: string
-    width?: string
+    /** The size variant, matching EpInput. */
+    size?: 'default' | 'large' | 'xlarge'
   }
 
   const {
-    backgroundColor = 'var(--interface-foreground)',
-    borderRadius = 'var(--border-radius--default)',
-    color = 'var(--text-color)',
+    addPlaceholder = 'Add to your search',
+    autofocus = false,
     disabled = false,
-    height = '5rem',
-    icon = {},
+    hideIcon = false,
+    label = 'Search',
     placeholder = '',
-    width = '100%',
+    size = 'default',
   } = defineProps<Props>()
 
   const emit = defineEmits<{
-    input: [value: string]
-    focus: [query: ParsedQuery]
-    esc: [query: ParsedQuery]
-    blur: [query: ParsedQuery]
-    enter: [query: ParsedQuery]
-    clear: [query: ParsedQuery]
-    'query-close': [query: ParsedQuery]
-    delete: [query: ParsedQuery]
+    /** The terms or an operator changed. Carries AND groups, joined by OR. */
+    search: [terms: SearchTerms]
+    /** Escape was pressed in the input. */
+    esc: []
+    /** The input gained focus. */
+    focus: []
+    /** The input lost focus. */
+    blur: []
   }>()
+
+  /** The text being typed, before it becomes a term. */
+  const modelValue = defineModel<string>({ default: '' })
+  /** The committed terms, in order. */
+  const queries = defineModel<SearchQuery[]>('queries', { default: () => [] })
 
   defineOptions({ name: 'EpMultiSearch' })
 
   const input = useTemplateRef<HTMLInputElement>('input')
-  const value = ref('')
-  const query = ref<string[]>([])
 
   const classes = computed(() => ({
-    'ep-multi-search--has-icon': icon,
+    [`ep-multi-search--${size}`]: size !== 'default',
     'ep-multi-search--disabled': disabled,
   }))
 
-  const clearable = computed(() => query.value.length > 0 || value.value.length > 0)
-
-  const rootStyle = computed(() => ({
-    '--ep-multi-search-width': width,
-    '--ep-multi-search-height': height,
-    '--ep-multi-search-border-radius': borderRadius,
-    '--ep-multi-search-bg-color': backgroundColor,
-    '--ep-multi-search-text-color': color,
-  }))
-
-  const placeholderValue = computed(() => {
-    return value.value === '' && query.value.length === 0 ? placeholder : '+ Add to your search'
+  const clearable = computed(() => {
+    return !disabled && (queries.value.length > 0 || modelValue.value.length > 0)
   })
 
-  const isOperator = (term: string): boolean => term === 'AND' || term === 'OR'
+  const computedPlaceholder = computed(() => {
+    return queries.value.length ? addPlaceholder : placeholder
+  })
 
-  const onQueryClose = (item: string, index: number): void => {
-    query.value.splice(index, 1)
-    emit('query-close', parseQuery(query.value))
+  const commit = (next: SearchQuery[]): void => {
+    queries.value = next
+    emit('search', toSearchTerms(next))
   }
 
-  const onInput = (event: Event): void => {
-    emit('input', (event.target as HTMLInputElement).value)
+  const focusInput = (): void => {
+    input.value?.focus()
+  }
+
+  const onEnter = (event: KeyboardEvent): void => {
+    // Enter that confirms an IME composition is not a submit.
+    if (event.isComposing) return
+
+    const { operator, text, typedOperator } = parseSearchInput(modelValue.value, queries.value.length > 0)
+
+    if (text) {
+      event.preventDefault()
+      modelValue.value = ''
+      commit([...queries.value, { operator, text }])
+    } else if (typedOperator) {
+      // An operator alone waits in the input for its term.
+      event.preventDefault()
+      modelValue.value = `${operator} `
+    }
+  }
+
+  const onBackspace = (event: KeyboardEvent): void => {
+    // Holding the key to erase text must not run on into the pills.
+    if (event.repeat || modelValue.value !== '' || !queries.value.length) return
+    commit(queries.value.slice(0, -1))
   }
 
   const onEsc = (): void => {
     input.value?.blur()
-    emit('esc', parseQuery(query.value))
+    emit('esc')
   }
 
-  const onFocus = (): void => {
-    emit('focus', parseQuery(query.value))
+  const onRemove = (index: number): void => {
+    commit(queries.value.filter((_, i) => i !== index))
+    // The button that had focus is gone.
+    focusInput()
   }
 
-  const onBlur = (): void => {
-    emit('blur', parseQuery(query.value))
-  }
-
-  const onEnter = (): void => {
-    const trimmedValue = value.value.trim()
-    if (!trimmedValue) return
-
-    const lastQueryItem = query.value[query.value.length - 1]
-
-    if (isOperator(trimmedValue)) {
-      if (!query.value.length || isOperator(lastQueryItem)) return
-    }
-
-    query.value.push(trimmedValue)
-    emit('enter', parseQuery(query.value))
-    value.value = ''
-  }
-
-  const onDelete = (): void => {
-    if (value.value === '') {
-      query.value.pop()
-      emit('delete', parseQuery(query.value))
-    }
+  const onToggleOperator = (index: number): void => {
+    commit(queries.value.map((query, i) => {
+      return i === index
+        ? { ...query, operator: query.operator === 'AND' ? 'OR' : 'AND' }
+        : query
+    }))
   }
 
   const onClear = (): void => {
-    query.value = []
-    value.value = ''
-    input.value?.focus()
-    emit('clear', parseQuery(query.value))
+    const hadQueries = queries.value.length > 0
+    modelValue.value = ''
+    if (hadQueries) commit([])
+    focusInput()
   }
 
-  const parseQuery = (queries: string[]): ParsedQuery => {
-    const andQueries: string[] = []
-    const orQueries: string[] = []
-    let currentOperator = 'OR'
-
-    queries.forEach(q => {
-      if (isOperator(q)) {
-        currentOperator = q
-      } else {
-        if (currentOperator === 'AND') {
-          andQueries.push(q)
-        } else {
-          orQueries.push(q)
-        }
-      }
-    })
-
-    return { and: andQueries, or: orQueries }
-  }
+  defineExpose({ focus: focusInput })
 </script>
 
 <template>
-  <div
-    :class="['ep-multi-search', classes]"
-    :style="rootStyle"
-  >
+  <div :class="['ep-multi-search', classes]">
     <div
-      v-if="icon"
+      v-if="!hideIcon"
       class="ep-multi-search__icon"
+      @click="focusInput"
     >
-      <Search01 />
+      <!-- @slot Replaces the leading search icon -->
+      <slot name="icon-left">
+        <search01 />
+      </slot>
     </div>
-    <div class="queries">
-      <div
-        v-for="(item, index) in query"
-        :key="index"
-        :class="['query', { 'query--operator': isOperator(item) }]"
-        @click="onQueryClose(item, index)"
-      >
-        <span class="query__text font-size--small">{{ item }}</span>
-        <Cancel01 />
-      </div>
-    </div>
-    <input
-      ref="input"
-      v-model="value"
-      type="text"
-      data-focus-ring="none"
-      :placeholder="placeholderValue"
-      :disabled="disabled"
-      @input="onInput"
-      @focus="onFocus"
-      @blur="onBlur"
-      @keydown.enter="onEnter"
-      @keydown.delete="onDelete"
-      @keydown.esc="onEsc"
-    >
     <div
+      class="ep-multi-search__field"
+      @click.self="focusInput"
+    >
+      <template
+        v-for="(query, index) in queries"
+        :key="index"
+      >
+        <button
+          v-if="index > 0"
+          type="button"
+          class="ep-multi-search__operator"
+          :aria-label="`${query.operator}, switch to ${query.operator === 'AND' ? 'OR' : 'AND'}`"
+          :disabled="disabled"
+          @click="onToggleOperator(index)"
+        >
+          {{ query.operator }}
+        </button>
+        <button
+          type="button"
+          class="ep-multi-search__query"
+          :aria-label="`${query.text}, remove`"
+          :disabled="disabled"
+          @click="onRemove(index)"
+        >
+          <span class="ep-multi-search__query-text">{{ query.text }}</span>
+          <cancel01 aria-hidden="true" />
+        </button>
+      </template>
+      <input
+        ref="input"
+        v-model="modelValue"
+        class="ep-multi-search__input"
+        type="text"
+        data-focus-ring="none"
+        :aria-label="label"
+        :autofocus="autofocus"
+        :disabled="disabled"
+        :placeholder="computedPlaceholder"
+        @blur="emit('blur')"
+        @focus="emit('focus')"
+        @keydown.backspace="onBackspace"
+        @keydown.enter="onEnter"
+        @keydown.esc="onEsc"
+      >
+    </div>
+    <button
       v-if="clearable"
+      type="button"
       class="ep-multi-search__clear"
+      aria-label="Clear search"
       @click="onClear"
     >
-      <Cancel01 />
-    </div>
+      <cancel01 aria-hidden="true" />
+    </button>
   </div>
 </template>
-

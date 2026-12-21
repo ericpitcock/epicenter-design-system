@@ -19,12 +19,6 @@ export interface TableColumn {
 /** A single row of table data, keyed by column key */
 export type TableRow = Record<string, unknown>
 
-/** Parsed search query with AND/OR logic */
-export interface SearchTerms {
-  and: string[]
-  or: string[]
-}
-
 /** A checkbox filter item for column or data filtering */
 export interface CheckboxFilter {
   checked: boolean

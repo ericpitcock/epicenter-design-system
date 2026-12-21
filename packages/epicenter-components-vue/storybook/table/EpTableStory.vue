@@ -121,16 +121,12 @@
     <ep-flex class="flex-col main-content">
       <ep-flex
         class="flex-row gap-10"
-        style="height: 50px;"
+        style="min-height: 50px;"
       >
         <ep-multi-search
-          height="3.8rem"
+          size="large"
           placeholder="Search"
-          :icon="{ name: 'search', styles: { '--ep-icon-width': '24px' } }"
-          @enter="onSearchUpdateLocal($event)"
-          @delete="onSearchUpdateLocal($event)"
-          @clear="onSearchUpdateLocal($event)"
-          @query-close="onSearchUpdateLocal($event)"
+          @search="onSearchUpdateLocal"
         />
         <ep-dropdown align-right>
           <template #trigger="{ attrs, on }">

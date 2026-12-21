@@ -1,6 +1,7 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 
-import type { SearchTerms, TableColumn, TableRow } from '../../types'
+import type { TableColumn, TableRow } from '../../types'
+import { matchesSearchTerms, type SearchTerms } from '../../utils/search-terms'
 
 /** Return type of the useSearch composable */
 export interface UseSearchReturn {
@@ -8,7 +9,7 @@ export interface UseSearchReturn {
   onSearchUpdate: (terms: SearchTerms | null) => void
   /** Filtered data matching the current search terms */
   searchedData: ComputedRef<TableRow[]>
-  /** Current AND/OR search terms */
+  /** Current search terms: AND groups, joined by OR */
   searchTerms: Ref<SearchTerms>
 }
 
@@ -23,12 +24,10 @@ export const useSearch = (
   data: Ref<TableRow[]>,
   columns?: Ref<TableColumn[]>
 ): UseSearchReturn => {
-  const searchTerms = ref<SearchTerms>({ and: [], or: [] })
+  const searchTerms = ref<SearchTerms>([])
 
   const searchedData = computed(() => {
-    const { and, or } = searchTerms.value
-
-    if (!and.length && !or.length) {
+    if (!searchTerms.value.length) {
       return data.value
     }
 
@@ -44,19 +43,12 @@ export const useSearch = (
         }
       }
 
-      const rowString = JSON.stringify(searchableRow).toLowerCase()
-
-      const matchesAllAnd = and.length === 0 || and.every(term => rowString.includes(term.toLowerCase()))
-      const matchesAnyOr = or.length === 0 || or.some(term => rowString.includes(term.toLowerCase()))
-
-      if (!and.length && or.length) return matchesAnyOr
-
-      return matchesAllAnd && matchesAnyOr
+      return matchesSearchTerms(JSON.stringify(searchableRow), searchTerms.value)
     })
   })
 
   const onSearchUpdate = (terms: SearchTerms | null): void => {
-    searchTerms.value = terms || { and: [], or: [] }
+    searchTerms.value = terms ?? []
   }
 
   return { searchedData, searchTerms, onSearchUpdate }

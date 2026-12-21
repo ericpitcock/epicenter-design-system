@@ -172,8 +172,23 @@ These were broken, not merely renamed — check whether you have workarounds for
 - **Vue SFCs no longer ship scoped styles.** If you were overriding component internals
   with `:deep()`, those selectors still work but are no longer necessary — the styles
   are global and property-driven now.
-- **`EpMultiSearch` props emit custom properties**, not plain inline styles. The
-  `borderColor`, `borderStyle` and `borderWidth` props were never consumed and are gone.
+- **`EpMultiSearch` is rebuilt**, in Vue and React alike.
+  - The styling props (`width`, `height`, `color`, `backgroundColor` and the border
+    props) are gone. Use `size` (`default`, `large`, `xlarge`) and the
+    `--ep-multi-search-*` properties. `--ep-multi-search-height` is now
+    `--ep-multi-search-min-height`, because the control grows as its pills wrap.
+  - `icon` is gone. The search icon shows by default: replace it with the `icon-left`
+    slot (React: `iconLeft`), or remove it with `hideIcon`.
+  - One event, `search` (React: `onSearch`), replaces `enter`, `delete`, `clear` and
+    `query-close`. `esc`, `focus` and `blur` no longer carry the query, and `input` is
+    now `v-model` (React: `value` and `onChange`).
+  - `search` carries groups of terms instead of `{ and, or }`, which could not express
+    `a AND b OR c`. That is now `[['a', 'b'], ['c']]`: a match needs every term in at
+    least one group. `useSearch` takes the new shape.
+  - The terms can be set from outside with `v-model:queries` (React: `queries` and
+    `onQueriesChange`).
+  - `.queries`, `.query` and `.query--operator` are now `.ep-multi-search__field`,
+    `.ep-multi-search__query` and `.ep-multi-search__operator`.
 - **`prefers-reduced-motion` is honoured globally.** Transitions and animations collapse
   to near-zero for users who ask for it.
 - **`EpDropdown` uses the Popover API + CSS anchor positioning.** The panel renders in

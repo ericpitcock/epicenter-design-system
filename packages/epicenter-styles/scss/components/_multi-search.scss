@@ -1,10 +1,14 @@
 @use '../mixins/mixins' as *;
 
 .ep-multi-search {
-  // Box
+  // Box. The height is a minimum: the control grows as its pills wrap.
   --ep-multi-search-width: 100%;
-  --ep-multi-search-height: 5rem;
-  --ep-multi-search-padding-inline: var(--space--3);
+  --ep-multi-search-min-height: var(--control-height--default);
+  // Centers one row of pills in the minimum height, so the first row keeps its
+  // place beside the icon when more rows follow.
+  --ep-multi-search-padding-block: calc(var(--ep-multi-search-min-height) / 2 - var(--ep-multi-search-border-width) - var(--ep-multi-search-query-height) / 2);
+  --ep-multi-search-padding-inline: var(--control-padding-inline--default);
+  --ep-multi-search-gap: var(--space--1);
 
   // Surface
   --ep-multi-search-bg-color: var(--interface-foreground);
@@ -17,124 +21,188 @@
   --ep-multi-search-disabled-border-color: var(--border-color--disabled);
 
   // Text
-  --ep-multi-search-text-color: var(--text-color);
+  --ep-multi-search-font-size: var(--font-size--default);
+  --ep-multi-search-text-color: var(--text-color--loud);
   --ep-multi-search-caret-color: var(--primary-color);
+  --ep-multi-search-placeholder-text-color: var(--text-color--subtle);
   --ep-multi-search-disabled-text-color: var(--text-color--disabled);
-  --ep-multi-search-placeholder-disabled-opacity: 0.3;
 
-  // The pills representing committed queries.
-  --ep-multi-search-query-gap: 0.3rem;
-  --ep-multi-search-query-padding: 0 0.6rem 0 1rem;
+  // The field wraps to a new row before the input gets narrower than this.
+  --ep-multi-search-input-min-width: 14rem;
+
+  // The leading icon and the clear button
+  --ep-multi-search-icon-width: var(--control-icon-width--default);
+  --ep-multi-search-icon-text-color: var(--text-color);
+  --ep-multi-search-clear-text-color: var(--text-color);
+  --ep-multi-search-clear-hover-text-color: var(--text-color--loud);
+
+  // Pills: one per term, with an operator between each pair
+  --ep-multi-search-query-height: 2rem;
+  --ep-multi-search-query-gap: 0.5rem;
+  --ep-multi-search-query-padding-inline: var(--space--2);
   --ep-multi-search-query-border-radius: var(--border-radius--default);
+  --ep-multi-search-query-font-size: var(--font-size--small);
   --ep-multi-search-query-bg-color: var(--primary-color);
   --ep-multi-search-query-text-color: var(--primary-color--contrast);
   --ep-multi-search-query-hover-bg-color: var(--primary-color--600);
-  --ep-multi-search-query-line-height: 2rem;
+  --ep-multi-search-query-icon-size: 1em;
+  // In the icon's own viewBox units, so it scales with the icon.
+  // stylelint-disable-next-line unit-disallowed-list
+  --ep-multi-search-query-icon-stroke-width: 3px;
+  --ep-multi-search-query-disabled-opacity: 0.5;
   --ep-multi-search-operator-bg-color: var(--amber-300);
   --ep-multi-search-operator-text-color: hsl(var(--gray-500));
-  --ep-multi-search-queries-padding-inline-end: 0.6rem;
+  --ep-multi-search-operator-hover-bg-color: var(--amber-400);
 
   display: flex;
-  overflow: hidden;
   width: var(--ep-multi-search-width);
-  height: var(--ep-multi-search-height);
-  flex-flow: row nowrap;
-  align-items: center;
+  min-height: var(--ep-multi-search-min-height);
+  align-items: flex-start;
   border-width: var(--ep-multi-search-border-width);
   border-style: var(--ep-multi-search-border-style);
   border-color: var(--ep-multi-search-border-color);
   border-radius: var(--ep-multi-search-border-radius);
   background: var(--ep-multi-search-bg-color);
   color: var(--ep-multi-search-text-color);
+  font-size: var(--ep-multi-search-font-size);
 
-  &:focus-within {
+  // Only the input's focus rings the whole control. The buttons inside draw
+  // their own ring, so the two never stack.
+  &:has(.ep-multi-search__input:focus-visible) {
     outline: var(--focus-outline);
     outline-offset: var(--focus-outline-offset);
   }
 
-  .queries {
-    display: flex;
-    flex-flow: row wrap;
-    align-items: center;
-    gap: var(--ep-multi-search-query-gap);
-    padding-inline-end: var(--ep-multi-search-queries-padding-inline-end);
-
-    .query {
-      display: flex;
-      height: 100%;
-      flex-flow: row nowrap;
-      align-items: center;
-      padding: var(--ep-multi-search-query-padding);
-      border-radius: var(--ep-multi-search-query-border-radius);
-      background-color: var(--ep-multi-search-query-bg-color);
-      color: var(--ep-multi-search-query-text-color);
-      gap: var(--ep-multi-search-query-gap);
-
-      @include hover {
-        &:hover {
-          background-color: var(--ep-multi-search-query-hover-bg-color);
-          cursor: pointer;
-        }
-      }
-
-      .query__text {
-        line-height: var(--ep-multi-search-query-line-height);
-      }
-
-      .query__close {
-        cursor: pointer;
-      }
-    }
-
-    // Operator pills (AND / OR) read differently from term pills.
-    .query--operator {
-      background-color: var(--ep-multi-search-operator-bg-color);
-      color: var(--ep-multi-search-operator-text-color);
-    }
+  &--large {
+    --ep-multi-search-min-height: var(--control-height--large);
+    --ep-multi-search-padding-inline: var(--control-padding-inline--large);
+    --ep-multi-search-icon-width: var(--control-icon-width--large);
   }
 
-  input {
-    height: 100%;
-    flex: 1;
-    background: none;
-    caret-color: var(--ep-multi-search-caret-color);
-    color: inherit;
-    padding-inline: var(--ep-multi-search-padding-inline);
-
-    &::placeholder {
-      color: var(--ep-multi-search-text-color);
-    }
-
-    // The wrapper owns the focus ring, so the input opts out of the global one
-    // with data-focus-ring="none" (see utilities/_accessibility.scss).
-    &:focus-visible::placeholder {
-      color: transparent;
-    }
+  &--xlarge {
+    --ep-multi-search-min-height: var(--control-height--xlarge);
+    --ep-multi-search-padding-inline: var(--control-padding-inline--xlarge);
+    --ep-multi-search-icon-width: var(--control-icon-width--xlarge);
   }
 
-  &--has-icon input {
-    padding-inline-start: 0;
-  }
-
-  &--disabled {
-    border-color: var(--ep-multi-search-disabled-border-color);
-    color: var(--ep-multi-search-disabled-text-color);
-
-    input::placeholder {
-      opacity: var(--ep-multi-search-placeholder-disabled-opacity);
-    }
-  }
-
+  // As tall as a one-row control, so both stay on the first row as it grows.
   &__icon,
   &__clear {
     display: flex;
-    height: 100%;
-    flex: 0 0 var(--ep-multi-search-height);
+    width: var(--ep-multi-search-icon-width);
+    height: calc(var(--ep-multi-search-min-height) - 2 * var(--ep-multi-search-border-width));
+    flex: none;
     align-items: center;
     justify-content: center;
   }
 
+  &__icon {
+    color: var(--ep-multi-search-icon-text-color);
+  }
+
   &__clear {
+    border-radius: var(--ep-multi-search-border-radius);
+    color: var(--ep-multi-search-clear-text-color);
     cursor: pointer;
+
+    @include hover {
+      color: var(--ep-multi-search-clear-hover-text-color);
+    }
+  }
+
+  &__field {
+    display: flex;
+    min-width: 0;
+    min-height: calc(var(--ep-multi-search-min-height) - 2 * var(--ep-multi-search-border-width));
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    cursor: text;
+    gap: var(--ep-multi-search-gap);
+    padding-block: var(--ep-multi-search-padding-block);
+    padding-inline: var(--ep-multi-search-padding-inline);
+  }
+
+  &__icon + &__field {
+    padding-inline-start: 0;
+  }
+
+  &__query,
+  &__operator {
+    display: inline-flex;
+    max-width: 100%;
+    height: var(--ep-multi-search-query-height);
+    align-items: center;
+    border-radius: var(--ep-multi-search-query-border-radius);
+    cursor: pointer;
+    font-size: var(--ep-multi-search-query-font-size);
+    gap: var(--ep-multi-search-query-gap);
+    padding-inline: var(--ep-multi-search-query-padding-inline);
+
+    &:disabled {
+      cursor: default;
+      opacity: var(--ep-multi-search-query-disabled-opacity);
+      pointer-events: none;
+    }
+  }
+
+  &__query {
+    // --ep-icon-size is declared by the icon's own unlayered rule, which beats
+    // this one; width and height are the properties it reads from outside.
+    --ep-icon-width: var(--ep-multi-search-query-icon-size);
+    --ep-icon-height: var(--ep-multi-search-query-icon-size);
+    --ep-icon-stroke-width: var(--ep-multi-search-query-icon-stroke-width);
+
+    background: var(--ep-multi-search-query-bg-color);
+    color: var(--ep-multi-search-query-text-color);
+
+    @include hover {
+      background: var(--ep-multi-search-query-hover-bg-color);
+    }
+
+    .ep-icon {
+      flex: none;
+    }
+  }
+
+  &__query-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__operator {
+    background: var(--ep-multi-search-operator-bg-color);
+    color: var(--ep-multi-search-operator-text-color);
+
+    @include hover {
+      background: var(--ep-multi-search-operator-hover-bg-color);
+    }
+  }
+
+  // The wrapper owns the focus ring, so the input opts out of the global one
+  // with data-focus-ring="none" (see utilities/_accessibility.scss).
+  &__input {
+    min-width: 0;
+    height: var(--ep-multi-search-query-height);
+    // A basis rather than a min-width, so it still fits a narrower container.
+    flex: 1 1 var(--ep-multi-search-input-min-width);
+    caret-color: var(--ep-multi-search-caret-color);
+
+    &::placeholder {
+      color: var(--ep-multi-search-placeholder-text-color);
+    }
+  }
+
+  &--disabled {
+    --ep-multi-search-border-color: var(--ep-multi-search-disabled-border-color);
+    --ep-multi-search-text-color: var(--ep-multi-search-disabled-text-color);
+    --ep-multi-search-icon-text-color: var(--ep-multi-search-disabled-text-color);
+    --ep-multi-search-placeholder-text-color: var(--ep-multi-search-disabled-text-color);
+
+    .ep-multi-search__field {
+      cursor: default;
+    }
   }
 }
