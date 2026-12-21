@@ -121,7 +121,7 @@
     <ep-flex class="flex-col main-content">
       <ep-flex
         class="flex-row gap-10"
-        style="min-height: 50px;"
+        style="margin-bottom: 1.2rem;"
       >
         <ep-multi-search
           size="large"
