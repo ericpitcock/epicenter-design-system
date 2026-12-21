@@ -1,6 +1,6 @@
 {
   "name": "@ericpitcock/epicenter-icons-react",
-  "version": "2.0.0-beta.32",
+  "version": "2.0.0-beta.33",
   "description": "Epicenter Icons for React (generated from your licensed @hugeicons-pro/core-stroke-standard)",
   "type": "module",
   "sideEffects": false,
