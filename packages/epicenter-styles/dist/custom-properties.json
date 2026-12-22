@@ -5736,7 +5736,7 @@
         },
         {
           "name": "--ep-container-framed-offset",
-          "default": "0",
+          "default": "0rem",
           "group": "layout",
           "part": "framed",
           "state": null,

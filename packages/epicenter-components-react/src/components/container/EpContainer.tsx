@@ -20,6 +20,9 @@ export const EpContainer = forwardRef<HTMLDivElement, EpContainerProps>(({
   footer,
   className = ''
 }, ref) => {
+  // Framed mode is a class, not a prop
+  const isFramed = className.split(/\s+/).includes('ep-container--framed');
+
   return (
     <div ref={ref} className={`ep-container${className ? ` ${className}` : ''}`}>
       {header && (
@@ -27,7 +30,12 @@ export const EpContainer = forwardRef<HTMLDivElement, EpContainerProps>(({
           {header}
         </div>
       )}
-      <div className="ep-container__content">
+      {/* EpScrollArea's class, not the component, so toggling framed keeps the
+          children mounted */}
+      <div
+        className={`ep-container__content${isFramed ? ' ep-scroll-area' : ''}`}
+        tabIndex={isFramed ? 0 : undefined}
+      >
         {children}
       </div>
       {footer && (

@@ -33,6 +33,13 @@ summary,
   outline: none;
 }
 
+// A framed container clips at its edge, and its content fills it, so the ring
+// is drawn inside. Setting --focus-outline-offset on the content instead would
+// inset the ring of everything in it. It lives here for the same reason as above.
+.ep-container--framed > .ep-container__content:focus-visible {
+  outline-offset: calc(var(--focus-outline-width) * -1);
+}
+
 details[open] > summary:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-outline-offset);

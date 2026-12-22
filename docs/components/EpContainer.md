@@ -6,13 +6,17 @@
 
 But seriously, I find myself creating the same component layouts often, so I created this component to help me out. It’s a container with header, body, and footer slots. The header and footer can stick while the body scrolls, or you can use it in a more static way. Use `EpHeader` and `EpFooter` components to define the header and footer content for maximum power.
 
-Use `calculateHeight: true` to dynamically assign a height to the container. This is useful when you want the container to exist solely within the viewport and also have a sticky header, which needs an explicit height value to work.
+Add the `ep-container--framed` class to fit the container in the viewport. The content scrolls while the header and footer stay in place. The scrolling comes from `EpScrollArea`, so there’s room after the last item, the content is a tab stop, and anchor links are never hidden behind the header. Set `--ep-container-framed-offset` to the space taken up outside the container, or `--ep-container-framed-height` if it shouldn’t be the full viewport.
+
+To change the scrolling, set `--ep-scroll-area-*` properties on `.ep-container__content`. For example, `--ep-scroll-area-spacer-height: 0` removes the space at the end.
+
+For a container that scrolls with the page, use `ep-container--sticky-header` on its own to keep the header in view.
 
 ## Usage
 ```vue
 <template>
   <ep-container
-    :sticky-header="true"
+    class="ep-container--framed"
   >
     <template #header>
       <ep-header padding="0">
@@ -119,7 +123,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-container-framed-offset` | `0` | — |
+| `--ep-container-framed-offset` | `0rem` | — |
 | `--ep-container-header-z-index` | `var(--z-index--sticky)` | — |
 | `--ep-container-overflow` | `visible` | — |
 | `--ep-container-z-index` | `var(--z-index--default)` | — |
@@ -128,11 +132,19 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
-  import { useTemplateRef } from 'vue'
+  import { normalizeClass, useAttrs, useTemplateRef } from 'vue'
 
   defineOptions({ name: 'EpContainer' })
 
   const epContainer = useTemplateRef<HTMLDivElement>('epContainer')
+
+  const attrs = useAttrs()
+
+  // Framed mode is a class, not a prop. Attrs aren't reactive, so this is
+  // called from the template, which re-renders when the class changes.
+  const isFramed = () => normalizeClass(attrs.class)
+    .split(/\s+/)
+    .includes('ep-container--framed')
 
   defineExpose({
     epContainer
@@ -151,7 +163,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <!-- @slot Header content of the container -->
       <slot name="header" />
     </div>
-    <div class="ep-container__content">
+    <!-- EpScrollArea's class, not the component, so toggling framed keeps the
+         slot content mounted -->
+    <div
+      class="ep-container__content"
+      :class="{ 'ep-scroll-area': isFramed() }"
+      :tabindex="isFramed() ? 0 : undefined"
+    >
       <!-- @slot Main content of the container -->
       <slot />
     </div>
@@ -197,7 +215,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // Only consumed by .ep-container--framed, but declared here so the property
   // exists whether or not that modifier is applied.
   --ep-container-framed-height: 100vh;
-  --ep-container-framed-offset: 0;
+  // The unit is required: calc() rejects a length minus a bare 0.
+  --ep-container-framed-offset: 0rem;
 
   position: relative;
   display: flex;
@@ -226,7 +245,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
     height: var(--ep-container-content-height);
     flex: 1 1 auto;
     padding: var(--ep-container-content-padding);
-    @include no-scrollbar;
+
+    // The framed content is an EpScrollArea, which decides its own scrollbar.
+    &:not(.ep-scroll-area) {
+      @include no-scrollbar;
+    }
   }
 
   &__footer {
@@ -246,9 +269,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
     }
   }
 
+  // Only the content scrolls. The header and footer sit outside the scroller,
+  // so they never cover an anchor target or a focused element, whatever their
+  // height, and the scroll padding can stay at 0.
   &--framed {
     --ep-container-height: calc(var(--ep-container-framed-height) - var(--ep-container-framed-offset));
-    --ep-container-overflow: auto;
+    --ep-container-overflow: clip;
+
+    .ep-container__content {
+      --ep-scroll-area-height: var(--ep-container-content-height);
+    }
   }
 }
+
 ```
