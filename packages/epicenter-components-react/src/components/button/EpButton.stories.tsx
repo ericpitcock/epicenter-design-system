@@ -288,35 +288,38 @@ const meta: Meta<ButtonStoryProps> = {
 export default meta;
 type Story = StoryObj<ButtonStoryProps>;
 
+const customStyles = (args: ButtonStoryProps) => ({
+  '--ep-button-bg-color': args.backgroundColor,
+  '--ep-button-border-color': args.borderColor,
+  '--ep-button-border-radius': args.borderRadius ? `${args.borderRadius}px` : undefined,
+  '--ep-button-text-color': args.textColor,
+  '--ep-button-hover-bg-color': args.hoverBackgroundColor,
+  '--ep-button-hover-border-color': args.hoverBorderColor,
+  '--ep-button-hover-text-color': args.hoverTextColor,
+  '--ep-button-active-bg-color': args.activeBackgroundColor,
+  '--ep-button-active-border-color': args.activeBorderColor,
+  '--ep-button-active-text-color': args.activeTextColor,
+  '--ep-button-disabled-bg-color': args.disabledBackgroundColor,
+  '--ep-button-disabled-border-color': args.disabledBorderColor,
+  '--ep-button-disabled-text-color': args.disabledTextColor,
+}) as CSSProperties;
+
+const variantMapping: Record<string, string> = {
+  Primary: 'ep-button-var--primary',
+  Secondary: 'ep-button-var--secondary',
+  Success: 'ep-button-var--success',
+  Warning: 'ep-button-var--warning',
+  Danger: 'ep-button-var--danger',
+  Outline: 'ep-button-var--outline',
+  Ghost: 'ep-button-var--ghost',
+};
+
+const variantClassFor = (classes?: string) =>
+  classes ? variantMapping[classes] || '' : '';
+
 const Template = (args: ButtonStoryProps) => {
-  const styles: CSSProperties = {
-    '--ep-button-bg-color': args.backgroundColor,
-    '--ep-button-border-color': args.borderColor,
-    '--ep-button-border-radius': args.borderRadius ? `${args.borderRadius}px` : undefined,
-    '--ep-button-text-color': args.textColor,
-    '--ep-button-hover-bg-color': args.hoverBackgroundColor,
-    '--ep-button-hover-border-color': args.hoverBorderColor,
-    '--ep-button-hover-text-color': args.hoverTextColor,
-    '--ep-button-active-bg-color': args.activeBackgroundColor,
-    '--ep-button-active-border-color': args.activeBorderColor,
-    '--ep-button-active-text-color': args.activeTextColor,
-    '--ep-button-disabled-bg-color': args.disabledBackgroundColor,
-    '--ep-button-disabled-border-color': args.disabledBorderColor,
-    '--ep-button-disabled-text-color': args.disabledTextColor,
-  } as CSSProperties;
-
-  // Apply variant class mapping
-  const variantMapping: Record<string, string> = {
-    Primary: 'ep-button-var--primary',
-    Secondary: 'ep-button-var--secondary',
-    Success: 'ep-button-var--success',
-    Warning: 'ep-button-var--warning',
-    Danger: 'ep-button-var--danger',
-    Outline: 'ep-button-var--outline',
-    Ghost: 'ep-button-var--ghost',
-  };
-
-  const variantClass = args.classes ? variantMapping[args.classes] || '' : '';
+  const styles = customStyles(args);
+  const variantClass = variantClassFor(args.classes);
 
   const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
   const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
@@ -561,13 +564,7 @@ export const AsToggle: StoryObj<ToggleStoryProps> = {
 
 // --- Split Button ---
 
-type SplitButtonStoryProps = {
-  disabled?: boolean;
-  size?: EpButtonProps['size'];
-  enabledIcons?: boolean;
-  iconLeftName?: string;
-  iconRightName?: string;
-};
+type SplitButtonStoryProps = Omit<ButtonStoryProps, 'label'>;
 
 const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
   const menuItems = [
@@ -578,13 +575,18 @@ const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
     { type: 'item' as const, label: 'v0.9' },
   ];
 
+  // Applied to the two halves only, so the menu's buttons keep their own styles.
+  const styles = customStyles(args);
+  const variantClass = variantClassFor(args.classes);
+
   const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
   const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
 
   return (
     <div className="ep-split-button">
       <EpButton
-        className="ep-button-var--primary"
+        className={variantClass}
+        style={styles}
         disabled={args.disabled}
         size={args.size}
         iconLeft={IconLeft ? <IconLeft /> : undefined}
@@ -599,7 +601,8 @@ const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
               {...props}
               disabled={args.disabled}
               size={args.size}
-              className="ep-button-var--primary"
+              className={variantClass}
+              style={styles}
               iconLeft={<ArrowDown01 />}
               ariaLabel="More versions"
             />
@@ -639,6 +642,7 @@ export const SplitButton: StoryObj<SplitButtonStoryProps> = {
   args: {
     disabled: false,
     size: 'large',
+    classes: 'Primary',
     enabledIcons: true,
     iconLeftName: 'Download05',
     iconRightName: 'None',
@@ -647,6 +651,11 @@ export const SplitButton: StoryObj<SplitButtonStoryProps> = {
     disabled: {
       name: 'Disabled',
       control: { type: 'boolean' },
+    },
+    // Options and control are inherited from the Button meta above.
+    classes: {
+      name: 'Style',
+      table: { category: 'Button Style' },
     },
     size: {
       name: 'Size',

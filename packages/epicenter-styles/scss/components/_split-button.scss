@@ -1,10 +1,27 @@
+@use '../mixins/mixins' as *;
+
 .ep-split-button {
   --ep-split-button-gap: var(--border-width--hairline);
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ep-split-button-gap);
+
+  // Variants with a visible border overlap by one border, so the seam is a
+  // single line rather than two borders with a gap between them.
+  &:has(
+    > .ep-button-var--secondary,
+    > .ep-button-var--outline,
+    > .ep-dropdown > .ep-button-var--secondary,
+    > .ep-dropdown > .ep-button-var--outline
+  ) {
+    --ep-split-button-gap: calc(var(--border-width--hairline) * -1);
+  }
+
+  // The gap is a margin because `gap` cannot be negative.
+  > :not(:first-child) {
+    margin-inline-start: var(--ep-split-button-gap);
+  }
 
   // Each half is a button or a dropdown's own trigger button — never the
   // buttons inside its menu. Corners square off by position, not by type, so
@@ -19,5 +36,20 @@
   > .ep-dropdown:not(:first-child) > .ep-button {
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
+  }
+
+  // Raised above the other half so its border, and a focus ring, is not painted
+  // over where the two overlap.
+  > .ep-button,
+  > .ep-dropdown > .ep-button {
+    @include hover {
+      position: relative;
+      z-index: var(--z-index--overlap);
+    }
+
+    &:focus-visible {
+      position: relative;
+      z-index: calc(var(--z-index--overlap) + 1);
+    }
   }
 }

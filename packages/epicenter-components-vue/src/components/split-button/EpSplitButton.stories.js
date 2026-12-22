@@ -1,8 +1,9 @@
 import { EpButton, EpDropdown, EpMenu, EpMenuItem } from '@ericpitcock/epicenter-components-vue'
 import ArrowDown01 from '@ericpitcock/epicenter-icons-vue/ArrowDown01'
+import { cssPropArgTypes, cssPropStyles } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
 import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
-import { toRef } from 'vue'
+import { computed, toRef } from 'vue'
 
 // import EpSplitButton from '@/components/split-button/EpSplitButton.vue'
 
@@ -78,6 +79,34 @@ export default {
     // 'dropdown-select': {
     //   table: { disable: true }
     // },
+    classes: {
+      name: 'Style',
+      options: [
+        'Primary',
+        'Secondary',
+        'Success',
+        'Warning',
+        'Danger',
+        'Outline',
+        'Ghost',
+        'Custom',
+      ],
+      mapping: {
+        Primary: { 'ep-button-var--primary': true },
+        Secondary: { 'ep-button-var--secondary': true },
+        Success: { 'ep-button-var--success': true },
+        Warning: { 'ep-button-var--warning': true },
+        Danger: { 'ep-button-var--danger': true },
+        Outline: { 'ep-button-var--outline': true },
+        Ghost: { 'ep-button-var--ghost': true },
+      },
+      control: {
+        type: 'radio',
+      },
+      table: {
+        category: 'Button Style'
+      }
+    },
     size: {
       name: 'Size',
       options: ['small', 'default', 'large', 'xlarge'],
@@ -124,7 +153,8 @@ export default {
       table: {
         category: 'Icons'
       }
-    }
+    },
+    ...cssPropArgTypes('button', { if: { arg: 'classes', eq: 'Custom' } }),
   }
 }
 
@@ -154,12 +184,18 @@ export const SplitButton = args => ({
       toRef(args, 'iconRight'),
     )
 
+    // Bound to the two halves only, so the menu's buttons keep their own styles.
+    const customStyles = computed(() =>
+      args.classes === 'Custom' ? cssPropStyles('button', args) : {}
+    )
+
     const onSelect = (item) => {
       console.log('clicked:', item.label)
     }
 
     return {
       args,
+      customStyles,
       iconLeftComponent,
       iconRightComponent,
       onSelect,
@@ -169,7 +205,8 @@ export const SplitButton = args => ({
   template: `
     <div class="ep-split-button">
       <ep-button
-        class="ep-button-var--primary"
+        :class="args.classes"
+        :style="customStyles"
         :disabled="args.disabled"
         :size="args.size"
       >
@@ -194,7 +231,8 @@ export const SplitButton = args => ({
             v-on="on"
             :disabled="args.disabled"
             :size="args.size"
-            class="ep-button-var--primary"
+            :class="args.classes"
+            :style="customStyles"
           >
             <template #icon-left>
               <ArrowDown01 />
@@ -226,6 +264,7 @@ export const SplitButton = args => ({
 SplitButton.args = {
   disabled: false,
   size: 'large',
+  classes: 'Primary',
   enabledIcons: true,
   iconLeft: 'Download05',
   iconRight: 'None'
