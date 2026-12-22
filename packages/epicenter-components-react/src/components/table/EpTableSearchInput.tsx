@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { autofillAttrs } from '../../utils/autofill'
+
 export interface EpTableSearchInputProps {
   /** Additional CSS classes */
   className?: string
@@ -29,6 +31,7 @@ export const EpTableSearchInput: React.FC<EpTableSearchInputProps> = ({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       className={className}
+      {...autofillAttrs()}
     />
   )
 }

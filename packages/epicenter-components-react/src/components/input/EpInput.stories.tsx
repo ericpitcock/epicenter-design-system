@@ -36,6 +36,10 @@ const meta: Meta<InputStoryArgs> = {
       options: ['text', 'email', 'password', 'number', 'tel', 'url', 'search'],
       description: 'The input type attribute'
     },
+    autoComplete: {
+      control: 'text',
+      description: 'Opts in to autofill, e.g. name'
+    },
     placeholder: {
       control: 'text',
       description: 'Placeholder text'

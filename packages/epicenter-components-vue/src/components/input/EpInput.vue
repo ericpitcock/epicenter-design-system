@@ -2,9 +2,12 @@
   import { computed, ref, useId, useTemplateRef } from 'vue'
 
   import type { Size } from '../../types'
+  import { autofillAttrs } from '../../utils/autofill'
   import EpInputStyler from '../input-styler/EpInputStyler.vue'
 
   interface Props {
+    /** Autofill is off unless this is set, e.g. `name` or `street-address`. Email, password, and tel inputs allow it by default; pass `off` to block it there too. */
+    autocomplete?: string
     autofocus?: boolean
     clearable?: boolean
     disabled?: boolean
@@ -21,6 +24,7 @@
   }
 
   const {
+    autocomplete = undefined,
     autofocus = false,
     clearable = false,
     disabled = false,
@@ -124,7 +128,7 @@
       :autofocus="autofocus"
       :readonly="readonly"
       :required="required"
-      v-bind="$attrs"
+      v-bind="{ ...autofillAttrs(autocomplete, type), ...$attrs }"
       @focus="onFocus"
       @blur="onBlur"
       @keydown="onKeyDown"

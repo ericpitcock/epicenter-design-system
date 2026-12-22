@@ -19,6 +19,7 @@
 @use './container';
 @use './contextual-lookup';
 @use './date-picker';
+@use './dialog';
 @use './divider';
 @use './donut-chart';
 @use './dropdown';
@@ -40,7 +41,6 @@
 @use './menu';
 @use './multi-search';
 @use './notification';
-@use './overlay';
 @use './pagination';
 @use './progress-bar';
 @use './radio';

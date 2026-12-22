@@ -1,14 +1,14 @@
 import React, { DialogHTMLAttributes, ReactNode, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-export interface EpOverlayProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'children' | 'onClose' | 'open' | 'role'> {
+export interface EpDialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'children' | 'onClose' | 'open' | 'role'> {
   /**
-   * If true, clicking the backdrop will close the overlay.
+   * If true, clicking the backdrop will close the dialog.
    * @default true
    */
   backdropClose?: boolean
   /**
-   * Content to display inside the overlay dialog
+   * Content to display inside the dialog
    */
   children?: ReactNode
   /**
@@ -26,17 +26,17 @@ export interface EpOverlayProps extends Omit<DialogHTMLAttributes<HTMLDialogElem
    */
   onClose?: () => void
   /**
-   * The type of overlay to display.
+   * The type of dialog to display.
    * @default 'modal'
    */
   type?: 'modal' | 'toast'
   /**
-   * Controls the visibility of the overlay
+   * Controls the visibility of the dialog
    */
   visible?: boolean
 }
 
-export const EpOverlay: React.FC<EpOverlayProps> = ({
+export const EpDialog: React.FC<EpDialogProps> = ({
   type = 'modal',
   visible = false,
   onClose,

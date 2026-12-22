@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { onMounted, onUpdated, ref, useId, useTemplateRef } from 'vue'
 
-  type OverlayType = 'modal' | 'toast'
+  type DialogType = 'modal' | 'toast'
 
   interface Props {
     backdropClose?: boolean
-    type?: OverlayType
+    type?: DialogType
   }
 
   const {
@@ -17,7 +17,7 @@
 
   // The root is a Teleport, which cannot take attributes, so they are passed
   // to the <dialog> by hand — that is where aria-label and friends belong.
-  defineOptions({ name: 'EpOverlay', inheritAttrs: false })
+  defineOptions({ name: 'EpDialog', inheritAttrs: false })
 
   // A header names the dialog for assistive tech, so a titled dialog is
   // announced by its title without the consumer wiring aria-labelledby.
@@ -105,7 +105,7 @@
         <!-- @slot Title row, e.g. an <h2> -->
         <slot name="header" />
       </header>
-      <!-- @slot Content to display inside the overlay dialog -->
+      <!-- @slot Content to display inside the dialog -->
       <slot />
       <footer
         v-if="$slots.footer"

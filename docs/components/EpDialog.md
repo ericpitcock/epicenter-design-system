@@ -1,4 +1,4 @@
-# EpOverlay
+# EpDialog
 
 
 
@@ -6,13 +6,13 @@
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
 | `backdropClose` | - | `boolean` | `-` |
-| `type` | - | `OverlayType` | `-` |
+| `type` | - | `DialogType` | `-` |
 
 ## Slots
 | Name | Description |
 |------|-------------|
 | `header` | Title row, e.g. an &lt;h2&gt; |
-| `default` | Content to display inside the overlay dialog |
+| `default` | Content to display inside the dialog |
 | `footer` | Action row, end-aligned |
 
 
@@ -31,7 +31,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```css
 .my-app .ep-dialog {
-  --ep-overlay-backdrop-bg-color: /* … */;
+  --ep-dialog-backdrop-bg-color: /* … */;
 }
 ```
 
@@ -39,57 +39,57 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-backdrop-bg-color` | `var(--overlay-color)` | — |
-| `--ep-overlay-bg-color` | `var(--interface-surface)` | — |
+| `--ep-dialog-backdrop-bg-color` | `var(--overlay-color)` | — |
+| `--ep-dialog-bg-color` | `var(--interface-surface)` | — |
 
 ### Border
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-border-color` | `var(--border-color)` | — |
-| `--ep-overlay-border-radius` | `var(--border-radius--large)` | — |
-| `--ep-overlay-border-style` | `solid` | — |
-| `--ep-overlay-border-width` | `var(--border-width--hairline)` | — |
+| `--ep-dialog-border-color` | `var(--border-color)` | — |
+| `--ep-dialog-border-radius` | `var(--border-radius--large)` | — |
+| `--ep-dialog-border-style` | `solid` | — |
+| `--ep-dialog-border-width` | `var(--border-width--hairline)` | — |
 
 ### Layout
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-bottom` | `auto` | — |
-| `--ep-overlay-left` | `50%` | — |
-| `--ep-overlay-right` | `auto` | — |
-| `--ep-overlay-top` | `50%` | — |
+| `--ep-dialog-bottom` | `auto` | — |
+| `--ep-dialog-left` | `50%` | — |
+| `--ep-dialog-right` | `auto` | — |
+| `--ep-dialog-top` | `50%` | — |
 
 ### Spacing
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-footer-gap` | `var(--space--3)` | — |
-| `--ep-overlay-gap` | `var(--space--5)` | — |
-| `--ep-overlay-padding` | `var(--space--6)` | — |
+| `--ep-dialog-footer-gap` | `var(--space--3)` | — |
+| `--ep-dialog-gap` | `var(--space--5)` | — |
+| `--ep-dialog-padding` | `var(--space--7)` | — |
 
 ### Text
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-header-font-size` | `var(--font-size--large)` | — |
-| `--ep-overlay-header-font-variation-settings` | `var(--font-weight--semi-bold)` | — |
-| `--ep-overlay-text-color` | `var(--text-color)` | — |
+| `--ep-dialog-header-font-size` | `var(--font-size--body)` | — |
+| `--ep-dialog-header-font-variation-settings` | `var(--font-weight--semi-bold)` | — |
+| `--ep-dialog-text-color` | `var(--text-color)` | — |
 
 ### Box
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-max-height` | `calc(100dvh - var(--space--8))` | — |
-| `--ep-overlay-width` | `min(48rem, calc(100vw - var(--space--8)))` | — |
+| `--ep-dialog-max-height` | `calc(100dvh - var(--space--8))` | — |
+| `--ep-dialog-width` | `min(48rem, calc(100vw - var(--space--8)))` | — |
 
 ### Effect
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-overlay-shadow` | `var(--shadow--modal)` | — |
-| `--ep-overlay-translate-x` | `-50%` | — |
-| `--ep-overlay-translate-y` | `-50%` | — |
+| `--ep-dialog-shadow` | `var(--shadow--modal)` | — |
+| `--ep-dialog-translate-x` | `-50%` | — |
+| `--ep-dialog-translate-y` | `-50%` | — |
 
 ## Component Code
 
@@ -97,11 +97,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 <script setup lang="ts">
   import { onMounted, onUpdated, ref, useId, useTemplateRef } from 'vue'
 
-  type OverlayType = 'modal' | 'toast'
+  type DialogType = 'modal' | 'toast'
 
   interface Props {
     backdropClose?: boolean
-    type?: OverlayType
+    type?: DialogType
   }
 
   const {
@@ -113,7 +113,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   // The root is a Teleport, which cannot take attributes, so they are passed
   // to the <dialog> by hand — that is where aria-label and friends belong.
-  defineOptions({ name: 'EpOverlay', inheritAttrs: false })
+  defineOptions({ name: 'EpDialog', inheritAttrs: false })
 
   // A header names the dialog for assistive tech, so a titled dialog is
   // announced by its title without the consumer wiring aria-labelledby.
@@ -201,7 +201,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
         <!-- @slot Title row, e.g. an <h2> -->
         <slot name="header" />
       </header>
-      <!-- @slot Content to display inside the overlay dialog -->
+      <!-- @slot Content to display inside the dialog -->
       <slot />
       <footer
         v-if="$slots.footer"
@@ -220,46 +220,44 @@ defaults on its root class, and a declaration on the element beats an inherited 
 ## Styles (SCSS)
 
 ```scss
-// @block overlay
-// @root .ep-dialog
-// Moved out of EpOverlay.vue's scoped block, where `top: 3rem; right: 3rem` was
+// Moved out of EpDialog.vue's scoped block, where `top: 3rem; right: 3rem` was
 // baked in — every modal in every consuming app was pinned to the top right with
 // no way out short of :deep(). The default is now centred, which is what a
 // dialog without explicit positioning should be.
 .ep-dialog {
-  --ep-overlay-top: 50%;
-  --ep-overlay-right: auto;
-  --ep-overlay-bottom: auto;
-  --ep-overlay-left: 50%;
-  --ep-overlay-translate-x: -50%;
-  --ep-overlay-translate-y: -50%;
-  --ep-overlay-backdrop-bg-color: var(--overlay-color);
+  --ep-dialog-top: 50%;
+  --ep-dialog-right: auto;
+  --ep-dialog-bottom: auto;
+  --ep-dialog-left: 50%;
+  --ep-dialog-translate-x: -50%;
+  --ep-dialog-translate-y: -50%;
+  --ep-dialog-backdrop-bg-color: var(--overlay-color);
 
   // Panel: applied only when a header or footer slot is used, so dialogs that
   // bring their own content box keep rendering exactly as before.
-  --ep-overlay-width: min(48rem, calc(100vw - var(--space--8)));
-  --ep-overlay-max-height: calc(100dvh - var(--space--8));
-  --ep-overlay-padding: var(--space--6);
-  --ep-overlay-gap: var(--space--5);
-  --ep-overlay-bg-color: var(--interface-surface);
-  --ep-overlay-text-color: var(--text-color);
-  --ep-overlay-border-width: var(--border-width--hairline);
-  --ep-overlay-border-style: solid;
-  --ep-overlay-border-color: var(--border-color);
-  --ep-overlay-border-radius: var(--border-radius--large);
-  --ep-overlay-shadow: var(--shadow--modal);
-  --ep-overlay-header-font-size: var(--font-size--large);
-  --ep-overlay-header-font-variation-settings: var(--font-weight--semi-bold);
-  --ep-overlay-footer-gap: var(--space--3);
+  --ep-dialog-width: min(48rem, calc(100vw - var(--space--8)));
+  --ep-dialog-max-height: calc(100dvh - var(--space--8));
+  --ep-dialog-padding: var(--space--7);
+  --ep-dialog-gap: var(--space--5);
+  --ep-dialog-bg-color: var(--interface-surface);
+  --ep-dialog-text-color: var(--text-color);
+  --ep-dialog-border-width: var(--border-width--hairline);
+  --ep-dialog-border-style: solid;
+  --ep-dialog-border-color: var(--border-color);
+  --ep-dialog-border-radius: var(--border-radius--large);
+  --ep-dialog-shadow: var(--shadow--modal);
+  --ep-dialog-header-font-size: var(--font-size--body);
+  --ep-dialog-header-font-variation-settings: var(--font-weight--semi-bold);
+  --ep-dialog-footer-gap: var(--space--3);
 
   // fixed, not absolute: the dialog is teleported to <body>, so absolute
   // resolved against the initial containing block and a dialog opened on a
   // scrolled page landed off screen, up where the page started.
   position: fixed;
-  top: var(--ep-overlay-top);
-  right: var(--ep-overlay-right);
-  bottom: var(--ep-overlay-bottom);
-  left: var(--ep-overlay-left);
+  top: var(--ep-dialog-top);
+  right: var(--ep-dialog-right);
+  bottom: var(--ep-dialog-bottom);
+  left: var(--ep-dialog-left);
   // The reset reverts `dialog:modal` to the browser's modal styles (border,
   // 1em padding, Canvas colors, margin: auto, max sizes). Undo them here so a
   // dialog without the panel stays an unstyled box; --panel restyles below.
@@ -271,23 +269,23 @@ defaults on its root class, and a declaration on the element beats an inherited 
   margin: 0;
   background: transparent;
   color: inherit;
-  transform: translate(var(--ep-overlay-translate-x), var(--ep-overlay-translate-y));
+  transform: translate(var(--ep-dialog-translate-x), var(--ep-dialog-translate-y));
 
   &--panel {
     display: none;
     overflow: auto;
-    width: var(--ep-overlay-width);
-    max-height: var(--ep-overlay-max-height);
+    width: var(--ep-dialog-width);
+    max-height: var(--ep-dialog-max-height);
     flex-direction: column;
-    padding: var(--ep-overlay-padding);
-    border-width: var(--ep-overlay-border-width);
-    border-style: var(--ep-overlay-border-style);
-    border-color: var(--ep-overlay-border-color);
-    border-radius: var(--ep-overlay-border-radius);
-    background: var(--ep-overlay-bg-color);
-    box-shadow: var(--ep-overlay-shadow);
-    color: var(--ep-overlay-text-color);
-    gap: var(--ep-overlay-gap);
+    padding: var(--ep-dialog-padding);
+    border-width: var(--ep-dialog-border-width);
+    border-style: var(--ep-dialog-border-style);
+    border-color: var(--ep-dialog-border-color);
+    border-radius: var(--ep-dialog-border-radius);
+    background: var(--ep-dialog-bg-color);
+    box-shadow: var(--ep-dialog-shadow);
+    color: var(--ep-dialog-text-color);
+    gap: var(--ep-dialog-gap);
 
     &[open] {
       display: flex;
@@ -295,19 +293,19 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   &__header {
-    font-size: var(--ep-overlay-header-font-size);
-    font-variation-settings: var(--ep-overlay-header-font-variation-settings);
+    font-size: var(--ep-dialog-header-font-size);
+    font-variation-settings: var(--ep-dialog-header-font-variation-settings);
   }
 
   &__footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--ep-overlay-footer-gap);
+    gap: var(--ep-dialog-footer-gap);
   }
 
   &::backdrop {
-    background: var(--ep-overlay-backdrop-bg-color);
+    background: var(--ep-dialog-backdrop-bg-color);
     cursor: pointer;
   }
 }

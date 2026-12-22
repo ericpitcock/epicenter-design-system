@@ -78,6 +78,10 @@
       "link": "/components/EpDatePickerFilter"
     },
     {
+      "text": "EpDialog",
+      "link": "/components/EpDialog"
+    },
+    {
       "text": "EpDivider",
       "link": "/components/EpDivider"
     },
@@ -216,10 +220,6 @@
     {
       "text": "EpNotifications",
       "link": "/components/EpNotifications"
-    },
-    {
-      "text": "EpOverlay",
-      "link": "/components/EpOverlay"
     },
     {
       "text": "EpPagination",

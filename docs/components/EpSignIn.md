@@ -162,7 +162,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
             type="email"
             size="xlarge"
             placeholder="Email"
-            data-1p-ignore
+            autocomplete="username"
             @clear="email = ''"
           />
           <ep-input
@@ -173,7 +173,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
             size="xlarge"
             placeholder="Password"
             :icon-right="{ name: 'f-eye' }"
-            data-1p-ignore
+            autocomplete="current-password"
             @clear="password = ''"
           />
           <ep-button

@@ -104,12 +104,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   import type { ManageMenuAction, ManageMenuOption, Size } from '../../types'
   import EpButton from '../button/EpButton.vue'
+  import EpDialog from '../dialog/EpDialog.vue'
   import EpDivider from '../divider/EpDivider.vue'
   import EpDropdown from '../dropdown/EpDropdown.vue'
   import EpInput from '../input/EpInput.vue'
   import EpMenu from '../menu/EpMenu.vue'
   import EpMenuItem from '../menu/EpMenuItem.vue'
-  import EpOverlay from '../overlays/EpOverlay.vue'
 
   type Entry = ManageMenuAction | 'divider'
 
@@ -286,6 +286,19 @@ defaults on its root class, and a declaration on the element beats an inherited 
     void nextTick(() => panel.value?.querySelector<HTMLElement>(selector)?.focus())
   }
 
+  // Moving the pointer to another item closes the open ⋯ menu. The menu is
+  // inside its own row, so the pointer can cross into it without closing it.
+  const onPanelMouseover = (event: MouseEvent): void => {
+    const row = panel.value?.querySelector(':popover-open')?.closest('.ep-manage-menu__row')
+    const item = (event.target as Element).closest('.ep-manage-menu__row, .ep-manage-menu__new')
+    if (!row || !item || item === row) return
+
+    // EpDropdown follows its popover's state. Nested popovers don't restore
+    // focus when hidden, so hand it back to ⋯ rather than lose it.
+    row.querySelector<HTMLElement>(':popover-open')?.hidePopover()
+    row.querySelector<HTMLElement>('.ep-manage-menu__more')?.focus({ preventScroll: true })
+  }
+
   // Entering select mode removes the Select button, so focus moves to the
   // first option that can be checked; leaving it puts focus back on Select.
   const startSelecting = (): void => {
@@ -370,6 +383,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
             <div
               ref="panel"
               :class="['ep-manage-menu__panel', { 'ep-manage-menu__panel--selecting': selecting }]"
+              @mouseover="onPanelMouseover"
             >
               <!-- Select, or in select mode the select-all checkbox and Cancel. Both groups always render, stacked, so switching modes never
                    changes the panel's width. -->
@@ -621,7 +635,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       </div>
     </div>
 
-    <ep-overlay
+    <ep-dialog
       v-if="creatable"
       v-model="draftOpen"
     >
@@ -633,9 +647,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <ep-input
         v-model="draft"
         label="Name"
-        autocomplete="off"
-        data-1p-ignore
-        data-lpignore="true"
         :placeholder="`${label} name`"
         @keydown.enter.prevent="draftValid && onSave()"
       />
@@ -654,7 +665,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           Create
         </ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
   </div>
 </template>
 
@@ -897,8 +908,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 }
 
 // New takes the options' tighter inset and gap, so its + and name line up
-// with their checks and names.
+// with their checks and names. It spans the panel, as the rows do, so its hover
+// is as wide as theirs.
 .ep-manage-menu__new {
+  --ep-button-max-width: none;
   --ep-button-icon-padding-inline: var(--ep-manage-menu-option-padding-inline-start);
   --ep-button-gap: var(--ep-manage-menu-option-button-padding-inline-start);
 }
@@ -909,8 +922,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   > * {
     grid-area: 1 / 1;
-    justify-self: start;
   }
+}
+
+.ep-manage-menu__bulk {
+  justify-self: start;
 }
 
 .ep-manage-menu__panel:not(.ep-manage-menu__panel--selecting) .ep-manage-menu__bulk {

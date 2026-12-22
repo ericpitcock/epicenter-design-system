@@ -197,6 +197,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     EpCommandSearch,
     EpCommandViewAction,
   } from '../../types'
+  import { autofillAttrs } from '../../utils/autofill'
   import {
     buildResults,
     clearRecents as clearStoredRecents,
@@ -825,7 +826,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           class="ep-command__input"
           type="text"
           role="combobox"
-          autocomplete="off"
+          v-bind="autofillAttrs()"
           autocapitalize="off"
           spellcheck="false"
           enterkeyhint="go"

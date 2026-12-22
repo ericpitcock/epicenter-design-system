@@ -1,10 +1,10 @@
-import { EpButton, EpInput, EpOverlay } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpInput, EpDialog } from '@ericpitcock/epicenter-components-vue'
 import { centeredSurface } from '@sb/helpers/decorators.js'
 import { ref } from 'vue'
 
 export default {
-  title: 'Components/Overlay',
-  component: EpOverlay,
+  title: 'Components/Dialog',
+  component: EpDialog,
   decorators: [centeredSurface],
   argTypes: {
     type: {
@@ -22,7 +22,7 @@ export default {
 // Header and footer slots turn the dialog into a panel with its own surface,
 // border, padding and shadow. This is the shape of a typical form dialog.
 export const Panel = args => ({
-  components: { EpButton, EpInput, EpOverlay },
+  components: { EpButton, EpInput, EpDialog },
   setup() {
     const open = ref(false)
     const name = ref('Summer 2026')
@@ -32,14 +32,14 @@ export const Panel = args => ({
     <ep-button class="ep-button-var--primary" @click="open = true">
       Rename album
     </ep-button>
-    <ep-overlay v-bind="args" v-model="open">
+    <ep-dialog v-bind="args" v-model="open">
       <template #header>
         <h2>Rename album</h2>
       </template>
       <ep-input
         v-model="name"
         label="Name"
-        input-id="overlay-story-name"
+        input-id="dialog-story-name"
       />
       <template #footer>
         <ep-button class="ep-button-var--secondary" @click="open = false">
@@ -49,7 +49,7 @@ export const Panel = args => ({
           Rename
         </ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
   `,
 })
 
@@ -59,11 +59,11 @@ Panel.args = {
 }
 
 // Open it, press Escape, then open it again. The browser closes a modal on
-// Escape by itself; the overlay listens for the dialog's close event so
+// Escape by itself; EpDialog listens for the native close event so
 // v-model follows, and the second open works. The counter shows each close
 // arriving through the model.
 export const EscapeAndReopen = () => ({
-  components: { EpButton, EpOverlay },
+  components: { EpButton, EpDialog },
   setup() {
     const open = ref(false)
     const closes = ref(0)
@@ -79,19 +79,19 @@ export const EscapeAndReopen = () => ({
       </ep-button>
       <span>Closed {{ closes }} time{{ closes === 1 ? '' : 's' }}</span>
     </div>
-    <ep-overlay v-model="open" @update:model-value="onUpdate">
+    <ep-dialog v-model="open" @update:model-value="onUpdate">
       <template #header>
         <h2>Press Escape</h2>
       </template>
       <p>Then open this dialog again from the button behind it.</p>
-    </ep-overlay>
+    </ep-dialog>
   `,
 })
 
 // A destructive confirmation: Cancel takes initial focus so Enter cannot
 // delete anything by accident.
 export const Confirm = () => ({
-  components: { EpButton, EpOverlay },
+  components: { EpButton, EpDialog },
   setup() {
     const open = ref(false)
     return { open }
@@ -100,7 +100,7 @@ export const Confirm = () => ({
     <ep-button class="ep-button-var--danger" @click="open = true">
       Delete album
     </ep-button>
-    <ep-overlay v-model="open">
+    <ep-dialog v-model="open">
       <template #header>
         <h2>Delete “Summer 2026”?</h2>
       </template>
@@ -117,6 +117,6 @@ export const Confirm = () => ({
           Delete
         </ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
   `,
 })

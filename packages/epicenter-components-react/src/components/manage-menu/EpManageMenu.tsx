@@ -5,12 +5,12 @@ import { Tick02 } from '@ericpitcock/epicenter-icons-react/Tick02.jsx'
 import { type KeyboardEvent, type MouseEvent, useMemo, useRef, useState } from 'react'
 
 import { EpButton, type EpButtonProps } from '../button/EpButton'
+import { EpDialog } from '../dialog/EpDialog'
 import { EpDivider } from '../divider/EpDivider'
 import { EpDropdown, EpDropdownContent, EpDropdownTrigger } from '../dropdown/EpDropdown'
 import { EpInput } from '../input/EpInput'
 import { EpMenu } from '../menu/EpMenu'
 import { EpMenuItem } from '../menu/EpMenuItem'
-import { EpOverlay } from '../overlay/EpOverlay'
 
 /** An option in EpManageMenu */
 export interface ManageMenuOption {
@@ -544,7 +544,7 @@ export function EpManageMenu({
       </div>
 
       {creatable && (
-        <EpOverlay
+        <EpDialog
           visible={draftOpen}
           onClose={() => setDraftOpen(false)}
           header={<h2>New {noun}</h2>}
@@ -563,13 +563,10 @@ export function EpManageMenu({
             value={draft}
             onChange={setDraft}
             label="Name"
-            autoComplete="off"
-            data-1p-ignore
-            data-lpignore="true"
             placeholder={`${label} name`}
             onKeyDownCapture={onDraftKeyDown}
           />
-        </EpOverlay>
+        </EpDialog>
       )}
     </div>
   )

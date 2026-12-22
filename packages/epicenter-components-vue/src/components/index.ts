@@ -23,6 +23,7 @@ import EpCommandDialog from './command/EpCommandDialog.vue'
 import EpContainer from './container/EpContainer.vue'
 import EpContextualLookup from './contextual-lookup/EpContextualLookup.vue'
 import EpDatePicker from './date-picker/EpDatePicker.vue'
+import EpDialog from './dialog/EpDialog.vue'
 import EpDivider from './divider/EpDivider.vue'
 import EpDropdown from './dropdown/EpDropdown.vue'
 import EpEmptyState from './empty-state/EpEmptyState.vue'
@@ -56,7 +57,6 @@ import EpMenu from './menu/EpMenu.vue'
 import EpMenuItem from './menu/EpMenuItem.vue'
 import EpNotification from './notification/EpNotification.vue'
 import EpNotifications from './notification/EpNotifications.vue'
-import EpOverlay from './overlays/EpOverlay.vue'
 import EpPagination from './pagination/EpPagination.vue'
 import EpProgressBar from './progress-bar/EpProgressBar.vue'
 import EpRadio from './radio/EpRadio.vue'
@@ -110,6 +110,7 @@ export {
   EpContainer,
   EpContextualLookup,
   EpDatePicker,
+  EpDialog,
   EpDivider,
   EpDropdown,
   EpEmptyState,
@@ -143,7 +144,6 @@ export {
   EpMenuItem,
   EpNotification,
   EpNotifications,
-  EpOverlay,
   EpPagination,
   EpProgressBar,
   EpRadio,
@@ -198,6 +198,7 @@ const components: Record<string, Component> = {
   EpContainer,
   EpContextualLookup,
   EpDatePicker,
+  EpDialog,
   EpDivider,
   EpDropdown,
   EpEmptyState,
@@ -231,7 +232,6 @@ const components: Record<string, Component> = {
   EpMenuItem,
   EpNotification,
   EpNotifications,
-  EpOverlay,
   EpPagination,
   EpProgressBar,
   EpRadio,

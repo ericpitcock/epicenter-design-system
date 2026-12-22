@@ -88,7 +88,7 @@ export default {
     autocomplete: {
       name: 'autocomplete',
       control: {
-        type: 'string',
+        type: 'text',
       }
     },
     modelValue: {
@@ -138,7 +138,6 @@ Textarea.args = {
   readonly: false,
   autofocus: false,
   autosize: false,
-  autocomplete: 'on',
   spellcheck: false,
   wrap: 'soft',
   style: {

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLatest } from '../../hooks/useLatest';
+import { autofillAttrs } from '../../utils/autofill';
 
 import './Kmd.css';
 
@@ -215,6 +216,7 @@ export const Kmd: React.FC<KmdProps> = ({ commands, open, onClose }) => {
                 }}
                 placeholder="Search for commands..."
                 className="kmd-input"
+                {...autofillAttrs()}
               />
             </div>
 

@@ -1,4 +1,4 @@
-import { EpButton, EpInput, EpManageMenu, EpOverlay, EpToast } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpInput, EpManageMenu, EpDialog, EpToast } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedBg } from '@sb/helpers/decorators.js'
 import { computed, ref } from 'vue'
@@ -63,7 +63,7 @@ const workspaces = () => [
 // rename and delete — the way an app would: the menu reports which action was
 // chosen for which option, and the app runs it with its own dialogs and toast.
 export const ManageMenu = args => ({
-  components: { EpButton, EpInput, EpManageMenu, EpOverlay, EpToast },
+  components: { EpButton, EpInput, EpManageMenu, EpDialog, EpToast },
   setup() {
     let nextId = 5
     const options = ref(workspaces())
@@ -148,25 +148,22 @@ export const ManageMenu = args => ({
       @action="onAction"
     />
 
-    <ep-overlay v-model="renameOpen">
+    <ep-dialog v-model="renameOpen">
       <template #header>
         <h2>Rename {{ noun }}</h2>
       </template>
       <ep-input
         v-model="draft"
         label="Name"
-        autocomplete="off"
-        data-1p-ignore
-        data-lpignore="true"
         @keydown.enter.prevent="draft.trim() && onRename()"
       />
       <template #footer>
         <ep-button class="ep-button-var--secondary" @click="renameOpen = false">Cancel</ep-button>
         <ep-button class="ep-button-var--primary" :disabled="!draft.trim()" @click="onRename">Save</ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
 
-    <ep-overlay v-model="deleteOpen">
+    <ep-dialog v-model="deleteOpen">
       <template #header>
         <h2>Delete {{ noun }}?</h2>
       </template>
@@ -175,7 +172,7 @@ export const ManageMenu = args => ({
         <ep-button class="ep-button-var--secondary" autofocus @click="deleteOpen = false">Cancel</ep-button>
         <ep-button class="ep-button-var--danger" @click="onDelete">Delete</ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
 
     <ep-toast
       v-model="toastOpen"
@@ -251,7 +248,7 @@ export const PickerOnly = args => ({
 // can't be checked. Rename stays one at a time, in the ⋯ menus only. Select
 // and the bulk actions sit at the top of the panel; New… keeps the bottom.
 export const BulkSelection = args => ({
-  components: { EpButton, EpManageMenu, EpOverlay },
+  components: { EpButton, EpManageMenu, EpDialog },
   setup() {
     const options = ref([
       { value: 1, label: 'Personal' },
@@ -325,7 +322,7 @@ export const BulkSelection = args => ({
       <code v-if="log">{{ log }}</code>
     </div>
 
-    <ep-overlay v-model="deleteOpen">
+    <ep-dialog v-model="deleteOpen">
       <template #header>
         <h2>{{ deleteTitle }}</h2>
       </template>
@@ -334,7 +331,7 @@ export const BulkSelection = args => ({
         <ep-button class="ep-button-var--secondary" autofocus @click="deleteOpen = false">Cancel</ep-button>
         <ep-button class="ep-button-var--danger" @click="onDelete">Delete</ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
   `,
 })
 BulkSelection.args = {

@@ -87,7 +87,7 @@ Each of these needs `style?: EpCSSProperties` reachable and `...rest` spread ont
 `EpLoaderBounce` `EpLoaderDots` `EpLoaderDualRing` `EpLoaderFade` `EpLoaderOrbit`
 `EpLoaderPulse` `EpLoaderScale` `EpLoaderSpin` `EpLoaderSquares` `EpLoadingState`
 `EpicenterLogo` `EpMap` `EpMenu` `EpMenuItem` `EpNotification` `EpNotifications`
-`EpOverlay` `EpPagination` `EpRadio` `EpResizable` `EpStatusIndicator` `EpTabContent`
+`EpDialog` `EpPagination` `EpRadio` `EpResizable` `EpStatusIndicator` `EpTabContent`
 `EpBasicTable` `EpTable` `EpTableCell` `EpTableCheckboxFilters` `EpTableHead`
 `EpTablePagination` `EpTableSearchInput` `EpTableSortableHeader` `EpTabs` `EpTextarea`
 `EpToggleButton` `EpToggle`

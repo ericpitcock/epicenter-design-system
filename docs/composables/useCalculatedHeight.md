@@ -230,7 +230,7 @@ const { dynamicHeight } = useCalculatedHeight(widgetBodyRef, 10)
 
 ```vue
 <template>
-  <ep-overlay v-model="showModal">
+  <ep-dialog v-model="showModal">
     <div class="modal">
       <div class="modal-header">
         <h2>Modal Title</h2>
@@ -242,13 +242,13 @@ const { dynamicHeight } = useCalculatedHeight(widgetBodyRef, 10)
         <ep-button>Close</ep-button>
       </div>
     </div>
-  </ep-overlay>
+  </ep-dialog>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import useCalculatedHeight from '@/composables/useCalculatedHeight.js'
-import { EpButton, EpOverlay } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpDialog } from '@ericpitcock/epicenter-components-vue'
 
 const showModal = ref(false)
 const modalBodyRef = ref(null)

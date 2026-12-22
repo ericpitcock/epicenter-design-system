@@ -3319,6 +3319,38 @@
           "property": "font-variation-settings"
         },
         {
+          "name": "--ep-badge-gap",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-badge-height",
+          "default": "var(--control-height--small)",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-badge-icon-padding-inline",
+          "default": "var(--space--1)",
+          "group": "spacing",
+          "part": "icon",
+          "state": null,
+          "property": "padding-inline"
+        },
+        {
+          "name": "--ep-badge-letter-spacing",
+          "default": "normal",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "letter-spacing"
+        },
+        {
           "name": "--ep-badge-line-height",
           "default": "normal",
           "group": "text",
@@ -3328,7 +3360,7 @@
         },
         {
           "name": "--ep-badge-padding",
-          "default": "var(--space--1) var(--space--2)",
+          "default": "0 var(--space--2)",
           "group": "spacing",
           "part": null,
           "state": null,
@@ -3341,6 +3373,14 @@
           "part": null,
           "state": null,
           "property": "text-color"
+        },
+        {
+          "name": "--ep-badge-text-transform",
+          "default": "none",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-transform"
         }
       ]
     },
@@ -6095,6 +6135,181 @@
       ]
     },
     {
+      "block": "dialog",
+      "class": ".ep-dialog",
+      "file": "packages/epicenter-styles/scss/components/_dialog.scss",
+      "properties": [
+        {
+          "name": "--ep-dialog-backdrop-bg-color",
+          "default": "var(--overlay-color)",
+          "group": "surface",
+          "part": "backdrop",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-dialog-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-dialog-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-dialog-border-radius",
+          "default": "var(--border-radius--large)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-radius"
+        },
+        {
+          "name": "--ep-dialog-border-style",
+          "default": "solid",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-style"
+        },
+        {
+          "name": "--ep-dialog-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-dialog-bottom",
+          "default": "auto",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "bottom"
+        },
+        {
+          "name": "--ep-dialog-footer-gap",
+          "default": "var(--space--3)",
+          "group": "spacing",
+          "part": "footer",
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-dialog-gap",
+          "default": "var(--space--5)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "gap"
+        },
+        {
+          "name": "--ep-dialog-header-font-size",
+          "default": "var(--font-size--body)",
+          "group": "text",
+          "part": "header",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-dialog-header-font-variation-settings",
+          "default": "var(--font-weight--semi-bold)",
+          "group": "text",
+          "part": "header",
+          "state": null,
+          "property": "font-variation-settings"
+        },
+        {
+          "name": "--ep-dialog-left",
+          "default": "50%",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "left"
+        },
+        {
+          "name": "--ep-dialog-max-height",
+          "default": "calc(100dvh - var(--space--8))",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "max-height"
+        },
+        {
+          "name": "--ep-dialog-padding",
+          "default": "var(--space--7)",
+          "group": "spacing",
+          "part": null,
+          "state": null,
+          "property": "padding"
+        },
+        {
+          "name": "--ep-dialog-right",
+          "default": "auto",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "right"
+        },
+        {
+          "name": "--ep-dialog-shadow",
+          "default": "var(--shadow--modal)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "shadow"
+        },
+        {
+          "name": "--ep-dialog-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-dialog-top",
+          "default": "50%",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "top"
+        },
+        {
+          "name": "--ep-dialog-translate-x",
+          "default": "-50%",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "translate-x"
+        },
+        {
+          "name": "--ep-dialog-translate-y",
+          "default": "-50%",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "translate-y"
+        },
+        {
+          "name": "--ep-dialog-width",
+          "default": "min(48rem, calc(100vw - var(--space--8)))",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "width"
+        }
+      ]
+    },
+    {
       "block": "divider",
       "class": ".ep-divider",
       "file": "packages/epicenter-styles/scss/components/_divider.scss",
@@ -8384,181 +8599,6 @@
         {
           "name": "--ep-notification-width",
           "default": "30rem",
-          "group": "box",
-          "part": null,
-          "state": null,
-          "property": "width"
-        }
-      ]
-    },
-    {
-      "block": "overlay",
-      "class": ".ep-dialog",
-      "file": "packages/epicenter-styles/scss/components/_overlay.scss",
-      "properties": [
-        {
-          "name": "--ep-overlay-backdrop-bg-color",
-          "default": "var(--overlay-color)",
-          "group": "surface",
-          "part": "backdrop",
-          "state": null,
-          "property": "bg-color"
-        },
-        {
-          "name": "--ep-overlay-bg-color",
-          "default": "var(--interface-surface)",
-          "group": "surface",
-          "part": null,
-          "state": null,
-          "property": "bg-color"
-        },
-        {
-          "name": "--ep-overlay-border-color",
-          "default": "var(--border-color)",
-          "group": "border",
-          "part": null,
-          "state": null,
-          "property": "border-color"
-        },
-        {
-          "name": "--ep-overlay-border-radius",
-          "default": "var(--border-radius--large)",
-          "group": "border",
-          "part": null,
-          "state": null,
-          "property": "border-radius"
-        },
-        {
-          "name": "--ep-overlay-border-style",
-          "default": "solid",
-          "group": "border",
-          "part": null,
-          "state": null,
-          "property": "border-style"
-        },
-        {
-          "name": "--ep-overlay-border-width",
-          "default": "var(--border-width--hairline)",
-          "group": "border",
-          "part": null,
-          "state": null,
-          "property": "border-width"
-        },
-        {
-          "name": "--ep-overlay-bottom",
-          "default": "auto",
-          "group": "layout",
-          "part": null,
-          "state": null,
-          "property": "bottom"
-        },
-        {
-          "name": "--ep-overlay-footer-gap",
-          "default": "var(--space--3)",
-          "group": "spacing",
-          "part": "footer",
-          "state": null,
-          "property": "gap"
-        },
-        {
-          "name": "--ep-overlay-gap",
-          "default": "var(--space--5)",
-          "group": "spacing",
-          "part": null,
-          "state": null,
-          "property": "gap"
-        },
-        {
-          "name": "--ep-overlay-header-font-size",
-          "default": "var(--font-size--large)",
-          "group": "text",
-          "part": "header",
-          "state": null,
-          "property": "font-size"
-        },
-        {
-          "name": "--ep-overlay-header-font-variation-settings",
-          "default": "var(--font-weight--semi-bold)",
-          "group": "text",
-          "part": "header",
-          "state": null,
-          "property": "font-variation-settings"
-        },
-        {
-          "name": "--ep-overlay-left",
-          "default": "50%",
-          "group": "layout",
-          "part": null,
-          "state": null,
-          "property": "left"
-        },
-        {
-          "name": "--ep-overlay-max-height",
-          "default": "calc(100dvh - var(--space--8))",
-          "group": "box",
-          "part": null,
-          "state": null,
-          "property": "max-height"
-        },
-        {
-          "name": "--ep-overlay-padding",
-          "default": "var(--space--6)",
-          "group": "spacing",
-          "part": null,
-          "state": null,
-          "property": "padding"
-        },
-        {
-          "name": "--ep-overlay-right",
-          "default": "auto",
-          "group": "layout",
-          "part": null,
-          "state": null,
-          "property": "right"
-        },
-        {
-          "name": "--ep-overlay-shadow",
-          "default": "var(--shadow--modal)",
-          "group": "effect",
-          "part": null,
-          "state": null,
-          "property": "shadow"
-        },
-        {
-          "name": "--ep-overlay-text-color",
-          "default": "var(--text-color)",
-          "group": "text",
-          "part": null,
-          "state": null,
-          "property": "text-color"
-        },
-        {
-          "name": "--ep-overlay-top",
-          "default": "50%",
-          "group": "layout",
-          "part": null,
-          "state": null,
-          "property": "top"
-        },
-        {
-          "name": "--ep-overlay-translate-x",
-          "default": "-50%",
-          "group": "effect",
-          "part": null,
-          "state": null,
-          "property": "translate-x"
-        },
-        {
-          "name": "--ep-overlay-translate-y",
-          "default": "-50%",
-          "group": "effect",
-          "part": null,
-          "state": null,
-          "property": "translate-y"
-        },
-        {
-          "name": "--ep-overlay-width",
-          "default": "min(48rem, calc(100vw - var(--space--8)))",
           "group": "box",
           "part": null,
           "state": null,

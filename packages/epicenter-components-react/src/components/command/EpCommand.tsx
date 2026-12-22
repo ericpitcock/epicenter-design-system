@@ -18,6 +18,7 @@ import {
 import { To, useInRouterContext, useNavigate } from 'react-router-dom'
 
 import { useLatest } from '../../hooks/useLatest'
+import { autofillAttrs } from '../../utils/autofill'
 import {
   buildResults,
   clearRecents as clearStoredRecents,
@@ -692,7 +693,7 @@ const EpCommandInner = forwardRef<EpCommandHandle, EpCommandProps>(({
                 className="ep-command__input"
                 type="text"
                 role="combobox"
-                autoComplete="off"
+                {...autofillAttrs()}
                 autoCapitalize="off"
                 spellCheck={false}
                 enterKeyHint="go"

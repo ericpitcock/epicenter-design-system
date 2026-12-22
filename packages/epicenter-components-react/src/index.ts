@@ -51,8 +51,8 @@ export { EpNotification } from './components/notification/EpNotification';
 export { EpNotifications } from './components/notification/EpNotifications';
 export { EpToast } from './components/toast/EpToast';
 
-// Overlays
-export { EpOverlay } from './components/overlay/EpOverlay';
+// Dialogs and dropdowns
+export { EpDialog } from './components/dialog/EpDialog';
 export { EpDropdown } from './components/dropdown/EpDropdown';
 export { EpDropdownTrigger } from './components/dropdown/EpDropdown';
 export { EpDropdownContent } from './components/dropdown/EpDropdown';
@@ -163,7 +163,7 @@ export type { EpTooltipProps } from './components/tooltip/EpTooltip';
 export type { EpTruncateProps } from './components/truncate/EpTruncate';
 export type { EpNotificationProps } from './components/notification/EpNotification';
 export type { EpNotificationsProps } from './components/notification/EpNotifications';
-export type { EpOverlayProps } from './components/overlay/EpOverlay';
+export type { EpDialogProps } from './components/dialog/EpDialog';
 export type {
   EpCommandContext,
   EpCommandFilter,

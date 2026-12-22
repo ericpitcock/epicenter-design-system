@@ -5,7 +5,7 @@
 ## Props
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
-| `autocomplete` | - | `string` | `-` |
+| `autocomplete` | Autofill is off unless this is set, e.g. `street-address`. | `string` | `-` |
 | `autofocus` | - | `boolean` | `-` |
 | `autosize` | Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. | `boolean` | `-` |
 | `cols` | - | `number` | `-` |
@@ -62,7 +62,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-textarea-border-radius` | `var(--border-radius--default)` | — |
 | `--ep-textarea-border-style` | `solid` | — |
 | `--ep-textarea-border-width` | `var(--border-width--hairline)` | — |
-| `--ep-textarea-focus-border-color` | `var(--primary-color)` | focus |
 
 ### Text
 
@@ -99,7 +98,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
+  import { autofillAttrs } from '../../utils/autofill'
+
   interface Props {
+    /** Autofill is off unless this is set, e.g. `street-address`. */
     autocomplete?: string
     autofocus?: boolean
     /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
@@ -119,7 +121,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   const {
-    autocomplete = 'on',
+    autocomplete = undefined,
     autofocus = false,
     autosize = false,
     cols = 20,
@@ -170,10 +172,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
       :minlength="minlength"
       :readonly="readonly"
       :autofocus="autofocus"
-      :autocomplete="autocomplete"
       :spellcheck="spellcheck"
       :wrap="wrap"
-      v-bind="$attrs"
+      v-bind="{ ...autofillAttrs(autocomplete), ...$attrs }"
       @focus="onFocus"
       @blur="onBlur"
     />

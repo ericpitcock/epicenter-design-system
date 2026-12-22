@@ -25,6 +25,7 @@
     EpCommandSearch,
     EpCommandViewAction,
   } from '../../types'
+  import { autofillAttrs } from '../../utils/autofill'
   import {
     buildResults,
     clearRecents as clearStoredRecents,
@@ -653,7 +654,7 @@
           class="ep-command__input"
           type="text"
           role="combobox"
-          autocomplete="off"
+          v-bind="autofillAttrs()"
           autocapitalize="off"
           spellcheck="false"
           enterkeyhint="go"

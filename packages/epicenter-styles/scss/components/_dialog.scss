@@ -1,0 +1,89 @@
+// Moved out of EpDialog.vue's scoped block, where `top: 3rem; right: 3rem` was
+// baked in — every modal in every consuming app was pinned to the top right with
+// no way out short of :deep(). The default is now centred, which is what a
+// dialog without explicit positioning should be.
+.ep-dialog {
+  --ep-dialog-top: 50%;
+  --ep-dialog-right: auto;
+  --ep-dialog-bottom: auto;
+  --ep-dialog-left: 50%;
+  --ep-dialog-translate-x: -50%;
+  --ep-dialog-translate-y: -50%;
+  --ep-dialog-backdrop-bg-color: var(--overlay-color);
+
+  // Panel: applied only when a header or footer slot is used, so dialogs that
+  // bring their own content box keep rendering exactly as before.
+  --ep-dialog-width: min(48rem, calc(100vw - var(--space--8)));
+  --ep-dialog-max-height: calc(100dvh - var(--space--8));
+  --ep-dialog-padding: var(--space--7);
+  --ep-dialog-gap: var(--space--5);
+  --ep-dialog-bg-color: var(--interface-surface);
+  --ep-dialog-text-color: var(--text-color);
+  --ep-dialog-border-width: var(--border-width--hairline);
+  --ep-dialog-border-style: solid;
+  --ep-dialog-border-color: var(--border-color);
+  --ep-dialog-border-radius: var(--border-radius--large);
+  --ep-dialog-shadow: var(--shadow--modal);
+  --ep-dialog-header-font-size: var(--font-size--body);
+  --ep-dialog-header-font-variation-settings: var(--font-weight--semi-bold);
+  --ep-dialog-footer-gap: var(--space--3);
+
+  // fixed, not absolute: the dialog is teleported to <body>, so absolute
+  // resolved against the initial containing block and a dialog opened on a
+  // scrolled page landed off screen, up where the page started.
+  position: fixed;
+  top: var(--ep-dialog-top);
+  right: var(--ep-dialog-right);
+  bottom: var(--ep-dialog-bottom);
+  left: var(--ep-dialog-left);
+  // The reset reverts `dialog:modal` to the browser's modal styles (border,
+  // 1em padding, Canvas colors, margin: auto, max sizes). Undo them here so a
+  // dialog without the panel stays an unstyled box; --panel restyles below.
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  transform: translate(var(--ep-dialog-translate-x), var(--ep-dialog-translate-y));
+
+  &--panel {
+    display: none;
+    overflow: auto;
+    width: var(--ep-dialog-width);
+    max-height: var(--ep-dialog-max-height);
+    flex-direction: column;
+    padding: var(--ep-dialog-padding);
+    border-width: var(--ep-dialog-border-width);
+    border-style: var(--ep-dialog-border-style);
+    border-color: var(--ep-dialog-border-color);
+    border-radius: var(--ep-dialog-border-radius);
+    background: var(--ep-dialog-bg-color);
+    box-shadow: var(--ep-dialog-shadow);
+    color: var(--ep-dialog-text-color);
+    gap: var(--ep-dialog-gap);
+
+    &[open] {
+      display: flex;
+    }
+  }
+
+  &__header {
+    font-size: var(--ep-dialog-header-font-size);
+    font-variation-settings: var(--ep-dialog-header-font-variation-settings);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ep-dialog-footer-gap);
+  }
+
+  &::backdrop {
+    background: var(--ep-dialog-backdrop-bg-color);
+    cursor: pointer;
+  }
+}

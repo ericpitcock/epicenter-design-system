@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react'
 
+import { autofillAttrs } from '../../utils/autofill'
 import {
   parseSearchInput,
   type SearchQuery,
@@ -222,6 +223,7 @@ export const EpMultiSearch = forwardRef<HTMLDivElement, EpMultiSearchProps>(({
           className="ep-multi-search__input"
           type="text"
           data-focus-ring="none"
+          {...autofillAttrs()}
           aria-label={label}
           autoFocus={autofocus}
           disabled={disabled}

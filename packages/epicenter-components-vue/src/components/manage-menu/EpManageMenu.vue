@@ -7,12 +7,12 @@
 
   import type { ManageMenuAction, ManageMenuOption, Size } from '../../types'
   import EpButton from '../button/EpButton.vue'
+  import EpDialog from '../dialog/EpDialog.vue'
   import EpDivider from '../divider/EpDivider.vue'
   import EpDropdown from '../dropdown/EpDropdown.vue'
   import EpInput from '../input/EpInput.vue'
   import EpMenu from '../menu/EpMenu.vue'
   import EpMenuItem from '../menu/EpMenuItem.vue'
-  import EpOverlay from '../overlays/EpOverlay.vue'
 
   type Entry = ManageMenuAction | 'divider'
 
@@ -538,7 +538,7 @@
       </div>
     </div>
 
-    <ep-overlay
+    <ep-dialog
       v-if="creatable"
       v-model="draftOpen"
     >
@@ -550,9 +550,6 @@
       <ep-input
         v-model="draft"
         label="Name"
-        autocomplete="off"
-        data-1p-ignore
-        data-lpignore="true"
         :placeholder="`${label} name`"
         @keydown.enter.prevent="draftValid && onSave()"
       />
@@ -571,6 +568,6 @@
           Create
         </ep-button>
       </template>
-    </ep-overlay>
+    </ep-dialog>
   </div>
 </template>

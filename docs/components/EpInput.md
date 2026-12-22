@@ -5,6 +5,7 @@
 ## Props
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
+| `autocomplete` | Autofill is off unless this is set, e.g. `name` or `street-address`. Email, password, and tel inputs allow it by default; pass `off` to block it there too. | `string` | `-` |
 | `autofocus` | - | `boolean` | `-` |
 | `clearable` | - | `boolean` | `-` |
 | `disabled` | - | `boolean` | `-` |
@@ -64,7 +65,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-input-border-style` | `solid` | — |
 | `--ep-input-border-width` | `var(--border-width--hairline)` | — |
 | `--ep-input-error-border-color` | `var(--status-danger-border-color)` | error |
-| `--ep-input-focus-border-color` | `var(--primary-color)` | focus |
 
 ### Text
 
@@ -92,9 +92,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
   import { computed, ref, useId, useTemplateRef } from 'vue'
 
   import type { Size } from '../../types'
+  import { autofillAttrs } from '../../utils/autofill'
   import EpInputStyler from '../input-styler/EpInputStyler.vue'
 
   interface Props {
+    /** Autofill is off unless this is set, e.g. `name` or `street-address`. Email, password, and tel inputs allow it by default; pass `off` to block it there too. */
+    autocomplete?: string
     autofocus?: boolean
     clearable?: boolean
     disabled?: boolean
@@ -111,6 +114,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   const {
+    autocomplete = undefined,
     autofocus = false,
     clearable = false,
     disabled = false,
@@ -214,7 +218,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       :autofocus="autofocus"
       :readonly="readonly"
       :required="required"
-      v-bind="$attrs"
+      v-bind="{ ...autofillAttrs(autocomplete, type), ...$attrs }"
       @focus="onFocus"
       @blur="onBlur"
       @keydown="onKeyDown"

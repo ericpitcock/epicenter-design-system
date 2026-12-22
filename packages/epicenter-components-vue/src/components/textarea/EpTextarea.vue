@@ -1,5 +1,8 @@
 <script setup lang="ts">
+  import { autofillAttrs } from '../../utils/autofill'
+
   interface Props {
+    /** Autofill is off unless this is set, e.g. `street-address`. */
     autocomplete?: string
     autofocus?: boolean
     /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
@@ -19,7 +22,7 @@
   }
 
   const {
-    autocomplete = 'on',
+    autocomplete = undefined,
     autofocus = false,
     autosize = false,
     cols = 20,
@@ -70,10 +73,9 @@
       :minlength="minlength"
       :readonly="readonly"
       :autofocus="autofocus"
-      :autocomplete="autocomplete"
       :spellcheck="spellcheck"
       :wrap="wrap"
-      v-bind="$attrs"
+      v-bind="{ ...autofillAttrs(autocomplete), ...$attrs }"
       @focus="onFocus"
       @blur="onBlur"
     />

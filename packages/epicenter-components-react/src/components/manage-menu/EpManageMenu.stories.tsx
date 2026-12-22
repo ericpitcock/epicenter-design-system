@@ -1,4 +1,4 @@
-import { EpButton, EpInput, EpManageMenu, EpOverlay, EpToast } from '@ericpitcock/epicenter-components-react'
+import { EpButton, EpInput, EpManageMenu, EpDialog, EpToast } from '@ericpitcock/epicenter-components-react'
 import type { ManageMenuAction, ManageMenuOption } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -114,7 +114,7 @@ export const ManageMenu: Story = {
           onAction={onAction}
         />
 
-        <EpOverlay
+        <EpDialog
           visible={renameOpen}
           onClose={() => setRenameOpen(false)}
           header={<h2>Rename {noun}</h2>}
@@ -129,18 +129,15 @@ export const ManageMenu: Story = {
             value={draft}
             onChange={setDraft}
             label="Name"
-            autoComplete="off"
-            data-1p-ignore
-            data-lpignore="true"
             onKeyDownCapture={event => {
               if (event.key !== 'Enter') return
               event.preventDefault()
               if (draft.trim()) onRename()
             }}
           />
-        </EpOverlay>
+        </EpDialog>
 
-        <EpOverlay
+        <EpDialog
           visible={deleteOpen}
           onClose={() => setDeleteOpen(false)}
           header={<h2>Delete {noun}?</h2>}
@@ -152,7 +149,7 @@ export const ManageMenu: Story = {
           )}
         >
           <p>“{target?.label}” and everything in it will be removed. This can’t be undone.</p>
-        </EpOverlay>
+        </EpDialog>
 
         <EpToast
           visible={toastOpen}
@@ -295,7 +292,7 @@ export const BulkSelection: Story = {
           {log && <code>{log}</code>}
         </div>
 
-        <EpOverlay
+        <EpDialog
           visible={deleteOpen}
           onClose={() => setDeleteOpen(false)}
           header={<h2>{deleteTitle}</h2>}
@@ -307,7 +304,7 @@ export const BulkSelection: Story = {
           )}
         >
           <p>{names} and everything in {them} will be removed. This can’t be undone.</p>
-        </EpOverlay>
+        </EpDialog>
       </>
     )
   },

@@ -103,7 +103,7 @@ export const EpSignIn = forwardRef<HTMLDivElement, EpSignInProps>(
             type="email"
             size="xlarge"
             placeholder="Email"
-            data-1p-ignore
+            autoComplete="username"
             onClear={() => setEmail('')}
           />
           {state !== 'reset' && (
@@ -115,7 +115,7 @@ export const EpSignIn = forwardRef<HTMLDivElement, EpSignInProps>(
               size="xlarge"
               placeholder="Password"
               iconRight={<Eye />}
-              data-1p-ignore
+              autoComplete="current-password"
               onClear={() => setPassword('')}
             />
           )}

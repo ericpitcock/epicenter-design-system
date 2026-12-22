@@ -113,7 +113,7 @@
             type="email"
             size="xlarge"
             placeholder="Email"
-            data-1p-ignore
+            autocomplete="username"
             @clear="email = ''"
           />
           <ep-input
@@ -124,7 +124,7 @@
             size="xlarge"
             placeholder="Password"
             :icon-right="{ name: 'f-eye' }"
-            data-1p-ignore
+            autocomplete="current-password"
             @clear="password = ''"
           />
           <ep-button

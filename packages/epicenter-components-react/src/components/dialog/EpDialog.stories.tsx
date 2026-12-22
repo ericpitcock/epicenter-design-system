@@ -1,28 +1,28 @@
-import { EpButton, EpInput, EpOverlay } from '@ericpitcock/epicenter-components-react'
+import { EpButton, EpInput, EpDialog } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { centeredSurface } from '../../../storybook/helpers/decorators'
 
-const meta: Meta<typeof EpOverlay> = {
-  title: 'Components/Overlay',
-  component: EpOverlay,
+const meta: Meta<typeof EpDialog> = {
+  title: 'Components/Dialog',
+  component: EpDialog,
   decorators: [centeredSurface],
   argTypes: {
     type: {
       control: 'radio',
       options: ['modal', 'toast'],
-      description: 'The type of overlay to display'
+      description: 'The type of dialog to display'
     },
     backdropClose: {
       control: 'boolean',
-      description: 'Clicking backdrop closes the overlay'
+      description: 'Clicking backdrop closes the dialog'
     }
   }
 }
 
 export default meta
-type Story = StoryObj<typeof EpOverlay>
+type Story = StoryObj<typeof EpDialog>
 
 // `header` and `footer` turn the dialog into a panel with its own surface,
 // border, padding and shadow. This is the shape of a typical form dialog.
@@ -36,7 +36,7 @@ export const Panel: Story = {
         <EpButton className="ep-button-var--primary" onClick={() => setVisible(true)}>
           Rename album
         </EpButton>
-        <EpOverlay
+        <EpDialog
           {...args}
           visible={visible}
           onClose={() => setVisible(false)}
@@ -56,9 +56,9 @@ export const Panel: Story = {
             value={name}
             onChange={setName}
             label="Name"
-            inputId="overlay-story-name"
+            inputId="dialog-story-name"
           />
-        </EpOverlay>
+        </EpDialog>
       </>
     )
   },
@@ -69,7 +69,7 @@ export const Panel: Story = {
 }
 
 // Open it, press Escape, then open it again. The browser closes a modal on
-// Escape by itself; the overlay forwards the dialog's close event to onClose
+// Escape by itself; EpDialog forwards the native close event to onClose
 // so `visible` follows, and the second open works.
 export const EscapeAndReopen: Story = {
   render: () => {
@@ -84,7 +84,7 @@ export const EscapeAndReopen: Story = {
           </EpButton>
           <span>Closed {closes} time{closes === 1 ? '' : 's'}</span>
         </div>
-        <EpOverlay
+        <EpDialog
           visible={visible}
           onClose={() => {
             setVisible(false)
@@ -93,7 +93,7 @@ export const EscapeAndReopen: Story = {
           header={<h2>Press Escape</h2>}
         >
           <p>Then open this dialog again from the button behind it.</p>
-        </EpOverlay>
+        </EpDialog>
       </>
     )
   }
@@ -110,7 +110,7 @@ export const Confirm: Story = {
         <EpButton className="ep-button-var--danger" onClick={() => setVisible(true)}>
           Delete album
         </EpButton>
-        <EpOverlay
+        <EpDialog
           visible={visible}
           onClose={() => setVisible(false)}
           header={<h2>Delete “Summer 2026”?</h2>}
@@ -130,7 +130,7 @@ export const Confirm: Story = {
           }
         >
           <p>This removes the folder and the 214 files in it.</p>
-        </EpOverlay>
+        </EpDialog>
       </>
     )
   }

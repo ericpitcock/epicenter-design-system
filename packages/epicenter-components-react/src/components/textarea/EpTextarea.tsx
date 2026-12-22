@@ -1,8 +1,10 @@
 import { ChangeEvent, FocusEvent, forwardRef } from 'react';
 
+import { autofillAttrs } from '../../utils/autofill';
+
 export interface EpTextareaProps {
-  /** Controls autocomplete behavior */
-  autoComplete?: 'on' | 'off';
+  /** Autofill is off unless this is set, e.g. `street-address`. */
+  autoComplete?: string;
   /** If true, automatically focuses on mount */
   autoFocus?: boolean;
   /** Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. */
@@ -60,7 +62,7 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   readOnly = false,
   autoFocus = false,
   autosize = false,
-  autoComplete = 'on',
+  autoComplete,
   spellCheck = false,
   wrap = 'soft',
   onChange,
@@ -90,7 +92,7 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
         minLength={minLength}
         readOnly={readOnly}
         autoFocus={autoFocus}
-        autoComplete={autoComplete}
+        {...autofillAttrs(autoComplete)}
         spellCheck={spellCheck}
         wrap={wrap}
         onChange={onChange}

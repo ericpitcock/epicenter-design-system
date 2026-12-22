@@ -3,6 +3,7 @@
   import Search01 from '@ericpitcock/epicenter-icons-vue/Search01'
   import { computed, useTemplateRef } from 'vue'
 
+  import { autofillAttrs } from '../../utils/autofill'
   import { parseSearchInput, type SearchQuery, type SearchTerms, toSearchTerms } from '../../utils/search-terms'
 
   interface Props {
@@ -173,6 +174,7 @@
         class="ep-multi-search__input"
         type="text"
         data-focus-ring="none"
+        v-bind="autofillAttrs()"
         :aria-label="label"
         :autofocus="autofocus"
         :disabled="disabled"

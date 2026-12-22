@@ -1,8 +1,13 @@
 import React, { forwardRef, ReactNode, useId, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
 
+import { autofillAttrs } from '../../utils/autofill'
 import { EpInputStyler } from '../input-styler/EpInputStyler'
 
 export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'onChange' | 'onFocus' | 'onBlur'> {
+  /**
+   * Autofill is off unless this is set, e.g. `name` or `street-address`. Email, password, and tel inputs allow it by default; pass `off` to block it there too.
+   */
+  autoComplete?: string
   /**
    * If true, automatically focuses the input on mount.
    * @default false
@@ -106,6 +111,7 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
   inputId,
   label = '',
   type = 'text',
+  autoComplete,
   placeholder,
   value = '',
   onChange,
@@ -198,6 +204,7 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
         autoFocus={autofocus}
         readOnly={readonly}
         required={required}
+        {...autofillAttrs(autoComplete, type)}
         {...rest}
       />
     </EpInputStyler>

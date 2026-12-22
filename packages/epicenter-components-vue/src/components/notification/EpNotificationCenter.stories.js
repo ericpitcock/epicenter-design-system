@@ -1,4 +1,4 @@
-import { EpButton, EpContainer, EpNotification, EpNotifications, useNotifications, EpOverlay } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpContainer, EpNotification, EpNotifications, useNotifications, EpDialog } from '@ericpitcock/epicenter-components-vue'
 import { faker } from '@faker-js/faker'
 import { ref } from 'vue'
 
@@ -30,7 +30,7 @@ export const NotificationCenter = args => ({
     EpContainer,
     EpNotification,
     EpNotifications,
-    EpOverlay,
+    EpDialog,
   },
   setup() {
     const initNotifications = [
@@ -87,17 +87,17 @@ export const NotificationCenter = args => ({
       clearNotifications
     } = useNotifications(initNotifications)
 
-    const showOverlay = ref(false)
-    const overlayType = ref('toast')
+    const showDialog = ref(false)
+    const dialogType = ref('toast')
 
     function showToast() {
-      overlayType.value = 'toast'
-      showOverlay.value = true
+      dialogType.value = 'toast'
+      showDialog.value = true
     }
 
     const showModal = () => {
-      overlayType.value = 'modal'
-      showOverlay.value = true
+      dialogType.value = 'modal'
+      showDialog.value = true
     }
 
     return {
@@ -105,10 +105,10 @@ export const NotificationCenter = args => ({
       notifications,
       removeNotification,
       clearNotifications,
-      showOverlay,
+      showDialog,
       showModal,
       showToast,
-      overlayType,
+      dialogType,
     }
   },
   template: `
@@ -125,18 +125,18 @@ export const NotificationCenter = args => ({
       <ep-button style="margin-top: 2rem;" @click="showModal">
         Show Modal
       </ep-button>
-      <ep-overlay
-        :type="overlayType"
+      <ep-dialog
+        :type="dialogType"
         backdrop-close
-        v-model:modelValue="showOverlay"
+        v-model:modelValue="showDialog"
       >
         <ep-notification
           id="toast"
           message="This is a toast notification!"
           :timestamp="new Date().toISOString()"
-          @dismiss="showOverlay = false"
+          @dismiss="showDialog = false"
         />
-      </ep-overlay>
+      </ep-dialog>
     </div>
   `
 })

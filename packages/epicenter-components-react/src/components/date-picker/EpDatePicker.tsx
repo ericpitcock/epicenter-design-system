@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { useLatest } from '../../hooks/useLatest';
+import { autofillAttrs } from '../../utils/autofill';
 
 type FlatpickrInstance = {
   destroy: () => void;
@@ -159,6 +160,7 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
           ref={inputRef}
           type="text"
           className="ep-date-picker__input"
+          {...autofillAttrs()}
           {...mergedInputProps}
         />
       </div>

@@ -39,6 +39,12 @@ export default {
         }
       }
     },
+    autocomplete: {
+      name: 'Autocomplete',
+      control: {
+        type: 'text'
+      }
+    },
     placeholder: {
       name: 'Placeholder',
       control: {
@@ -231,7 +237,6 @@ export const Input = args => ({
         :style="styles"
         v-model="modelValue"
         @clear="clear"
-        data-1p-ignore
       >
         <template
           v-if="iconLeftComponent"
