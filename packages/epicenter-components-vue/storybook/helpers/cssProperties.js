@@ -42,21 +42,144 @@ const KEYWORD_OPTIONS = {
   'resize': ['none', 'both', 'horizontal', 'vertical']
 }
 
-const NUMBER_TOKENS = new Set([
-  'opacity', 'scale', 'rotate', 'stroke-width', 'line-height', 'duration', 'delay'
-])
+// Slider bounds per property token, as [min, max, step] in rem (1rem = 10px).
+const LENGTH_RANGES = {
+  'border-radius': [0, 3, 0.1],
+  'border-width': [0, 1, 0.1],
+  'outline-width': [0, 1, 0.1],
+  'outline-offset': [-1, 1, 0.1],
+  'stroke-width': [0, 1, 0.1],
+  'text-underline-offset': [0, 1, 0.1],
+  'font-size': [0.8, 4, 0.1],
+  'line-height': [0.8, 6, 0.1],
+  'letter-spacing': [-0.1, 0.5, 0.01],
+  'offset': [-4, 4, 0.1],
+  'offset-x': [-4, 4, 0.1],
+  'offset-y': [-4, 4, 0.1],
+  ...Object.fromEntries(
+    ['margin', 'margin-block', 'margin-block-start', 'margin-block-end',
+      'margin-inline', 'margin-inline-start', 'margin-inline-end']
+      .map(token => [token, [-4, 8, 0.1]])
+  ),
+  ...Object.fromEntries(
+    ['gap', 'row-gap', 'column-gap', 'padding', 'padding-block',
+      'padding-block-start', 'padding-block-end', 'padding-inline',
+      'padding-inline-start', 'padding-inline-end',
+      'scroll-padding-block-start', 'scroll-padding-block-end']
+      .map(token => [token, [0, 8, 0.1]])
+  ),
+  ...Object.fromEntries(
+    ['size', 'width', 'height', 'min-width', 'min-height']
+      .map(token => [token, [0, 10, 0.1]])
+  ),
+  'max-width': [0, 120, 1],
+  'max-height': [0, 120, 1]
+}
+
+// Bounds for a length whose default is in some other unit.
+const UNIT_RANGES = {
+  'em': [0, 3, 0.05],
+  'px': [0, 20, 0.5],
+  '%': [0, 100, 1],
+  'ch': [0, 120, 1],
+  'vw': [0, 100, 1],
+  'vh': [0, 100, 1],
+  'dvh': [0, 100, 1]
+}
+
+const UNITLESS_RANGES = {
+  'opacity': [0, 1, 0.05],
+  'scale': [0, 2, 0.05],
+  'line-height': [0.8, 3, 0.05],
+  'stroke-width': [0, 10, 0.5]
+}
+
+const TIME_RANGES = { ms: [0, 2000, 50], s: [0, 5, 0.1] }
+
+const tokenDefaults = Object.fromEntries(
+  [
+    ...customProperties.globals,
+    ...customProperties.components.flatMap(component => component.properties)
+  ].map(property => [property.name, property.default])
+)
+
+/** Follows a default that is only a token reference to the value behind it. */
+const resolveDefault = value => {
+  const seen = new Set()
+  let resolved = String(value).trim()
+  let reference
+  while ((reference = /^var\((--[\w-]+)\)$/.exec(resolved)?.[1])) {
+    if (seen.has(reference) || !(reference in tokenDefaults)) break
+    seen.add(reference)
+    resolved = String(tokenDefaults[reference]).trim()
+  }
+  return resolved
+}
+
+/** Whether a value has several parts, like the `0.4rem 0.8rem` of a padding. */
+const isMultiValue = value => {
+  let depth = 0
+  for (const character of value) {
+    if (character === '(') depth++
+    else if (character === ')') depth--
+    else if (depth === 0 && /\s/.test(character)) return true
+  }
+  return false
+}
+
+const toRange = ([min, max, step], unit) => ({ min, max, step, unit })
+
+/**
+ * Slider bounds and unit for a numeric property, or null when one number
+ * cannot express it. The unit is the default's own, so a percentage stays a
+ * percentage; keywords and calc() defaults fall back to rem.
+ */
+const rangeFor = ({ property, default: defaultValue }) => {
+  const value = resolveDefault(defaultValue)
+  if (isMultiValue(value)) return null
+
+  const [, amount, unit] = /^(-?[\d.]+)([a-z%]*)$/.exec(value) ?? []
+
+  if (property === 'duration' || property === 'delay') {
+    return TIME_RANGES[unit] ? toRange(TIME_RANGES[unit], unit) : null
+  }
+  if (property === 'angle') return toRange([0, 360, 1], 'deg')
+  if (UNITLESS_RANGES[property] && !unit) {
+    return toRange(UNITLESS_RANGES[property], '')
+  }
+  if (!LENGTH_RANGES[property]) return null
+  if (property === 'letter-spacing' && unit === 'em') {
+    return toRange(LENGTH_RANGES[property], unit)
+  }
+  if (UNIT_RANGES[unit]) return toRange(UNIT_RANGES[unit], unit)
+
+  // `auto`, `none`, or 0 says nothing about scale: the box could be a whole panel.
+  if (/(^|-)(width|height)$/.test(property) && LENGTH_RANGES[property][1] === 10
+    && !Number(amount)) {
+    return toRange([0, 60, 0.5], 'rem')
+  }
+
+  // Leave headroom above a large default. Radii are exempt: the "full" token is
+  // 999rem, which would make the slider useless.
+  const [min, max, step] = LENGTH_RANGES[property]
+  const headroom = property === 'border-radius' ? 0 : Math.ceil(amount * 2) || 0
+  return toRange([min, Math.max(max, headroom), step], 'rem')
+}
 
 /** The control a property's type calls for. */
-const controlFor = property => {
+const controlFor = (property, range) => {
   if (property.property.endsWith('-color')) return { type: 'color' }
-  if (KEYWORD_OPTIONS[property.property]) {
-    return { type: 'select', options: KEYWORD_OPTIONS[property.property] }
+  if (KEYWORD_OPTIONS[property.property]) return { type: 'select' }
+  if (range) {
+    const { min, max, step } = range
+    return { type: 'range', min, max, step }
   }
-  if (NUMBER_TOKENS.has(property.property)) return { type: 'number' }
-  // Everything else takes a CSS length, which needs its unit — a number control
-  // would silently drop the `rem`.
   return { type: 'text' }
 }
+
+/** A slider's number with its unit; anything else is already CSS. */
+const cssValue = (property, value) =>
+  typeof value === 'number' ? `${value}${rangeFor(property)?.unit ?? ''}` : value
 
 /**
  * A stable, URL-safe arg key for a property: the part after `--ep-<block>-`,
@@ -106,18 +229,26 @@ export const cssPropArgTypes = (block, options = {}) => {
   const hasStates = properties.some(property => property.state)
 
   return Object.fromEntries(
-    properties.map(property => [
-      argKeyFor(block, property.name),
-      {
-        ...(options.if ? { if: options.if } : {}),
-        name: property.name,
-        control: controlFor(property),
-        table: {
-          category: categoryFor(property, hasStates),
-          defaultValue: { summary: property.default }
+    properties.map(property => {
+      const range = rangeFor(property)
+
+      return [
+        argKeyFor(block, property.name),
+        {
+          ...(options.if ? { if: options.if } : {}),
+          name: range?.unit ? `${property.name} (${range.unit})` : property.name,
+          control: controlFor(property, range),
+          // Storybook reads a select's options from the argType, not the control.
+          ...(KEYWORD_OPTIONS[property.property]
+            ? { options: KEYWORD_OPTIONS[property.property] }
+            : {}),
+          table: {
+            category: categoryFor(property, hasStates),
+            defaultValue: { summary: property.default }
+          }
         }
-      }
-    ])
+      ]
+    })
   )
 }
 
@@ -141,9 +272,9 @@ const ruleFor = (block, args, options) => {
   if (!gateOpen(options.if, args)) return ''
 
   const declarations = controllable(block, options)
-    .map(property => [property.name, args[argKeyFor(block, property.name)]])
+    .map(property => [property, args[argKeyFor(block, property.name)]])
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([name, value]) => `  ${name}: ${value};`)
+    .map(([property, value]) => `  ${property.name}: ${cssValue(property, value)};`)
 
   return declarations.length
     ? `${entry.class} {\n${declarations.join('\n')}\n}`
@@ -185,6 +316,7 @@ export const withCssProps = (block, options = {}) => (story, context) =>
 export const cssPropStyles = (block, args, options = {}) =>
   Object.fromEntries(
     controllable(block, options)
-      .map(property => [property.name, args[argKeyFor(block, property.name)]])
+      .map(property => [property, args[argKeyFor(block, property.name)]])
       .filter(([, value]) => value !== undefined && value !== null && value !== '')
+      .map(([property, value]) => [property.name, cssValue(property, value)])
   )

@@ -193,7 +193,7 @@ Button.args = {
   enabledIcons: true,
   iconLeft: 'CloudDownload',
   iconRight: 'None',
-  borderRadius: '0.3rem',
+  borderRadius: 0.3,
 }
 
 export const AsLoading = args => ({
@@ -303,7 +303,7 @@ AsLoading.args = {
   enabledIcons: false,
   iconLeft: 'CloudDownload',
   iconRight: 'None',
-  borderRadius: '0.3rem',
+  borderRadius: 0.3,
   loader: 'Dots',
 }
 
@@ -383,7 +383,7 @@ AsToggle.args = {
   enabledIcons: false,
   iconLeft: 'None',
   iconRight: 'None',
-  borderRadius: '0.3rem',
+  borderRadius: 0.3,
 }
 
 AsToggle.argTypes = {
