@@ -5,6 +5,7 @@ import React, {
   useRef,
   useEffect,
   KeyboardEvent,
+  ReactNode,
 } from 'react';
 
 import { EpInput } from '../input/EpInput';
@@ -15,6 +16,8 @@ export interface SearchResult {
 
 export interface EpSearchTypeaheadProps {
   className?: string;
+  /** Icon content for left side of the input. */
+  iconLeft?: ReactNode;
   inputProps?: React.ComponentProps<typeof EpInput>;
   onClear?: () => void;
   onSearch?: (query: string) => void;
@@ -29,6 +32,7 @@ export const EpSearchTypeahead = forwardRef<HTMLDivElement, EpSearchTypeaheadPro
     {
       resultsKey,
       returnedSearchResults,
+      iconLeft,
       inputProps = {},
       value: controlledValue,
       onClear,
@@ -211,6 +215,7 @@ export const EpSearchTypeahead = forwardRef<HTMLDivElement, EpSearchTypeaheadPro
       <div ref={setRootRef} className={`ep-search-typeahead ${className}`.trim()} {...props}>
         <EpInput
           {...mergedInputProps}
+          iconLeft={iconLeft ?? mergedInputProps.iconLeft}
           ref={inputRef}
           value={searchQuery}
           onChange={handleInput}

@@ -9,6 +9,24 @@
   --font-weight--extra-bold: 'wght' 800;
   --font-weight--black: 'wght' 900;
   --font-weight--default: var(--font-weight--medium);
+  --font-weight--code: 'wght' 450;
+}
+
+// Code needs slightly more weight in the light theme to hold the same optical
+// density. light-dark() only takes colors, so this follows the theme the way
+// color-scheme does: the OS preference, unless a theme class pins it.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --font-weight--code: 'wght' 400;
+  }
+}
+
+.light-theme {
+  --font-weight--code: 'wght' 450;
+}
+
+.dark-theme {
+  --font-weight--code: 'wght' 400;
 }
 
 .font-weight--thin {

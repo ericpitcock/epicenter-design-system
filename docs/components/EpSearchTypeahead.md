@@ -16,10 +16,10 @@
 | `search` | - | - |
 | `selection` | - | - |
 
-
-::: info
-This component does not use slots.
-:::
+## Slots
+| Name | Description |
+|------|-------------|
+| `icon-left` | Optional icon displayed on the left side of the input |
 
 ## CSS Custom Properties
 
@@ -245,7 +245,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
       @keydown.prevent.up="onActiveItemIndexUpdate(-1)"
       @keydown.enter="onEnter"
       @keydown.esc="resetSearch"
-    />
+    >
+      <template
+        v-if="$slots['icon-left']"
+        #icon-left
+      >
+        <!-- @slot Optional icon displayed on the left side of the input -->
+        <slot name="icon-left" />
+      </template>
+    </ep-input>
     <div
       v-if="isOpen"
       ref="resultsListRef"

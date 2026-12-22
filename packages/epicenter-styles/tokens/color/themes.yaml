@@ -59,15 +59,20 @@ overlay-color:
 box-shadow-color:
   dark: rgba(0, 0, 0, 0.3)
   light: rgba(0, 0, 0, 0.1)
+# light-dark() only takes colors, so a whole shadow keeps its offsets in `geometry`
+# and pairs just the color.
 drop-shadow:
-  dark: 0 5px 8px rgba(0, 0, 0, 0.2)
-  light: 0 5px 8px rgba(0, 0, 0, 0.05)
+  geometry: 0 5px 8px
+  dark: rgba(0, 0, 0, 0.2)
+  light: rgba(0, 0, 0, 0.05)
 drop-shadow--large:
-  dark: 0 2px 20px rgba(0, 0, 0, 0.5)
-  light: 0 2px 20px rgba(0, 0, 0, 0.15)
+  geometry: 0 2px 20px
+  dark: rgba(0, 0, 0, 0.5)
+  light: rgba(0, 0, 0, 0.15)
 drop-shadow--large--north:
-  dark: 0 -10px 10px rgba(0, 0, 0, 0.25)
-  light: 0 -10px 10px rgba(0, 0, 0, 0.15)
+  geometry: 0 -10px 10px
+  dark: rgba(0, 0, 0, 0.25)
+  light: rgba(0, 0, 0, 0.15)
 
 # Text
 text-color:

@@ -159,7 +159,15 @@
       @keydown.prevent.up="onActiveItemIndexUpdate(-1)"
       @keydown.enter="onEnter"
       @keydown.esc="resetSearch"
-    />
+    >
+      <template
+        v-if="$slots['icon-left']"
+        #icon-left
+      >
+        <!-- @slot Optional icon displayed on the left side of the input -->
+        <slot name="icon-left" />
+      </template>
+    </ep-input>
     <div
       v-if="isOpen"
       ref="resultsListRef"

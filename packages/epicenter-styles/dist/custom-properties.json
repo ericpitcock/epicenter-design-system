@@ -670,19 +670,19 @@
     },
     {
       "name": "--drop-shadow",
-      "default": "light-dark(0 5px 8px rgba(0, 0, 0, 0.05), 0 5px 8px rgba(0, 0, 0, 0.2))",
+      "default": "0 5px 8px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.2))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
     {
       "name": "--drop-shadow--large",
-      "default": "light-dark(0 2px 20px rgba(0, 0, 0, 0.15), 0 2px 20px rgba(0, 0, 0, 0.5))",
+      "default": "0 2px 20px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
     {
       "name": "--drop-shadow--large--north",
-      "default": "light-dark(0 -10px 10px rgba(0, 0, 0, 0.15), 0 -10px 10px rgba(0, 0, 0, 0.25))",
+      "default": "0 -10px 10px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.25))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
@@ -871,6 +871,12 @@
     {
       "name": "--font-weight--bold",
       "default": "'wght' 700",
+      "file": "packages/epicenter-styles/scss/type/_font-weight.scss",
+      "themeAware": false
+    },
+    {
+      "name": "--font-weight--code",
+      "default": "'wght' 400",
       "file": "packages/epicenter-styles/scss/type/_font-weight.scss",
       "themeAware": false
     },
@@ -4931,7 +4937,7 @@
         },
         {
           "name": "--ep-code-view-font-variation-settings",
-          "default": "light-dark(\"wght\" 450, \"wght\" 400)",
+          "default": "var(--font-weight--code)",
           "group": "text",
           "part": null,
           "state": null,

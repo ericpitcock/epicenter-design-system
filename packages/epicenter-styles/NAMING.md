@@ -104,7 +104,7 @@ back to closest to the viewer.
 |---|---|
 | `--space--1` … `--space--10` | 0.4 → 6.4rem |
 | `--font-size--*` | tiny, xsmall, small, default, body, large, jumbo |
-| `--font-weight--*` | thin … black, default |
+| `--font-weight--*` | thin … black, default, code (theme-aware) |
 | `--text-line-height--*` | tight, normal, loose |
 | `--border-radius--*` | small, default, large, full |
 | `--border-width--*` | hairline, thick |

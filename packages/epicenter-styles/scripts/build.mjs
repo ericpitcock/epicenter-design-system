@@ -305,6 +305,16 @@ function assertIsColor(key, value, filePath, seedNames) {
     )
   }
 
+  // light-dark() takes colors only. A length or number left outside a color
+  // function means a whole shadow or some other value was put in the pair.
+  if (/(?:^|[\s,])[-+]?\.?\d/.test(bare)) {
+    throw new Error(
+      `${path.basename(filePath)}: "${key}: ${value}" is not a color, but a themed token ` +
+      'becomes an argument to light-dark(), which only takes colors. For a shadow, put ' +
+      'the offsets in `geometry` and only the color in the pair.'
+    )
+  }
+
   // A derivation from a seed that does not exist renders as transparent black
   // and nothing errors, so check the origin names something theme.yaml declares.
   const origins = String(value).matchAll(/\bfrom\s+var\(\s*(--[a-zA-Z0-9-]+)\s*\)/g)
@@ -390,7 +400,8 @@ function writeCSS(filePath, yamlData, { grayscale, seedNames }) {
     const lightValue = resolveNeutral(value.light ?? value.dark, key, filePath, grayscale)
     assertIsColor(key, darkValue, filePath, seedNames)
     assertIsColor(key, lightValue, filePath, seedNames)
-    cssOutput += `  --${key}: light-dark(${lightValue}, ${darkValue});\n`
+    const geometry = value.geometry ? `${value.geometry} ` : ''
+    cssOutput += `  --${key}: ${geometry}light-dark(${lightValue}, ${darkValue});\n`
   })
 
   cssOutput += `}\n`

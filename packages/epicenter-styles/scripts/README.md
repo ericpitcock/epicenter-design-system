@@ -40,7 +40,7 @@ dist/
 **Token file format:**
 - Simple properties: `property-name: value`
 - A color with a wide-gamut version: `property-name: { srgb: value1, p3: value2 }` — `p3` goes in a `@media (color-gamut: p3)` block
-- Theme-specific: `property-name: { dark: value1, light: value2 }` — any file with that shape becomes `light-dark()` pairs
+- Theme-specific: `property-name: { dark: value1, light: value2 }` — any file with that shape becomes `light-dark()` pairs. The values must be colors; a shadow adds `geometry: 0 5px 8px` for its offsets
 - `neutral(N)` / `neutral(N, alpha)` in a themed value: the lightness of `gray-N` on the `--neutral-color` seed
 - Relative-color derivations must originate from a seed declared in `tokens/theme.yaml`; the build fails otherwise
 
