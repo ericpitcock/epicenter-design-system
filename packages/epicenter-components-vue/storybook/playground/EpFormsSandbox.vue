@@ -65,7 +65,7 @@
       errorPhone: 'Ingrese un número de teléfono válido'
     },
     english: {
-      welcome: 'Welcome to Eric\'s Tacos!',
+      welcome: 'Welcome to Eric’s Tacos!',
       orderType: 'Order Type',
       pickup: 'Pickup',
       delivery: 'Delivery',
