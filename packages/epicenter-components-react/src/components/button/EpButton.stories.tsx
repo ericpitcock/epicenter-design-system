@@ -19,11 +19,11 @@ import {
 import type { EpButtonProps } from '@ericpitcock/epicenter-components-react';
 import { ArrowDown01 } from '@ericpitcock/epicenter-icons-react/ArrowDown01.jsx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CSSProperties, ComponentType, useState } from 'react';
+import { CSSProperties, ComponentType, ReactNode, useState } from 'react';
 
 import { centeredBg } from '../../../storybook/helpers/decorators';
 import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint';
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons';
+import { hiddenIconArgTypes, iconArgs, iconArgTypes, useStoryIcon } from '../../../storybook/helpers/iconControls';
 
 const loaderComponents: Record<string, ComponentType> = {
   Dots: EpLoaderDots,
@@ -66,10 +66,11 @@ type ButtonStoryProps = EpButtonProps & {
 const meta: Meta<ButtonStoryProps> = {
   title: 'Components/Button',
   component: EpButton,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['iconLeft', 'iconRight']) },
   decorators: [withTint('button'), centeredBg],
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     classes: {
       name: 'Style',
       options: [
@@ -123,37 +124,6 @@ const meta: Meta<ButtonStoryProps> = {
       },
       table: {
         category: 'Base Props',
-      },
-    },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconLeftName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconRightName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
       },
     },
     backgroundColor: {
@@ -324,16 +294,16 @@ const Template = (args: ButtonStoryProps) => {
   const styles = customStyles(args);
   const variantClass = variantClassFor(args.classes);
 
-  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
-  const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
+  const iconLeft = useStoryIcon(args, 'iconLeft');
+  const iconRight = useStoryIcon(args, 'iconRight');
 
   return (
     <EpButton
       size={args.size}
       disabled={args.disabled}
       className={variantClass}
-      iconLeft={IconLeft ? <IconLeft /> : undefined}
-      iconRight={IconRight ? <IconRight /> : undefined}
+      iconLeft={iconLeft}
+      iconRight={iconRight}
       style={styles}
       onClick={() => console.log('Button clicked!')}
     >
@@ -383,31 +353,31 @@ const LoadingTemplate = (args: LoadingStoryProps) => {
 
   const variantClass = args.classes ? variantMapping[args.classes] || '' : '';
   const LoaderComponent = args.loader ? loaderComponents[args.loader] : EpLoaderDots;
-  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
-  const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
+  const iconStyle = {
+    transition: 'opacity var(--duration--slow) ease',
+    ...(isLoading && { opacity: 0 }),
+  };
 
-  const hasLabel = !!args.label || (!IconLeft && !IconRight);
+  const iconLeft = useStoryIcon(args, 'iconLeft', iconStyle);
+  const iconRight = useStoryIcon(args, 'iconRight', iconStyle);
+
+  const hasLabel = !!args.label || (!iconLeft && !iconRight);
 
   // The loader is centered on the whole button, so it can sit in whichever
   // slot renders first; everything else fades out in place, keeping the
   // button's width.
-  const loaderSlot = hasLabel ? 'default' : IconLeft ? 'left' : 'right';
+  const loaderSlot = hasLabel ? 'default' : iconLeft ? 'left' : 'right';
   const loader = isLoading && (
     <span className="ep-button__async-loader">
       <LoaderComponent />
     </span>
   );
 
-  const iconStyle = {
-    transition: 'opacity var(--duration--slow) ease',
-    ...(isLoading && { opacity: 0 }),
-  };
-
-  const renderIcon = (Icon: ComponentType<any> | null, slot: 'left' | 'right') => {
-    if (!Icon) return undefined;
+  const renderIcon = (icon: ReactNode, slot: 'left' | 'right') => {
+    if (!icon) return undefined;
     return (
       <>
-        <Icon style={iconStyle} />
+        {icon}
         {loaderSlot === slot && loader}
       </>
     );
@@ -424,8 +394,8 @@ const LoadingTemplate = (args: LoadingStoryProps) => {
       className={variantClass}
       size={args.size}
       aria-disabled={isLoading ? true : undefined}
-      iconLeft={renderIcon(IconLeft, 'left')}
-      iconRight={renderIcon(IconRight, 'right')}
+      iconLeft={renderIcon(iconLeft, 'left')}
+      iconRight={renderIcon(iconRight, 'right')}
       style={{ position: 'relative', ...(isLoading && { pointerEvents: 'none' }) }}
       onClick={onClick}
     >
@@ -500,7 +470,7 @@ const ToggleTemplate = (args: ToggleStoryProps) => {
   };
 
   const variantClass = args.classes ? variantMapping[args.classes] || '' : '';
-  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
+  const iconLeft = useStoryIcon(args, 'iconLeft');
 
   const onClick = () => {
     if (args.disabled) return;
@@ -513,7 +483,7 @@ const ToggleTemplate = (args: ToggleStoryProps) => {
         className={`${variantClass}${isActive ? ' ep-button--selected' : ''}`}
         size={args.size}
         disabled={args.disabled}
-        iconLeft={IconLeft ? <IconLeft /> : undefined}
+        iconLeft={iconLeft}
         onClick={onClick}
       >
         {args.label}
@@ -534,6 +504,7 @@ export const AsToggle: StoryObj<ToggleStoryProps> = {
     iconLeftName: 'None',
   },
   argTypes: {
+    ...hiddenIconArgTypes('iconRight'),
     label: {
       name: 'Label',
       control: { type: 'text' },
@@ -551,16 +522,6 @@ export const AsToggle: StoryObj<ToggleStoryProps> = {
     disabled: {
       name: 'Disabled',
       control: { type: 'boolean' },
-    },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: { type: 'boolean' },
-    },
-    iconLeftName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon',
-      options: componentNames,
-      control: { type: 'select' },
     },
   },
 };
@@ -582,8 +543,8 @@ const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
   const styles = customStyles(args);
   const variantClass = variantClassFor(args.classes);
 
-  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
-  const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
+  const iconLeft = useStoryIcon(args, 'iconLeft');
+  const iconRight = useStoryIcon(args, 'iconRight');
 
   return (
     <div className="ep-split-button">
@@ -592,8 +553,8 @@ const SplitButtonTemplate = (args: SplitButtonStoryProps) => {
         style={styles}
         disabled={args.disabled}
         size={args.size}
-        iconLeft={IconLeft ? <IconLeft /> : undefined}
-        iconRight={IconRight ? <IconRight /> : undefined}
+        iconLeft={iconLeft}
+        iconRight={iconRight}
       >
         Download Latest (v1.2)
       </EpButton>
@@ -673,25 +634,6 @@ export const SplitButton: StoryObj<SplitButtonStoryProps> = {
         },
       },
       table: { category: 'Button Style' },
-    },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: { type: 'boolean' },
-      table: { category: 'Icons' },
-    },
-    iconLeftName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
-    iconRightName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
     },
   },
 };

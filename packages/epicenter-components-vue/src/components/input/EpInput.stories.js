@@ -1,14 +1,17 @@
 import { EpInput } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedSurface } from '@sb/helpers/decorators.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { computed, ref, toRef, watch } from 'vue'
 
 export default {
   title: 'Components/Input',
   component: EpInput,
+  args: iconArgs(['iconLeft', 'iconRight']),
   decorators: [withCssProps('input', { except: ['--ep-input-border-color', '--ep-input-border-radius', '--ep-input-caret-color', '--ep-input-disabled-text-color', '--ep-input-font-size', '--ep-input-text-color'] }), paddedSurface],
   argTypes: {
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     inputId: {
       table: { disable: true }
     },
@@ -54,38 +57,6 @@ export default {
     modelValue: {
       table: {
         disable: true
-      }
-    },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconRight: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      // mapping: iconMapping,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
       }
     },
     clearable: {
@@ -227,6 +198,7 @@ export const Input = args => ({
       clear,
       styles,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       iconRightComponent,
     }
   },
@@ -239,16 +211,16 @@ export const Input = args => ({
         @clear="clear"
       >
         <template
-          v-if="iconLeftComponent"
+          v-if="args.enabledIcons && iconLeftComponent"
           #icon-left
         >
-          <component :is="iconLeftComponent" />
+          <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
         </template>
         <template
-          v-if="iconRightComponent && !args.clearable"
+          v-if="args.enabledIcons && iconRightComponent && !args.clearable"
           #icon-right
         >
-          <component :is="iconRightComponent" @click="clear" />
+          <component :is="iconRightComponent" :style="iconStyles('iconRight')" @click="clear" />
         </template>
       </ep-input>
     </div>

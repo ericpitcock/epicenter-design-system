@@ -1,14 +1,17 @@
 import { EpInlineEdit } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedSurface } from '@sb/helpers/decorators.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { ref, toRef } from 'vue'
 
 export default {
   title: 'Components/Inline Edit',
   component: EpInlineEdit,
+  args: iconArgs(['iconLeft']),
   decorators: [withCssProps('inline-edit'), paddedSurface],
   argTypes: {
+    ...iconArgTypes(['iconLeft']),
     modelValue: {
       table: { disable: true }
     },
@@ -16,26 +19,6 @@ export default {
       name: 'Disabled',
       control: {
         type: 'boolean'
-      }
-    },
-    enabledIcons: {
-      name: 'Enable Icon Left',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
       }
     },
   
@@ -60,6 +43,7 @@ export const InlineEdit = args => ({
       args,
       modelValue,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       onSave,
     }
   },
@@ -70,10 +54,10 @@ export const InlineEdit = args => ({
       @save="onSave"
     >
       <template
-        v-if="iconLeftComponent"
+        v-if="args.enabledIcons && iconLeftComponent"
         #icon-left
       >
-        <component :is="iconLeftComponent" />
+        <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
       </template>
     </ep-inline-edit>
   `

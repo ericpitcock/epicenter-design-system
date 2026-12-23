@@ -3,9 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import React, { useState } from 'react'
 
 import { paddedSurface } from '../../../storybook/helpers/decorators'
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons'
+import { iconArgs, iconArgTypes, omitIconArgs, useStoryIcon } from '../../../storybook/helpers/iconControls'
 
 type InputStoryArgs = React.ComponentProps<typeof EpInput> & {
+  enabledIcons: boolean
   iconLeftName: string
   iconRightName: string
 }
@@ -13,11 +14,13 @@ type InputStoryArgs = React.ComponentProps<typeof EpInput> & {
 const meta: Meta<InputStoryArgs> = {
   title: 'Components/Input',
   component: EpInput,
+  args: iconArgs(['iconLeft', 'iconRight']),
   decorators: [paddedSurface],
   parameters: {
     layout: 'centered'
   },
   argTypes: {
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     id: {
       table: { disable: true }
     },
@@ -72,18 +75,6 @@ const meta: Meta<InputStoryArgs> = {
       control: 'text',
       description: 'Error message to display'
     },
-    iconLeftName: {
-      name: 'Icon Left',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
-    iconRightName: {
-      name: 'Icon Right',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
   }
 }
 
@@ -93,18 +84,17 @@ type Story = StoryObj<InputStoryArgs>
 export const Input: Story = {
   render: (args: any) => {
     const [value, setValue] = useState('')
-    const { iconLeftName, iconRightName, ...inputProps } = args
-    const IconLeft = useIconComponent(iconLeftName)
-    const IconRight = useIconComponent(iconRightName)
+    const iconLeft = useStoryIcon(args, 'iconLeft')
+    const iconRight = useStoryIcon(args, 'iconRight')
 
     return (
       <div style={{ width: '400px' }}>
         <EpInput
-          {...inputProps}
+          {...omitIconArgs(args)}
           value={value}
           onChange={setValue}
-          iconLeft={IconLeft ? <IconLeft /> : undefined}
-          iconRight={IconRight ? <IconRight /> : undefined}
+          iconLeft={iconLeft}
+          iconRight={iconRight}
         />
       </div>
     )
@@ -120,6 +110,7 @@ export const Input: Story = {
     errorEnabled: true,
     error: false,
     errorMessage: '',
+    enabledIcons: false,
     iconLeftName: 'None',
     iconRightName: 'None',
   }

@@ -3,20 +3,21 @@ import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons'
+import { iconArgs, iconArgTypes, omitIconArgs, useStoryIcon } from '../../../storybook/helpers/iconControls'
 import { centeredSurface } from '../../../storybook/helpers/decorators'
 import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
 
 const meta: Meta<typeof EpBanner> = {
   title: 'Components/Banner',
   component: EpBanner,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['icon']) },
   decorators: [withTint('banner'), centeredSurface],
   parameters: {
     layout: 'centered'
   },
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['icon'], { maxSize: 128 }),
     dismissable: {
       name: 'Dismissable',
       control: { type: 'boolean' }
@@ -32,12 +33,6 @@ const meta: Meta<typeof EpBanner> = {
     icon: {
       table: { disable: true }
     },
-    iconName: {
-      name: 'Icon',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
     dismiss: {
       table: { disable: true }
     }
@@ -50,7 +45,7 @@ type Story = StoryObj<typeof EpBanner>
 export const Banner: Story = {
   render: (args: any) => {
     const [visible, setVisible] = useState(true)
-    const IconComponent = useIconComponent(args.iconName)
+    const icon = useStoryIcon(args, 'icon')
     
     if (!visible) {
       return (
@@ -64,8 +59,8 @@ export const Banner: Story = {
     return (
       <div style={{ width: '600px' }}>
         <EpBanner
-          {...args}
-          icon={IconComponent ? <IconComponent /> : undefined}
+          {...omitIconArgs(args)}
+          icon={icon}
           dismiss={args.dismissable
             ? <EpButton ariaLabel="Dismiss" iconLeft={<Cancel01 />} />
             : undefined}
@@ -78,6 +73,7 @@ export const Banner: Story = {
     dismissable: true,
     message: 'This is an informational banner message',
     subtext: '',
+    enabledIcons: true,
     iconName: 'InformationCircle',
   }
 }

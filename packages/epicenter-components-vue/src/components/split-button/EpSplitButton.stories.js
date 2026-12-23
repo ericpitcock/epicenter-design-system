@@ -3,7 +3,8 @@ import ArrowDown01 from '@ericpitcock/epicenter-icons-vue/ArrowDown01'
 import { cssPropArgTypes, cssPropStyles } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
 import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { computed, toRef } from 'vue'
 
 // import EpSplitButton from '@/components/split-button/EpSplitButton.vue'
@@ -11,10 +12,11 @@ import { computed, toRef } from 'vue'
 export default {
   title: 'Components/Button/Split Button',
   // component: EpSplitButton,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['iconLeft', 'iconRight']) },
   decorators: [withTint('button'), centeredBg],
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     disabled: {
       name: 'Disabled',
       control: {
@@ -126,37 +128,6 @@ export default {
         category: 'Button Style'
       }
     },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconRight: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
     ...cssPropArgTypes('button', { if: { arg: 'classes', eq: 'Custom' } }),
   }
 }
@@ -200,6 +171,7 @@ export const SplitButton = args => ({
       args,
       customStyles,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       iconRightComponent,
       onSelect,
       menuItems,
@@ -217,14 +189,14 @@ export const SplitButton = args => ({
           v-if="args.enabledIcons && args.iconLeft != 'None'"
           #icon-left
         >
-          <component :is="iconLeftComponent" />
+          <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
         </template>
         Download Latest (v1.2)
         <template
           v-if="args.enabledIcons && args.iconRight != 'None'"
           #icon-right
         >
-          <component :is="iconRightComponent" />
+          <component :is="iconRightComponent" :style="iconStyles('iconRight')" />
         </template>
       </ep-button>
       <ep-dropdown :disabled="args.disabled">

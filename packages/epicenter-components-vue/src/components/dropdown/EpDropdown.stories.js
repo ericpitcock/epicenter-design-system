@@ -3,7 +3,8 @@ import ArrowRight01 from '@ericpitcock/epicenter-icons-vue/ArrowRight01'
 import Coffee02 from '@ericpitcock/epicenter-icons-vue/Coffee02'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { ref, toRef } from 'vue'
 
 const fakeDropdownItems = [
@@ -46,8 +47,10 @@ const fakeDropdownItems = [
 export default {
   title: 'Components/Dropdown',
   component: EpDropdown,
+  args: iconArgs(['iconLeft', 'iconRight']),
   decorators: [withCssProps('dropdown'), centeredBg],
   argTypes: {
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     disabled: {
       name: 'Disabled',
       control: {
@@ -97,38 +100,6 @@ export default {
         category: 'Button Style'
       }
     },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconRight: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    }
-  ,
     ...cssPropArgTypes('dropdown'),
   },
 }
@@ -159,6 +130,7 @@ export const Dropdown = args => ({
       dropdownRef,
       fakeDropdownItems,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       iconRightComponent,
       onSelect,
     }
@@ -186,14 +158,14 @@ export const Dropdown = args => ({
             v-if="args.enabledIcons && args.iconLeft != 'None'"
             #icon-left
           >
-            <component :is="iconLeftComponent" />
+            <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
           </template>
           Choose your coffee
           <template
             v-if="args.enabledIcons && args.iconRight != 'None'"
             #icon-right
           >
-            <component :is="iconRightComponent" />
+            <component :is="iconRightComponent" :style="iconStyles('iconRight')" />
           </template>
         </ep-button>
       </template>

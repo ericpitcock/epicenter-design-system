@@ -1,23 +1,20 @@
 import { EpSearchTypeahead } from '@ericpitcock/epicenter-components-vue'
 import webColors from '@sb/data/webColors.json'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { ref, toRef } from 'vue'
 
 export default {
   title: 'Components/Search/Typeahead',
   component: EpSearchTypeahead,
+  args: iconArgs(['iconLeft']),
   decorators: [withCssProps('search-typeahead')],
   argTypes: {
+    ...iconArgTypes(['iconLeft']),
     resultsKey: { table: { disable: true } },
     returnedSearchResults: { table: { disable: true } },
     inputProps: { table: { disable: true } },
-    iconLeft: {
-      name: 'Icon Left',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
 
     ...cssPropArgTypes('search-typeahead'),
   },
@@ -58,6 +55,7 @@ export const Typeahead = args => ({
       bg,
       clearResults,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       searchResults,
       searchWebColors,
       setBackground,
@@ -81,10 +79,10 @@ export const Typeahead = args => ({
         @clear="clearResults"
       >
         <template
-          v-if="iconLeftComponent"
+          v-if="args.enabledIcons && iconLeftComponent"
           #icon-left
         >
-          <component :is="iconLeftComponent" />
+          <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
         </template>
       </ep-search-typeahead>
     </div>
@@ -92,5 +90,6 @@ export const Typeahead = args => ({
 })
 
 Typeahead.args = {
+  enabledIcons: true,
   iconLeft: 'Search01',
 }

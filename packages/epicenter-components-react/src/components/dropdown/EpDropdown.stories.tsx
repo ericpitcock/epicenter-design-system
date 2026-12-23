@@ -2,18 +2,25 @@ import { EpDropdown, EpDropdownTrigger, EpDropdownContent } from '@ericpitcock/e
 import { EpButton, EpMenu, EpMenuItem } from '@ericpitcock/epicenter-components-react'
 import type { EpDropdownProps } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { centeredBg } from '../../../storybook/helpers/decorators'
+import { iconArgs, iconArgTypes, useStoryIcon } from '../../../storybook/helpers/iconControls'
 
 // alignRight lives on EpDropdownContent; surfacing it here gives it a control.
 type DropdownStoryProps = EpDropdownProps & {
   alignRight?: boolean
+  enabledIcons?: boolean
+  iconLeftName?: string
+  iconRightName?: string
 }
 
 const meta: Meta<DropdownStoryProps> = {
   title: 'Components/Dropdown',
   component: EpDropdown,
+  args: iconArgs(['iconLeft', 'iconRight']),
   decorators: [centeredBg],
   argTypes: {
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     disabled: {
       name: 'Disabled',
       control: {
@@ -61,30 +68,44 @@ export const Default: Story = {
     alignRight: false,
     showOnHover: false,
     autoFocus: true,
+    enabledIcons: true,
+    iconLeftName: 'Coffee02',
+    iconRightName: 'ArrowDown01',
   },
-  render: ({ alignRight, autoFocus, disabled, showOnHover }) => (
-    <EpDropdown
-      autoFocus={autoFocus}
-      disabled={disabled}
-      showOnHover={showOnHover}
-      onOpenChange={(open) => console.log('openChange:', open)}
-    >
-      <EpDropdownTrigger>
-        <EpButton className="ep-button-var--primary">Choose your coffee</EpButton>
-      </EpDropdownTrigger>
-      <EpDropdownContent alignRight={alignRight}>
-        {({ close }) => (
-          <EpMenu onEscape={close} onTab={close}>
-            {menuItems.map((label) => (
-              <EpMenuItem key={label} onSelect={close}>
-                <EpButton className="ep-button--menu-item">{label}</EpButton>
-              </EpMenuItem>
-            ))}
-          </EpMenu>
-        )}
-      </EpDropdownContent>
-    </EpDropdown>
-  )
+  render: ({ alignRight, autoFocus, disabled, showOnHover, ...args }) => {
+    const iconLeft = useStoryIcon(args, 'iconLeft')
+    const iconRight = useStoryIcon(args, 'iconRight')
+
+    return (
+      <EpDropdown
+        autoFocus={autoFocus}
+        disabled={disabled}
+        showOnHover={showOnHover}
+        onOpenChange={(open) => console.log('openChange:', open)}
+      >
+        <EpDropdownTrigger>
+          <EpButton
+            className="ep-button-var--primary"
+            iconLeft={iconLeft}
+            iconRight={iconRight}
+          >
+            Choose your coffee
+          </EpButton>
+        </EpDropdownTrigger>
+        <EpDropdownContent alignRight={alignRight}>
+          {({ close }) => (
+            <EpMenu onEscape={close} onTab={close}>
+              {menuItems.map((label) => (
+                <EpMenuItem key={label} onSelect={close}>
+                  <EpButton className="ep-button--menu-item">{label}</EpButton>
+                </EpMenuItem>
+              ))}
+            </EpMenu>
+          )}
+        </EpDropdownContent>
+      </EpDropdown>
+    )
+  }
 }
 
 // Centering uses inset + auto margins, not transforms: Safari resolves anchor

@@ -3,9 +3,10 @@ import type { SearchResult } from '@ericpitcock/epicenter-components-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons';
+import { iconArgs, iconArgTypes, omitIconArgs, useStoryIcon } from '../../../storybook/helpers/iconControls';
 
 type SearchTypeaheadStoryArgs = ComponentProps<typeof EpSearchTypeahead> & {
+  enabledIcons: boolean;
   iconLeftName: string;
 };
 
@@ -15,14 +16,10 @@ const meta: Meta<SearchTypeaheadStoryArgs> = {
   parameters: {
     layout: 'centered',
   },
+  args: iconArgs(['iconLeft']),
   argTypes: {
+    ...iconArgTypes(['iconLeft']),
     iconLeft: { table: { disable: true } },
-    iconLeftName: {
-      name: 'Icon Left',
-      options: componentNames,
-      control: { type: 'select' },
-      table: { category: 'Icons' },
-    },
   },
 };
 
@@ -45,10 +42,11 @@ export const SearchTypeahead: Story = {
     resultsKey: 'name',
     returnedSearchResults: [],
     inputProps: { placeholder: 'Search for a fruit or vegetable…' },
+    enabledIcons: true,
     iconLeftName: 'Search01',
   },
-  render: ({ iconLeftName, ...args }) => {
-    const IconLeft = useIconComponent(iconLeftName);
+  render: (args) => {
+    const iconLeft = useStoryIcon(args, 'iconLeft');
     const [results, setResults] = useState<SearchResult[]>([]);
     const [selected, setSelected] = useState<SearchResult | null>(null);
 
@@ -65,8 +63,8 @@ export const SearchTypeahead: Story = {
     return (
       <div style={{ width: '32rem', minHeight: '30rem' }}>
         <EpSearchTypeahead
-          {...args}
-          iconLeft={IconLeft ? <IconLeft /> : undefined}
+          {...omitIconArgs(args)}
+          iconLeft={iconLeft}
           returnedSearchResults={results}
           onSearch={search}
           onSelection={(result) => {

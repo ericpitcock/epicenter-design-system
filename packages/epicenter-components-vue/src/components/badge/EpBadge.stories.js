@@ -2,16 +2,18 @@ import { EpBadge } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredSurface } from '@sb/helpers/decorators.js'
 import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { toRef } from 'vue'
 
 export default {
   title: 'Components/Badge',
   component: EpBadge,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['iconLeft', 'iconRight']) },
   decorators: [withTint('badge'), withCssProps('badge'), centeredSurface],
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     label: {
       name: 'Label',
       control: {
@@ -27,37 +29,6 @@ export default {
           default: 'Default',
           large: 'Large',
         },
-      },
-    },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconRight: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
       },
     },
     ...cssPropArgTypes('badge'),
@@ -78,7 +49,7 @@ export const Badge = args => ({
       toRef(args, 'iconRight'),
     )
 
-    return { args, iconLeftComponent, iconRightComponent }
+    return { args, iconLeftComponent, iconStyles: useIconStyles(args), iconRightComponent }
   },
   template: `
     <ep-badge
@@ -88,7 +59,7 @@ export const Badge = args => ({
         v-if="args.enabledIcons && args.iconLeft != 'None'"
         #icon-left
       >
-        <component :is="iconLeftComponent" />
+        <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
       </template>
       <template
         v-if="args.label"
@@ -100,7 +71,7 @@ export const Badge = args => ({
         v-if="args.enabledIcons && args.iconRight != 'None'"
         #icon-right
       >
-        <component :is="iconRightComponent" />
+        <component :is="iconRightComponent" :style="iconStyles('iconRight')" />
       </template>
     </ep-badge>
   `

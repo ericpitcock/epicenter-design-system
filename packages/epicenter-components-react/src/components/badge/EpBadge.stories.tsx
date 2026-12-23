@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { centeredSurface } from '../../../storybook/helpers/decorators';
 import { type TintArgs, tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint';
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons';
+import { iconArgs, iconArgTypes, useStoryIcon } from '../../../storybook/helpers/iconControls';
 
 type BadgeStoryProps = TintArgs & {
   enabledIcons?: boolean;
@@ -16,10 +16,11 @@ type BadgeStoryProps = TintArgs & {
 const meta: Meta<BadgeStoryProps> = {
   title: 'Components/Badge',
   component: EpBadge,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['iconLeft', 'iconRight']) },
   decorators: [withTint('badge'), centeredSurface],
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     label: {
       name: 'Label',
       control: {
@@ -43,37 +44,6 @@ const meta: Meta<BadgeStoryProps> = {
         category: 'Base Props',
       },
     },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconLeftName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
-    iconRightName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      control: {
-        type: 'select',
-      },
-      table: {
-        category: 'Icons',
-      },
-    },
   },
 };
 
@@ -81,14 +51,14 @@ export default meta;
 type Story = StoryObj<BadgeStoryProps>;
 
 const Template = (args: BadgeStoryProps) => {
-  const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
-  const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
+  const iconLeft = useStoryIcon(args, 'iconLeft');
+  const iconRight = useStoryIcon(args, 'iconRight');
 
   return (
     <EpBadge
       size={args.size}
-      iconLeft={IconLeft ? <IconLeft /> : undefined}
-      iconRight={IconRight ? <IconRight /> : undefined}
+      iconLeft={iconLeft}
+      iconRight={iconRight}
     >
       {args.label}
     </EpBadge>

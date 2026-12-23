@@ -1,14 +1,17 @@
 import { EpSelect } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedSurface } from '@sb/helpers/decorators.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { computed, toRef, watch } from 'vue'
 
 export default {
   title: 'Components/Select',
   component: EpSelect,
+  args: iconArgs(['iconLeft']),
   decorators: [withCssProps('select'), paddedSurface],
   argTypes: {
+    ...iconArgTypes(['iconLeft']),
     size: {
       name: 'Size',
       options: ['small', 'default', 'large', 'xlarge'],
@@ -26,26 +29,6 @@ export default {
       name: 'Label',
       control: {
         type: 'text'
-      }
-    },
-    enabledIcons: {
-      name: 'Left Icon Enabled',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Left Icon',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
       }
     },
     selectId: {
@@ -126,13 +109,16 @@ export const Select = args => ({
       }
     })
 
-    return { args, iconLeftComponent, demoWidth }
+    return { args, iconLeftComponent, iconStyles: useIconStyles(args), demoWidth }
   },
   template: `
     <div :style="{ maxWidth: demoWidth }">
       <ep-select v-bind="args">
-        <template #icon-left>
-          <component :is="iconLeftComponent" />
+        <template
+          v-if="args.enabledIcons && iconLeftComponent"
+          #icon-left
+        >
+          <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
         </template>
       </ep-select>
     </div>

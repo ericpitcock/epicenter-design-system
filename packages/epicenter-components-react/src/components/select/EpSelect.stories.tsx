@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useMemo, useState } from 'react'
 
 import { paddedSurface } from '../../../storybook/helpers/decorators'
-import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons'
+import { iconArgs, iconArgTypes, useStoryIcon } from '../../../storybook/helpers/iconControls'
 
 type SelectStoryProps = EpSelectProps & {
   enabledIcons?: boolean
@@ -14,8 +14,10 @@ type SelectStoryProps = EpSelectProps & {
 const meta: Meta<SelectStoryProps> = {
   title: 'Components/Select',
   component: EpSelect,
+  args: iconArgs(['iconLeft']),
   decorators: [paddedSurface],
   argTypes: {
+    ...iconArgTypes(['iconLeft']),
     size: {
       name: 'Size',
       options: ['small', 'default', 'large', 'xlarge'],
@@ -33,26 +35,6 @@ const meta: Meta<SelectStoryProps> = {
       name: 'Label',
       control: {
         type: 'text'
-      }
-    },
-    enabledIcons: {
-      name: 'Left Icon Enabled',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeftName: {
-      if: { arg: 'enabledIcons' },
-      name: 'Left Icon',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
       }
     },
     selectId: {
@@ -121,7 +103,7 @@ export const Select: Story = {
   render: (args: any) => {
     const [value, setValue] = useState<string | number>('')
     const [errorMessage, setErrorMessage] = useState(args.errorMessage)
-    const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined)
+    const iconLeft = useStoryIcon(args, 'iconLeft')
 
     const demoWidth = useMemo(() => {
       const widths: Record<string, string> = {
@@ -156,7 +138,7 @@ export const Select: Story = {
           options={coffeeOptions}
           value={value}
           onChange={setValue}
-          iconLeft={IconLeft ? <IconLeft /> : undefined}
+          iconLeft={iconLeft}
         />
       </div>
     )

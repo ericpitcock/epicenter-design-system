@@ -2,7 +2,8 @@ import { EpButton, EpLoaderBars, EpLoaderBounce, EpLoaderDots, EpLoaderDualRing,
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
 import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
-import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
+import { hiddenIconArgTypes, iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
+import { useIcons } from '@sb/helpers/useIcons.js'
 import { computed, ref, toRef } from 'vue'
 
 const loaderComponents = {
@@ -21,10 +22,11 @@ const loaderComponents = {
 export default {
   title: 'Components/Button',
   component: EpButton,
-  args: { ...tintArgs },
+  args: { ...tintArgs, ...iconArgs(['iconLeft', 'iconRight']) },
   decorators: [withTint('button'), withCssProps('button', { if: { arg: 'classes', eq: 'Custom' } }), centeredBg],
   argTypes: {
     ...tintArgTypes,
+    ...iconArgTypes(['iconLeft', 'iconRight']),
     classes: {
       name: 'Style',
       options: [
@@ -95,38 +97,6 @@ export default {
         category: 'Base Props'
       }
     },
-    enabledIcons: {
-      name: 'Enable Icons',
-      control: {
-        type: 'boolean'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconLeft: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Left',
-      options: componentNames,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
-    iconRight: {
-      if: { arg: 'enabledIcons' },
-      name: 'Icon Right',
-      options: componentNames,
-      // mapping: iconMapping,
-      control: {
-        type: 'select'
-      },
-      table: {
-        category: 'Icons'
-      }
-    },
     ...cssPropArgTypes('button', { if: { arg: 'classes', eq: 'Custom' } }),
     styles: {
       table: { disable: true }
@@ -158,7 +128,7 @@ export const Button = args => ({
       console.log('Button clicked!')
     }
 
-    return { args, buttonProps, onClick, iconLeftComponent, iconRightComponent }
+    return { args, buttonProps, onClick, iconLeftComponent, iconStyles: useIconStyles(args), iconRightComponent }
   },
   template: `
     <ep-button
@@ -170,7 +140,7 @@ export const Button = args => ({
         v-if="args.enabledIcons && args.iconLeft != 'None'"
         #icon-left
       >
-        <component :is="iconLeftComponent" />
+        <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
       </template>
       <template
         v-if="args.label"
@@ -182,7 +152,7 @@ export const Button = args => ({
         v-if="args.enabledIcons && args.iconRight != 'None'"
         #icon-right
       >
-        <component :is="iconRightComponent" />
+        <component :is="iconRightComponent" :style="iconStyles('iconRight')" />
       </template>
     </ep-button>
   `
@@ -248,6 +218,7 @@ export const AsLoading = args => ({
       loaderComponent,
       onClick,
       iconLeftComponent,
+      iconStyles: useIconStyles(args),
       iconRightComponent,
       hasIconLeft,
       hasIconRight,
@@ -269,7 +240,7 @@ export const AsLoading = args => ({
         v-if="hasIconLeft"
         #icon-left
       >
-        <component :is="iconLeftComponent" :style="iconStyle" />
+        <component :is="iconLeftComponent" :style="[iconStyles('iconLeft'), iconStyle]" />
         <span v-if="isLoading && loaderSlot === 'icon-left'" class="ep-button__async-loader">
           <component :is="loaderComponent" />
         </span>
@@ -289,7 +260,7 @@ export const AsLoading = args => ({
         v-if="hasIconRight"
         #icon-right
       >
-        <component :is="iconRightComponent" :style="iconStyle" />
+        <component :is="iconRightComponent" :style="[iconStyles('iconRight'), iconStyle]" />
         <span v-if="isLoading && loaderSlot === 'icon-right'" class="ep-button__async-loader">
           <component :is="loaderComponent" />
         </span>
@@ -356,7 +327,7 @@ export const AsToggle = args => ({
       isActive.value = !isActive.value
     }
 
-    return { args, isActive, iconLeftComponent, onClick }
+    return { args, isActive, iconLeftComponent, iconStyles: useIconStyles(args), onClick }
   },
   template: `
     <div style="width: 200px;">
@@ -367,7 +338,7 @@ export const AsToggle = args => ({
         @click="onClick"
       >
         <template v-if="args.enabledIcons && args.iconLeft !== 'None'" #icon-left>
-          <component :is="iconLeftComponent" />
+          <component :is="iconLeftComponent" :style="iconStyles('iconLeft')" />
         </template>
         <template v-if="args.label" #default>
           {{ args.label }}
@@ -390,6 +361,7 @@ AsToggle.args = {
 }
 
 AsToggle.argTypes = {
+  ...hiddenIconArgTypes('iconRight'),
   label: {
     name: 'Label',
     control: { type: 'text' },
@@ -416,15 +388,5 @@ AsToggle.argTypes = {
   disabled: {
     name: 'Disabled',
     control: { type: 'boolean' },
-  },
-  enabledIcons: {
-    name: 'Enable Icons',
-    control: { type: 'boolean' },
-  },
-  iconLeft: {
-    if: { arg: 'enabledIcons' },
-    name: 'Icon',
-    options: componentNames,
-    control: { type: 'select' },
   },
 }
