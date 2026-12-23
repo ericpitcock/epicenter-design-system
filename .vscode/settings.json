@@ -3,12 +3,14 @@
     "**/node_modules/**": true,
     "**/dist/**": true,
     "**/storybook-static/**": true,
+    "**/storybook-react-static/**": true,
     "**/docs/.vitepress/dist/**": true
   },
   "search.exclude": {
     "**/node_modules/**": true,
     "**/dist/**": true,
     "**/storybook-static/**": true,
+    "**/storybook-react-static/**": true,
     "**/docs/.vitepress/dist/**": true
   },
   "stylelint.validate": ["css", "scss"],

@@ -9,7 +9,9 @@
     "**/node_modules",
     "**/dist",
     "storybook-static",
+    "storybook-react-static",
     "docs/.vitepress/dist",
+    "docs/.vitepress/cache",
     "packages/epicenter-icons-vue",
     "packages/epicenter-icons-react"
   ]
