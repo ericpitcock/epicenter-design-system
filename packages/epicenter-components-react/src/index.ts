@@ -150,6 +150,7 @@ export type { EpToggleButtonProps } from './components/toggle-button/EpToggleBut
 export type { EpFieldsetProps } from './components/fieldset/EpFieldset';
 export type { EpTextareaProps } from './components/textarea/EpTextarea';
 export type { EpInputProps } from './components/input/EpInput';
+export type { LabelPosition } from './utils/field-label';
 export type { EpSelectProps } from './components/select/EpSelect';
 export type { EpInputStylerProps } from './components/input-styler/EpInputStyler';
 export type { EpDatePickerProps, EpDatePickerRef } from './components/date-picker/EpDatePicker';

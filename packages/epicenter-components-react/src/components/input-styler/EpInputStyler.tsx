@@ -55,6 +55,10 @@ export interface EpInputStylerProps {
    */
   label?: string
   /**
+   * Places the label inside the field instead of above it. The control needs a blank placeholder, or a blank `ep-select__placeholder` option.
+   */
+  labelInside?: boolean
+  /**
    * Handler for clear button click
    */
   onClear?: () => void
@@ -69,6 +73,7 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
   id,
   hasInput = false,
   label,
+  labelInside = false,
   clearable = false,
   disabled = false,
   errorEnabled = false,
@@ -85,20 +90,24 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
     'ep-input-styler',
     size !== 'default' && `ep-input-styler--${size}`,
     disabled && 'ep-input-styler--disabled',
-    error && 'ep-input-styler--error'
+    error && 'ep-input-styler--error',
+    label && labelInside && 'ep-input-styler--label-inside'
   ].filter(Boolean).join(' ')
 
   const showClearButton = clearable && hasInput && !disabled
   const showIconRight = iconRight != null && iconRight !== false && (!clearable || iconRightVisible)
 
+  const labelElement = label && (
+    <label className="ep-input-styler__label" htmlFor={id}>
+      {label}
+    </label>
+  )
+
   return (
     <div className="ep-input-styler__container">
-      {label && (
-        <label className="ep-input-styler__label" htmlFor={id}>
-          {label}
-        </label>
-      )}
+      {!labelInside && labelElement}
       <div className={stylerClasses}>
+        {labelInside && labelElement}
         <div className="ep-input-styler__inner">
           {iconLeft != null && iconLeft !== false && (
             <div className={`ep-input-styler__icon-left ep-input-styler__icon-left--${size}`}>
@@ -127,7 +136,7 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
         {children}
       </div>
       {errorEnabled && (
-        <p className="ep-input-styler__error-message">
+        <p id={id ? `${id}-error` : undefined} className="ep-input-styler__error-message">
           {errorMessage || '\u00A0'}
         </p>
       )}

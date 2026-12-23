@@ -1,6 +1,7 @@
 import React, { forwardRef, ReactNode, useId, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
 
 import { autofillAttrs } from '../../utils/autofill'
+import { type LabelPosition, resolveFieldLabel } from '../../utils/field-label'
 import { EpInputStyler } from '../input-styler/EpInputStyler'
 
 export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'onChange' | 'onFocus' | 'onBlur'> {
@@ -50,9 +51,14 @@ export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
    */
   inputId?: string
   /**
-   * Label text for the input (used as placeholder when empty).
+   * Label text for the input.
    */
   label?: string
+  /**
+   * `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above.
+   * @default 'inside'
+   */
+  labelPosition?: LabelPosition
   /**
    * Handler called when input loses focus
    */
@@ -78,7 +84,7 @@ export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
    */
   onFocus?: (value: string) => void
   /**
-   * Placeholder text shown when the input is empty.
+   * Placeholder text shown when the input is empty. Not shown while the label is inside the field.
    */
   placeholder?: string
   /**
@@ -92,8 +98,7 @@ export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
    */
   required?: boolean
   /**
-   * The size variant of the input.
-   * @default 'default'
+   * The size variant of the input. Defaults to `xlarge` when the label is inside the field, otherwise `default`.
    */
   size?: 'default' | 'large' | 'xlarge'
   /**
@@ -110,6 +115,7 @@ export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
 export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
   inputId,
   label = '',
+  labelPosition = 'inside',
   type = 'text',
   autoComplete,
   placeholder,
@@ -120,7 +126,7 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
   autofocus = false,
   required = false,
   readonly = false,
-  size = 'default',
+  size,
   errorEnabled = false,
   error = false,
   errorMessage = '',
@@ -134,15 +140,25 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
   ...rest
 }, ref) => {
   const generatedId = useId()
-  const computedId = inputId || generatedId
-  const computedPlaceholder = placeholder || label
+  // An id passed as a plain attribute lands on the input, so the label follows it
+  const computedId = inputId || rest.id || generatedId
+  const field = resolveFieldLabel(label, labelPosition, size)
+  // The label takes the placeholder's place when it is inside. The placeholder
+  // stays, blank, because the styles tell an empty field by it.
+  const computedPlaceholder = field.labelInside ? ' ' : placeholder || label
   const hasInput = !!value
 
   const inputClasses = [
     'ep-input',
-    size !== 'default' && `ep-input--${size}`,
+    field.size !== 'default' && `ep-input--${field.size}`,
     disabled && 'ep-input--disabled'
   ].filter(Boolean).join(' ')
+
+  // Points assistive tech at the message, which is only there with errorEnabled
+  const errorAttrs = {
+    'aria-invalid': error || undefined,
+    'aria-describedby': error && errorEnabled && errorMessage ? `${computedId}-error` : undefined,
+  }
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event.target.value)
@@ -179,12 +195,13 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
       id={computedId}
       hasInput={hasInput}
       label={label}
+      labelInside={field.labelInside}
       clearable={clearable}
       disabled={disabled}
       errorEnabled={errorEnabled}
       error={error}
       errorMessage={errorMessage}
-      size={size}
+      size={field.size}
       iconLeft={iconLeft}
       iconRight={iconRight}
       onClear={handleClear}
@@ -205,6 +222,7 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
         readOnly={readonly}
         required={required}
         {...autofillAttrs(autoComplete, type)}
+        {...errorAttrs}
         {...rest}
       />
     </EpInputStyler>

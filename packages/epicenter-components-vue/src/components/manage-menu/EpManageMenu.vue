@@ -550,7 +550,6 @@
       <ep-input
         v-model="draft"
         label="Name"
-        :placeholder="`${label} name`"
         @keydown.enter.prevent="draftValid && onSave()"
       />
       <template #footer>

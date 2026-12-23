@@ -563,7 +563,6 @@ export function EpManageMenu({
             value={draft}
             onChange={setDraft}
             label="Name"
-            placeholder={`${label} name`}
             onKeyDownCapture={onDraftKeyDown}
           />
         </EpDialog>

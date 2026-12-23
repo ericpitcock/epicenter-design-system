@@ -1,9 +1,9 @@
-import { EpInput } from '@ericpitcock/epicenter-components-vue'
+import { EpButton, EpInput, EpSelect, EpTextarea } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedSurface } from '@sb/helpers/decorators.js'
 import { iconArgs, iconArgTypes, useIconStyles } from '@sb/helpers/iconControls.js'
 import { useIcons } from '@sb/helpers/useIcons.js'
-import { computed, ref, toRef, watch } from 'vue'
+import { computed, reactive, ref, toRef, watch } from 'vue'
 
 export default {
   title: 'Components/Input',
@@ -25,6 +25,17 @@ export default {
       name: 'Label',
       control: {
         type: 'text'
+      }
+    },
+    labelPosition: {
+      name: 'Label Position',
+      options: ['inside', 'outside'],
+      control: {
+        type: 'radio',
+        labels: {
+          inside: 'Inside (X-Large only)',
+          outside: 'Outside'
+        }
       }
     },
     type: {
@@ -230,6 +241,7 @@ export const Input = args => ({
 Input.args = {
   inputId: '',
   label: 'What is your favorite word?',
+  labelPosition: 'inside',
   type: 'text',
   placeholder: 'e.g., Serendipity',
   placeholderColor: '',
@@ -249,3 +261,49 @@ Input.args = {
   borderRadius: '0.3',
   backgroundColor: 'var(--interface-foreground)',
 }
+
+const countries = ['Australia', 'New Zealand', 'United Kingdom', 'United States']
+  .map(name => ({ label: name, value: name }))
+
+const regions = ['Auckland', 'Canterbury', 'Otago', 'Wellington']
+  .map(name => ({ label: name, value: name }))
+
+export const ShippingAddress = () => ({
+  components: { EpButton, EpInput, EpSelect, EpTextarea },
+  setup() {
+    const form = reactive({
+      country: 'New Zealand',
+      firstName: '',
+      lastName: '',
+      company: '',
+      address: '',
+      city: '',
+      region: '',
+      postalCode: '',
+      phone: '',
+      notes: '',
+    })
+
+    return { countries, form, regions }
+  },
+  template: `
+    <form
+      style="display: grid; width: 57rem; max-width: 100%; gap: 1.4rem; grid-template-columns: repeat(6, 1fr);"
+      @submit.prevent
+    >
+      <div style="grid-column: 1 / -1"><ep-select v-model="form.country" select-id="country" label="Country/Region" :options="countries" autocomplete="country-name" /></div>
+      <div style="grid-column: span 3"><ep-input v-model="form.firstName" label="First name" autocomplete="given-name" /></div>
+      <div style="grid-column: span 3"><ep-input v-model="form.lastName" label="Last name" autocomplete="family-name" /></div>
+      <div style="grid-column: 1 / -1"><ep-input v-model="form.company" label="Company (optional)" autocomplete="organization" clearable /></div>
+      <div style="grid-column: 1 / -1"><ep-input v-model="form.address" label="Address" autocomplete="street-address" /></div>
+      <div style="grid-column: span 2"><ep-input v-model="form.city" label="City" autocomplete="address-level2" /></div>
+      <div style="grid-column: span 2"><ep-select v-model="form.region" select-id="region" label="Region" :options="regions" autocomplete="address-level1" /></div>
+      <div style="grid-column: span 2"><ep-input v-model="form.postalCode" label="Postal code" autocomplete="postal-code" /></div>
+      <div style="grid-column: 1 / -1"><ep-input v-model="form.phone" label="Phone" type="tel" autocomplete="tel" /></div>
+      <div style="grid-column: 1 / -1"><ep-textarea v-model="form.notes" label="Delivery notes (optional)" :rows="3" /></div>
+      <div style="grid-column: 1 / -1"><ep-button class="ep-button-var--primary" size="xlarge" type="submit">Continue to shipping</ep-button></div>
+    </form>
+  `
+})
+
+ShippingAddress.parameters = { controls: { disable: true } }

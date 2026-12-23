@@ -1,4 +1,7 @@
 <script setup lang="ts">
+  import { computed, useId } from 'vue'
+
+  import type { LabelPosition } from '../../types'
   import { autofillAttrs } from '../../utils/autofill'
 
   interface Props {
@@ -10,9 +13,13 @@
     cols?: number
     disabled?: boolean
     id?: string
+    label?: string
+    /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. */
+    labelPosition?: LabelPosition
     maxlength?: number
     minlength?: number
     name?: string
+    /** Not shown while the label is inside the field. */
     placeholder?: string
     readonly?: boolean
     required?: boolean
@@ -28,6 +35,8 @@
     cols = 20,
     disabled = false,
     id = undefined,
+    label = '',
+    labelPosition = 'inside',
     maxlength = undefined,
     minlength = undefined,
     name = undefined,
@@ -49,6 +58,17 @@
 
   defineOptions({ name: 'EpTextarea' })
 
+  const generatedId = useId()
+  // Without a label nothing refers to the id, so none is made up
+  const computedId = computed(() => id || (label ? generatedId : undefined))
+
+  const labelInside = computed(() => !!label && labelPosition === 'inside')
+
+  const classes = computed(() => ({
+    'ep-textarea--autosize': autosize,
+    'ep-textarea--label-inside': labelInside.value,
+  }))
+
   const onFocus = (event: FocusEvent): void => {
     emit('focus', event)
   }
@@ -59,12 +79,21 @@
 </script>
 
 <template>
-  <div :class="['ep-textarea', { 'ep-textarea--autosize': autosize }]">
+  <div :class="['ep-textarea', classes]">
+    <label
+      v-if="label"
+      class="ep-textarea__label"
+      :for="computedId"
+    >
+      {{ label }}
+    </label>
+    <!-- The blank placeholder is how the styles tell an empty field -->
     <textarea
-      :id="id"
+      :id="computedId"
       v-model="modelValue"
       :name="name"
-      :placeholder="placeholder"
+      :placeholder="labelInside ? ' ' : placeholder"
+      :data-focus-ring="labelInside ? 'none' : undefined"
       :disabled="disabled"
       :required="required"
       :rows="rows"

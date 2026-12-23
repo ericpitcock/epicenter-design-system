@@ -19,6 +19,6 @@ export const DatePicker: Story = {
     mode: 'single',
     dateFormat: 'Y-m-d',
     enableCloseOnSelect: true,
-    placeholder: 'Select date...',
+    label: 'Date',
   },
 };

@@ -1,6 +1,8 @@
+import { Calendar01 } from '@ericpitcock/epicenter-icons-react/Calendar01.jsx';
 import {
   forwardRef,
   useEffect,
+  useId,
   useRef,
   useImperativeHandle,
   InputHTMLAttributes,
@@ -8,6 +10,9 @@ import {
 
 import { useLatest } from '../../hooks/useLatest';
 import { autofillAttrs } from '../../utils/autofill';
+import { restoreDayFocus } from '../../utils/calendar-focus';
+import { type LabelPosition, resolveFieldLabel } from '../../utils/field-label';
+import { EpInputStyler } from '../input-styler/EpInputStyler';
 
 type FlatpickrInstance = {
   destroy: () => void;
@@ -17,12 +22,22 @@ type FlatpickrInstance = {
   close: () => void;
 };
 
+export interface EpDatePickerInputProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  /** Label text for the input. */
+  label?: string;
+  /** `inside` puts the label in the field, where it stands in for the placeholder until there is a date. `outside` puts it above. Below `xlarge` the label is always above. */
+  labelPosition?: LabelPosition;
+  /** Defaults to `xlarge` when the label is inside the field, otherwise `default`. */
+  size?: 'default' | 'large' | 'xlarge';
+}
+
 export interface EpDatePickerProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+  extends Omit<EpDatePickerInputProps, 'onChange'> {
   className?: string;
   dateFormat?: string;
   enableCloseOnSelect?: boolean;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
+  inputProps?: EpDatePickerInputProps;
   mode?: 'single' | 'multiple' | 'range';
   onChange?: (dates: Date[], dateStr: string) => void;
   onOpen?: () => void;
@@ -63,6 +78,9 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
     const onChangeRef = useLatest(onChange);
     const onOpenRef = useLatest(onOpen);
     const valueRef = useLatest(value);
+    const mobileLabelRef = useLatest(
+      props.label || inputProps.label || props.placeholder || inputProps.placeholder || 'Select date...'
+    );
     const valueKey = Array.isArray(value) ? value.join('|') : value ?? '';
 
     useImperativeHandle(ref, () => ({
@@ -115,14 +133,17 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
             dateFormat,
             position,
             clickOpens: true,
-            onChange: (selectedDates, dateStr) => {
+            closeOnSelect: enableCloseOnSelect,
+            onChange: (selectedDates, dateStr, instance) => {
+              restoreDayFocus(instance);
               onChangeRef.current?.(selectedDates, dateStr);
-              if (enableCloseOnSelect && flatpickrRef.current) {
-                flatpickrRef.current.close();
-              }
             },
             onOpen: () => {
               onOpenRef.current?.();
+            },
+            // On phones flatpickr swaps in a native date input the label isn't tied to
+            onReady: (_dates, _dateStr, instance) => {
+              instance.mobileInput?.setAttribute('aria-label', mobileLabelRef.current);
             },
             defaultDate: valueRef.current,
           });
@@ -148,21 +169,47 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
       flatpickrRef.current?.setDate(valueRef.current ?? [], false);
     }, [valueKey]);
 
-    const mergedInputProps = {
-      placeholder: 'Select date...',
-      ...inputProps,
-      ...props,
-    };
+    const {
+      label = '',
+      labelPosition = 'inside',
+      size,
+      placeholder = 'Select date...',
+      className: inputClassName = '',
+      ...inputAttrs
+    } = { ...inputProps, ...props };
+
+    const generatedId = useId();
+    const inputId = inputAttrs.id || generatedId;
+    const field = resolveFieldLabel(label, labelPosition, size);
+    const inputClasses = [
+      'ep-date-picker__input',
+      'ep-input',
+      field.size !== 'default' && `ep-input--${field.size}`,
+      inputAttrs.disabled && 'ep-input--disabled',
+      inputClassName,
+    ].filter(Boolean).join(' ');
 
     return (
       <div className={`ep-date-picker ${className}`.trim()} style={style}>
-        <input
-          ref={inputRef}
-          type="text"
-          className="ep-date-picker__input"
-          {...autofillAttrs()}
-          {...mergedInputProps}
-        />
+        <EpInputStyler
+          id={inputId}
+          label={label}
+          labelInside={field.labelInside}
+          size={field.size}
+          disabled={inputAttrs.disabled}
+          iconLeft={<Calendar01 />}
+        >
+          {/* Uncontrolled: flatpickr writes the value */}
+          <input
+            ref={inputRef}
+            type="text"
+            {...autofillAttrs()}
+            {...inputAttrs}
+            id={inputId}
+            className={inputClasses}
+            placeholder={field.labelInside ? ' ' : placeholder}
+          />
+        </EpInputStyler>
       </div>
     );
   }

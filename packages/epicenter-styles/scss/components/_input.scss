@@ -13,6 +13,7 @@
 
   // Surface
   --ep-input-bg-color: var(--interface-foreground);
+  --ep-input-autofill-shadow: inset 0 0 0 100vmax var(--ep-input-bg-color);
 
   // Border
   --ep-input-border-width: var(--border-width--hairline);
@@ -47,6 +48,13 @@
 
   .ep-input-styler:has(.ep-input-styler__icon-right) & {
     --ep-input-padding-inline-end: var(--ep-input-icon-padding-inline);
+  }
+
+  // Browsers and 1Password force their own background on a filled field with
+  // !important. An inset shadow paints over it, so the field keeps its color.
+  &:is(:autofill, [data-com-onepassword-filled]) {
+    box-shadow: var(--ep-input-autofill-shadow);
+    -webkit-text-fill-color: var(--ep-input-text-color);
   }
 
   &::placeholder {

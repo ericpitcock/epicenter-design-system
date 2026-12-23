@@ -1,4 +1,4 @@
-import { EpInput } from '@ericpitcock/epicenter-components-react'
+import { EpButton, EpInput, EpSelect, EpTextarea } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import React, { useState } from 'react'
 
@@ -33,6 +33,11 @@ const meta: Meta<InputStoryArgs> = {
     label: {
       control: 'text',
       description: 'Label text for the input'
+    },
+    labelPosition: {
+      control: 'radio',
+      options: ['inside', 'outside'],
+      description: 'Label in the field (X-Large only) or above it'
     },
     type: {
       control: 'select',
@@ -101,6 +106,7 @@ export const Input: Story = {
   },
   args: {
     label: 'What is your favorite word?',
+    labelPosition: 'inside',
     type: 'text',
     placeholder: 'e.g., Serendipity',
     size: 'xlarge',
@@ -114,4 +120,49 @@ export const Input: Story = {
     iconLeftName: 'None',
     iconRightName: 'None',
   }
+}
+
+const toOptions = (names: string[]) => names.map(name => ({ label: name, value: name }))
+
+const countries = toOptions(['Australia', 'New Zealand', 'United Kingdom', 'United States'])
+const regions = toOptions(['Auckland', 'Canterbury', 'Otago', 'Wellington'])
+
+export const ShippingAddress: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const [form, setForm] = useState<Record<string, string>>({ country: 'New Zealand' })
+    const field = (key: string) => ({
+      value: form[key] ?? '',
+      onChange: (value: string | number) => setForm(current => ({ ...current, [key]: String(value) })),
+    })
+    const span = (columns: number) => ({ gridColumn: `span ${columns}` })
+
+    return (
+      <form
+        style={{ display: 'grid', width: '57rem', maxWidth: '100%', gap: '1.4rem', gridTemplateColumns: 'repeat(6, 1fr)' }}
+        onSubmit={event => event.preventDefault()}
+      >
+        <div style={span(6)}><EpSelect {...field('country')} label="Country/Region" options={countries} autoComplete="country-name" /></div>
+        <div style={span(3)}><EpInput {...field('firstName')} label="First name" autoComplete="given-name" /></div>
+        <div style={span(3)}><EpInput {...field('lastName')} label="Last name" autoComplete="family-name" /></div>
+        <div style={span(6)}><EpInput {...field('company')} label="Company (optional)" autoComplete="organization" clearable /></div>
+        <div style={span(6)}><EpInput {...field('address')} label="Address" autoComplete="street-address" /></div>
+        <div style={span(2)}><EpInput {...field('city')} label="City" autoComplete="address-level2" /></div>
+        <div style={span(2)}><EpSelect {...field('region')} label="Region" options={regions} autoComplete="address-level1" /></div>
+        <div style={span(2)}><EpInput {...field('postalCode')} label="Postal code" autoComplete="postal-code" /></div>
+        <div style={span(6)}><EpInput {...field('phone')} label="Phone" type="tel" autoComplete="tel" /></div>
+        <div style={span(6)}>
+          <EpTextarea
+            value={form.notes ?? ''}
+            onChange={event => field('notes').onChange(event.target.value)}
+            label="Delivery notes (optional)"
+            rows={3}
+          />
+        </div>
+        <div style={span(6)}>
+          <EpButton className="ep-button-var--primary" size="xlarge" type="submit">Continue to shipping</EpButton>
+        </div>
+      </form>
+    )
+  },
 }

@@ -13,6 +13,8 @@
     hasInput?: boolean
     id?: string
     label?: string
+    /** Places the label inside the field instead of above it. The control needs a blank placeholder, or a blank `ep-select__placeholder` option. */
+    labelInside?: boolean
     size?: Size
   }
 
@@ -25,6 +27,7 @@
     hasInput = false,
     id = '',
     label = '',
+    labelInside = false,
     size = 'default',
   } = defineProps<Props>()
 
@@ -38,19 +41,27 @@
     [`ep-input-styler--${size}`]: size !== 'default',
     'ep-input-styler--disabled': disabled,
     'ep-input-styler--error': error,
+    'ep-input-styler--label-inside': label && labelInside,
   }))
 </script>
 
 <template>
   <div class="ep-input-styler__container">
     <label
-      v-if="label"
+      v-if="label && !labelInside"
       class="ep-input-styler__label"
       :for="id"
     >
       {{ label }}
     </label>
     <div :class="['ep-input-styler', computedClasses]">
+      <label
+        v-if="label && labelInside"
+        class="ep-input-styler__label"
+        :for="id"
+      >
+        {{ label }}
+      </label>
       <div class="ep-input-styler__inner">
         <div
           v-if="$slots['icon-left']"
@@ -90,6 +101,7 @@
     </div>
     <p
       v-if="errorEnabled"
+      :id="id ? `${id}-error` : undefined"
       class="ep-input-styler__error-message"
     >
       {{ errorMessage || '\u00A0' }}

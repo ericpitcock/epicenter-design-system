@@ -31,6 +31,17 @@ export default {
         type: 'text'
       }
     },
+    labelPosition: {
+      name: 'Label Position',
+      options: ['inside', 'outside'],
+      control: {
+        type: 'radio',
+        labels: {
+          inside: 'Inside (X-Large only)',
+          outside: 'Outside'
+        }
+      }
+    },
     selectId: {
       table: { disable: true }
     },
@@ -78,7 +89,7 @@ export default {
     focus: { table: { disable: true } },
     // slots
     ['icon-left']: { table: { disable: true } }
-  ,
+    ,
     ...cssPropArgTypes('select'),
   }
 }
@@ -112,7 +123,7 @@ export const Select = args => ({
     return { args, iconLeftComponent, iconStyles: useIconStyles(args), demoWidth }
   },
   template: `
-    <div :style="{ maxWidth: demoWidth }">
+    <div :style="{ width: demoWidth }">
       <ep-select v-bind="args">
         <template
           v-if="args.enabledIcons && iconLeftComponent"
@@ -127,7 +138,8 @@ export const Select = args => ({
 
 Select.args = {
   selectId: 'select',
-  label: 'What’s your favorite type of coffee?',
+  label: 'Favorite coffee',
+  labelPosition: 'inside',
   enabledIcons: true,
   iconLeft: 'Coffee02',
   size: 'xlarge',

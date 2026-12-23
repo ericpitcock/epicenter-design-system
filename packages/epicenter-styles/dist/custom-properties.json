@@ -7214,6 +7214,14 @@
       "file": "packages/epicenter-styles/scss/components/_input.scss",
       "properties": [
         {
+          "name": "--ep-input-autofill-shadow",
+          "default": "inset 0 0 0 100vmax var(--ep-input-bg-color)",
+          "group": "effect",
+          "part": "autofill",
+          "state": null,
+          "property": "shadow"
+        },
+        {
           "name": "--ep-input-bg-color",
           "default": "var(--interface-foreground)",
           "group": "surface",
@@ -7403,6 +7411,70 @@
           "part": "icon",
           "state": null,
           "property": "width"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": "label-inside",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-empty-font-size",
+          "default": "var(--font-size--default)",
+          "group": "text",
+          "part": "label-inside-empty",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-font-size",
+          "default": "var(--font-size--xsmall)",
+          "group": "text",
+          "part": "label-inside",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-padding-inline",
+          "default": "var(--control-padding-inline--xlarge)",
+          "group": "spacing",
+          "part": "label-inside",
+          "state": null,
+          "property": "padding-inline"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "label-inside",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-top",
+          "default": "0.7rem",
+          "group": "layout",
+          "part": "label-inside",
+          "state": null,
+          "property": "top"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-transition",
+          "default": "var(--duration--fast) var(--ease--out)",
+          "group": "effect",
+          "part": "label-inside",
+          "state": null,
+          "property": "transition"
+        },
+        {
+          "name": "--ep-input-styler-label-inside-value-padding-block",
+          "default": "1.9rem 0.5rem",
+          "group": "spacing",
+          "part": "label-inside-value",
+          "state": null,
+          "property": "padding-block"
         },
         {
           "name": "--ep-input-styler-label-margin-block",
@@ -9124,6 +9196,22 @@
       "file": "packages/epicenter-styles/scss/components/_select.scss",
       "properties": [
         {
+          "name": "--ep-select-autofill-shadow",
+          "default": "inset 0 0 0 100vmax var(--ep-select-bg-color)",
+          "group": "effect",
+          "part": "autofill",
+          "state": null,
+          "property": "shadow"
+        },
+        {
+          "name": "--ep-select-autofill-text-color",
+          "default": "var(--text-color)",
+          "group": "text",
+          "part": "autofill",
+          "state": null,
+          "property": "text-color"
+        },
+        {
           "name": "--ep-select-bg-color",
           "default": "var(--interface-foreground)",
           "group": "surface",
@@ -10009,6 +10097,14 @@
       "file": "packages/epicenter-styles/scss/components/_textarea.scss",
       "properties": [
         {
+          "name": "--ep-textarea-autofill-shadow",
+          "default": "inset 0 0 0 100vmax var(--ep-textarea-bg-color)",
+          "group": "effect",
+          "part": "autofill",
+          "state": null,
+          "property": "shadow"
+        },
+        {
           "name": "--ep-textarea-bg-color",
           "default": "var(--interface-foreground)",
           "group": "surface",
@@ -10049,6 +10145,14 @@
           "property": "border-width"
         },
         {
+          "name": "--ep-textarea-disabled-text-color",
+          "default": "var(--text-color--disabled)",
+          "group": "text",
+          "part": null,
+          "state": "disabled",
+          "property": "text-color"
+        },
+        {
           "name": "--ep-textarea-font-size",
           "default": "var(--font-size--body)",
           "group": "text",
@@ -10063,6 +10167,78 @@
           "part": null,
           "state": null,
           "property": "height"
+        },
+        {
+          "name": "--ep-textarea-label-inside-empty-padding-block-end",
+          "default": "1.2rem",
+          "group": "spacing",
+          "part": "label-inside-empty",
+          "state": null,
+          "property": "padding-block-end"
+        },
+        {
+          "name": "--ep-textarea-label-inside-empty-padding-block-start",
+          "default": "1.3rem",
+          "group": "spacing",
+          "part": "label-inside-empty",
+          "state": null,
+          "property": "padding-block-start"
+        },
+        {
+          "name": "--ep-textarea-label-inside-font-size",
+          "default": "var(--font-size--xsmall)",
+          "group": "text",
+          "part": "label-inside",
+          "state": null,
+          "property": "font-size"
+        },
+        {
+          "name": "--ep-textarea-label-inside-height",
+          "default": "2rem",
+          "group": "box",
+          "part": "label-inside",
+          "state": null,
+          "property": "height"
+        },
+        {
+          "name": "--ep-textarea-label-inside-padding-block-start",
+          "default": "0.7rem",
+          "group": "spacing",
+          "part": "label-inside",
+          "state": null,
+          "property": "padding-block-start"
+        },
+        {
+          "name": "--ep-textarea-label-inside-text-color",
+          "default": "var(--text-color--subtle)",
+          "group": "text",
+          "part": "label-inside",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-textarea-label-inside-transition",
+          "default": "var(--duration--fast) var(--ease--out)",
+          "group": "effect",
+          "part": "label-inside",
+          "state": null,
+          "property": "transition"
+        },
+        {
+          "name": "--ep-textarea-label-margin-block",
+          "default": "0 1rem",
+          "group": "spacing",
+          "part": "label",
+          "state": null,
+          "property": "margin-block"
+        },
+        {
+          "name": "--ep-textarea-label-text-color",
+          "default": "var(--text-color--loud)",
+          "group": "text",
+          "part": "label",
+          "state": null,
+          "property": "text-color"
         },
         {
           "name": "--ep-textarea-line-height",

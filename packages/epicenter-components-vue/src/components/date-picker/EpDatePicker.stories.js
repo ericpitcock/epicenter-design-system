@@ -76,7 +76,7 @@ export const DatePicker = args => ({
 DatePicker.args = {
   enableCloseOnSelect: false,
   inputProps: {
-    size: 'xlarge',
+    label: 'Date',
   },
   dateFormat: 'm/d/Y',
   mode: 'single',

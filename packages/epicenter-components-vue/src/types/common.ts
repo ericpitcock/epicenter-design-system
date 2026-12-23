@@ -4,6 +4,9 @@ export type Theme = 'light' | 'dark'
 /** Standard component sizes */
 export type Size = 'small' | 'default' | 'large' | 'xlarge'
 
+/** Where a form control's label sits: in the field, or above it */
+export type LabelPosition = 'inside' | 'outside'
+
 /** Button HTML type attribute */
 export type ButtonType = 'button' | 'submit'
 

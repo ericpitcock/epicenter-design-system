@@ -37,6 +37,17 @@ const meta: Meta<SelectStoryProps> = {
         type: 'text'
       }
     },
+    labelPosition: {
+      name: 'Label Position',
+      options: ['inside', 'outside'],
+      control: {
+        type: 'radio',
+        labels: {
+          inside: 'Inside (X-Large only)',
+          outside: 'Outside'
+        }
+      }
+    },
     selectId: {
       table: { disable: true }
     },
@@ -128,6 +139,7 @@ export const Select: Story = {
         <EpSelect
           selectId={args.selectId}
           label={args.label}
+          labelPosition={args.labelPosition}
           size={args.size}
           placeholder={args.placeholder}
           disabled={args.disabled}
@@ -145,7 +157,8 @@ export const Select: Story = {
   },
   args: {
     selectId: 'select',
-    label: 'What\u2019s your favorite type of coffee?',
+    label: 'Favorite coffee',
+    labelPosition: 'inside',
     enabledIcons: true,
     iconLeftName: 'Coffee02',
     size: 'xlarge',

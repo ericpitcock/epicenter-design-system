@@ -1,8 +1,9 @@
 <script setup lang="ts">
-  import { computed, ref, useId, useTemplateRef } from 'vue'
+  import { computed, useAttrs, useId, useTemplateRef } from 'vue'
 
-  import type { Size } from '../../types'
+  import type { LabelPosition, Size } from '../../types'
   import { autofillAttrs } from '../../utils/autofill'
+  import { resolveFieldLabel } from '../../utils/field-label'
   import EpInputStyler from '../input-styler/EpInputStyler.vue'
 
   interface Props {
@@ -16,9 +17,13 @@
     errorMessage?: string
     inputId?: string
     label?: string
+    /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above. */
+    labelPosition?: LabelPosition
+    /** Not shown while the label is inside the field. */
     placeholder?: string
     readonly?: boolean
     required?: boolean
+    /** Defaults to `xlarge` when the label is inside the field, otherwise `default`. */
     size?: Size
     type?: string
   }
@@ -33,10 +38,11 @@
     errorMessage = '',
     inputId = '',
     label = '',
+    labelPosition = 'inside',
     placeholder = '',
     readonly = false,
     required = false,
-    size = 'default',
+    size = undefined,
     type = 'text',
   } = defineProps<Props>()
 
@@ -57,26 +63,44 @@
 
   const input = useTemplateRef<HTMLInputElement>('input')
 
-  const computedId = ref(inputId || useId())
+  const attrs = useAttrs()
+  const generatedId = useId()
+  // An id passed as a plain attribute lands on the input, so the label follows it
+  const computedId = computed(() => inputId || (attrs.id as string) || generatedId)
   const hasInput = computed(() => !!modelValue.value)
 
-  const computedPlaceholder = computed(() => placeholder || label)
+  const field = computed(() => resolveFieldLabel(label, labelPosition, size))
+
+  // The label takes the placeholder's place when it is inside. The placeholder
+  // stays, blank, because the styles tell an empty field by it.
+  const computedPlaceholder = computed(() => {
+    return field.value.labelInside ? ' ' : placeholder || label
+  })
 
   const stylerProps = computed(() => ({
     id: computedId.value,
     hasInput: hasInput.value,
     label: label,
+    labelInside: field.value.labelInside,
     clearable: clearable,
     disabled: disabled,
     errorEnabled: errorEnabled,
     error: error,
     errorMessage: errorMessage,
-    size: size,
+    size: field.value.size,
   }))
 
   const inputClasses = computed(() => ({
-    [`ep-input--${size}`]: size !== 'default',
+    [`ep-input--${field.value.size}`]: field.value.size !== 'default',
     'ep-input--disabled': disabled
+  }))
+
+  // Points assistive tech at the message, which is only there with errorEnabled
+  const errorAttrs = computed(() => ({
+    'aria-invalid': error || undefined,
+    'aria-describedby': error && errorEnabled && errorMessage
+      ? `${computedId.value}-error`
+      : undefined,
   }))
 
   const onEsc = (): void => {
@@ -128,7 +152,7 @@
       :autofocus="autofocus"
       :readonly="readonly"
       :required="required"
-      v-bind="{ ...autofillAttrs(autocomplete, type), ...$attrs }"
+      v-bind="{ ...autofillAttrs(autocomplete, type), ...errorAttrs, ...$attrs }"
       @focus="onFocus"
       @blur="onBlur"
       @keydown="onKeyDown"

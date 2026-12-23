@@ -108,21 +108,21 @@
           @submit.prevent="signin"
         >
           <ep-input
-            id="email"
             v-model="email"
+            input-id="email"
             type="email"
             size="xlarge"
-            placeholder="Email"
+            label="Email"
             autocomplete="username"
             @clear="email = ''"
           />
           <ep-input
             v-if="state != 'reset'"
-            id="password"
             v-model="password"
+            input-id="password"
             type="password"
             size="xlarge"
-            placeholder="Password"
+            label="Password"
             :icon-right="{ name: 'f-eye' }"
             autocomplete="current-password"
             @clear="password = ''"

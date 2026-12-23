@@ -25,6 +25,23 @@ export default {
         type: 'text',
       }
     },
+    labelPosition: {
+      name: 'labelPosition',
+      options: ['inside', 'outside'],
+      control: {
+        type: 'radio',
+        labels: {
+          inside: 'Inside',
+          outside: 'Outside'
+        }
+      }
+    },
+    label: {
+      name: 'label',
+      control: {
+        type: 'text',
+      }
+    },
     placeholder: {
       name: 'placeholder',
       control: {
@@ -130,6 +147,8 @@ Textarea.args = {
   id: 'textarea',
   name: 'textarea',
   // modelValue: '',
+  label: 'Notes',
+  labelPosition: 'inside',
   placeholder: 'Placeholder',
   disabled: false,
   required: false,
@@ -151,7 +170,7 @@ Autosize.args = {
   ...Textarea.args,
   id: 'textarea-autosize',
   autosize: true,
-  placeholder: 'Grows as you type, then scrolls at the max height',
+  label: 'Grows as you type, then scrolls at the max height',
   style: {
     '--ep-textarea-max-height': '10lh',
   }

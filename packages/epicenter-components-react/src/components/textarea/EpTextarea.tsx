@@ -1,6 +1,7 @@
-import { ChangeEvent, FocusEvent, forwardRef } from 'react';
+import { ChangeEvent, FocusEvent, forwardRef, useId } from 'react';
 
 import { autofillAttrs } from '../../utils/autofill';
+import type { LabelPosition } from '../../utils/field-label';
 
 export interface EpTextareaProps {
   /** Autofill is off unless this is set, e.g. `street-address`. */
@@ -17,6 +18,10 @@ export interface EpTextareaProps {
   disabled?: boolean;
   /** The ID attribute for the textarea element */
   id?: string;
+  /** Label text for the textarea */
+  label?: string;
+  /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. */
+  labelPosition?: LabelPosition;
   /** Maximum character length allowed */
   maxLength?: number;
   /** Minimum character length required */
@@ -29,7 +34,7 @@ export interface EpTextareaProps {
   onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
   /** Callback when textarea receives focus */
   onFocus?: (event: FocusEvent<HTMLTextAreaElement>) => void;
-  /** Placeholder text shown when textarea is empty */
+  /** Placeholder text shown when textarea is empty. Not shown while the label is inside the field. */
   placeholder?: string;
   /** If true, makes the textarea read-only */
   readOnly?: boolean;
@@ -50,6 +55,8 @@ export interface EpTextareaProps {
  */
 export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   id,
+  label = '',
+  labelPosition = 'inside',
   name,
   placeholder,
   value,
@@ -70,19 +77,32 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   onBlur,
   className = '',
 }, ref) => {
+  const generatedId = useId();
+  // Without a label nothing refers to the id, so none is made up
+  const computedId = id || (label ? generatedId : undefined);
+  const labelInside = !!label && labelPosition === 'inside';
+
   const computedClasses = [
     'ep-textarea',
     autosize && 'ep-textarea--autosize',
+    labelInside && 'ep-textarea--label-inside',
     className,
   ].filter(Boolean).join(' ');
 
   return (
     <div className={computedClasses}>
+      {label && (
+        <label className="ep-textarea__label" htmlFor={computedId}>
+          {label}
+        </label>
+      )}
+      {/* The blank placeholder is how the styles tell an empty field */}
       <textarea
         ref={ref}
-        id={id}
+        id={computedId}
         name={name}
-        placeholder={placeholder}
+        placeholder={labelInside ? ' ' : placeholder}
+        data-focus-ring={labelInside ? 'none' : undefined}
         value={value}
         disabled={disabled}
         required={required}

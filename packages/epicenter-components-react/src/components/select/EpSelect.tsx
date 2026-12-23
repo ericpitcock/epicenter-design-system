@@ -1,6 +1,7 @@
 import { ArrowDown01 } from '@ericpitcock/epicenter-icons-react/ArrowDown01.jsx'
 import React, { forwardRef, ReactNode, useId, ChangeEvent } from 'react'
 
+import { type LabelPosition, resolveFieldLabel } from '../../utils/field-label'
 import { EpInputStyler } from '../input-styler/EpInputStyler'
 
 export interface EpSelectOption {
@@ -39,9 +40,14 @@ export interface EpSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelec
    */
   iconLeft?: ReactNode
   /**
-   * Label text for the select (used as placeholder when no option is selected).
+   * Label text for the select.
    */
   label?: string
+  /**
+   * `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above.
+   * @default 'inside'
+   */
+  labelPosition?: LabelPosition
   /**
    * Handler called when select loses focus
    */
@@ -59,7 +65,7 @@ export interface EpSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelec
    */
   options: EpSelectOption[]
   /**
-   * Placeholder text shown when no option is selected.
+   * Placeholder text shown when no option is selected. Not shown while the label is inside the field.
    * @default 'Select an option'
    */
   placeholder?: string
@@ -78,8 +84,7 @@ export interface EpSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelec
    */
   selectId?: string
   /**
-   * The size variant of the select.
-   * @default 'default'
+   * The size variant of the select. Defaults to `xlarge` when the label is inside the field, otherwise `default`.
    */
   size?: 'small' | 'default' | 'large' | 'xlarge'
   /**
@@ -90,11 +95,12 @@ export interface EpSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelec
 
 export const EpSelect = forwardRef<HTMLSelectElement, EpSelectProps>(({ 
   label = '',
+  labelPosition = 'inside',
   disabled = false,
   autofocus = false,
   required = false,
   selectId,
-  size = 'default',
+  size,
   options,
   placeholder = 'Select an option',
   value = '',
@@ -108,17 +114,26 @@ export const EpSelect = forwardRef<HTMLSelectElement, EpSelectProps>(({
   ...rest
 }, ref) => {
   const generatedId = useId()
-  const computedId = selectId || generatedId
+  const computedId = selectId || rest.id || generatedId
+  const field = resolveFieldLabel(label, labelPosition, size)
+  // With the label inside, an empty select shows a blank option for the label to
+  // sit over, unless the options bring their own for the empty value.
+  const hasBlankOption = field.labelInside && !options.some(option => option.value === '')
 
   const selectClasses = [
     'ep-select',
-    size !== 'default' && `ep-select--${size}`,
+    field.size !== 'default' && `ep-select--${field.size}`,
     disabled && 'ep-select--disabled',
     error && 'ep-select--error'
   ].filter(Boolean).join(' ')
 
+  // Points assistive tech at the message, which is only there with errorEnabled
+  const errorAttrs = {
+    'aria-invalid': error || undefined,
+    'aria-describedby': error && errorEnabled && errorMessage ? `${computedId}-error` : undefined,
+  }
+
   const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    event.target.blur()
     onChange?.(event.target.value)
   }
 
@@ -134,8 +149,9 @@ export const EpSelect = forwardRef<HTMLSelectElement, EpSelectProps>(({
     <EpInputStyler
       id={computedId}
       label={label}
+      labelInside={field.labelInside}
       disabled={disabled}
-      size={size}
+      size={field.size}
       errorEnabled={errorEnabled}
       error={error}
       errorMessage={errorMessage}
@@ -155,9 +171,13 @@ export const EpSelect = forwardRef<HTMLSelectElement, EpSelectProps>(({
         disabled={disabled}
         autoFocus={autofocus}
         required={required}
+        {...errorAttrs}
         {...rest}
       >
-        {placeholder && (
+        {hasBlankOption && (
+          <option className="ep-select__placeholder" disabled hidden value="" />
+        )}
+        {placeholder && !field.labelInside && (
           <option disabled value="">
             {placeholder}
           </option>

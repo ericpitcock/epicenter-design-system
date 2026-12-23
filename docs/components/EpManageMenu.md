@@ -647,7 +647,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <ep-input
         v-model="draft"
         label="Name"
-        :placeholder="`${label} name`"
         @keydown.enter.prevent="draftValid && onSave()"
       />
       <template #footer>

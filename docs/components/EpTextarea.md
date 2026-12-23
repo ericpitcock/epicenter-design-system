@@ -11,10 +11,12 @@
 | `cols` | - | `number` | `-` |
 | `disabled` | - | `boolean` | `-` |
 | `id` | - | `string` | `-` |
+| `label` | - | `string` | `-` |
+| `labelPosition` | `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. | `LabelPosition` | `-` |
 | `maxlength` | - | `number` | `-` |
 | `minlength` | - | `number` | `-` |
 | `name` | - | `string` | `-` |
-| `placeholder` | - | `string` | `-` |
+| `placeholder` | Not shown while the label is inside the field. | `string` | `-` |
 | `readonly` | - | `boolean` | `-` |
 | `required` | - | `boolean` | `-` |
 | `rows` | - | `number` | `-` |
@@ -44,9 +46,16 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```css
 .my-app .ep-textarea {
-  --ep-textarea-bg-color: /* … */;
+  --ep-textarea-autofill-shadow: /* … */;
 }
 ```
+
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-textarea-autofill-shadow` | `inset 0 0 0 100vmax var(--ep-textarea-bg-color)` | — |
+| `--ep-textarea-label-inside-transition` | `var(--duration--fast) var(--ease--out)` | — |
 
 ### Surface
 
@@ -67,7 +76,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
+| `--ep-textarea-disabled-text-color` | `var(--text-color--disabled)` | disabled |
 | `--ep-textarea-font-size` | `var(--font-size--body)` | — |
+| `--ep-textarea-label-inside-font-size` | `var(--font-size--xsmall)` | — |
+| `--ep-textarea-label-inside-text-color` | `var(--text-color--subtle)` | — |
+| `--ep-textarea-label-text-color` | `var(--text-color--loud)` | — |
 | `--ep-textarea-line-height` | `var(--text-line-height--normal)` | — |
 | `--ep-textarea-text-color` | `var(--text-color)` | — |
 
@@ -76,6 +89,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | Property | Default | State |
 |---|---|---|
 | `--ep-textarea-height` | `100%` | — |
+| `--ep-textarea-label-inside-height` | `2rem` | — |
 | `--ep-textarea-max-height` | `none` | — |
 | `--ep-textarea-max-width` | `70rem` | — |
 | `--ep-textarea-min-height` | `none` | — |
@@ -86,6 +100,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
+| `--ep-textarea-label-inside-empty-padding-block-end` | `1.2rem` | — |
+| `--ep-textarea-label-inside-empty-padding-block-start` | `1.3rem` | — |
+| `--ep-textarea-label-inside-padding-block-start` | `0.7rem` | — |
+| `--ep-textarea-label-margin-block` | `0 1rem` | — |
 | `--ep-textarea-padding` | `var(--space--4) var(--space--5)` | — |
 
 ### Layout
@@ -98,6 +116,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```vue
 <script setup lang="ts">
+  import { computed, useId } from 'vue'
+
+  import type { LabelPosition } from '../../types'
   import { autofillAttrs } from '../../utils/autofill'
 
   interface Props {
@@ -109,9 +130,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
     cols?: number
     disabled?: boolean
     id?: string
+    label?: string
+    /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. */
+    labelPosition?: LabelPosition
     maxlength?: number
     minlength?: number
     name?: string
+    /** Not shown while the label is inside the field. */
     placeholder?: string
     readonly?: boolean
     required?: boolean
@@ -127,6 +152,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
     cols = 20,
     disabled = false,
     id = undefined,
+    label = '',
+    labelPosition = 'inside',
     maxlength = undefined,
     minlength = undefined,
     name = undefined,
@@ -148,6 +175,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   defineOptions({ name: 'EpTextarea' })
 
+  const generatedId = useId()
+  // Without a label nothing refers to the id, so none is made up
+  const computedId = computed(() => id || (label ? generatedId : undefined))
+
+  const labelInside = computed(() => !!label && labelPosition === 'inside')
+
+  const classes = computed(() => ({
+    'ep-textarea--autosize': autosize,
+    'ep-textarea--label-inside': labelInside.value,
+  }))
+
   const onFocus = (event: FocusEvent): void => {
     emit('focus', event)
   }
@@ -158,12 +196,21 @@ defaults on its root class, and a declaration on the element beats an inherited 
 </script>
 
 <template>
-  <div :class="['ep-textarea', { 'ep-textarea--autosize': autosize }]">
+  <div :class="['ep-textarea', classes]">
+    <label
+      v-if="label"
+      class="ep-textarea__label"
+      :for="computedId"
+    >
+      {{ label }}
+    </label>
+    <!-- The blank placeholder is how the styles tell an empty field -->
     <textarea
-      :id="id"
+      :id="computedId"
       v-model="modelValue"
       :name="name"
-      :placeholder="placeholder"
+      :placeholder="labelInside ? ' ' : placeholder"
+      :data-focus-ring="labelInside ? 'none' : undefined"
       :disabled="disabled"
       :required="required"
       :rows="rows"
@@ -199,6 +246,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   // Surface
   --ep-textarea-bg-color: var(--interface-foreground);
+  --ep-textarea-autofill-shadow: inset 0 0 0 100vmax var(--ep-textarea-bg-color);
 
   // Border
   --ep-textarea-border-width: var(--border-width--hairline);
@@ -210,6 +258,20 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-textarea-text-color: var(--text-color);
   --ep-textarea-font-size: var(--font-size--body);
   --ep-textarea-line-height: var(--text-line-height--normal);
+
+  // Label
+  --ep-textarea-label-text-color: var(--text-color--loud);
+  --ep-textarea-label-margin-block: 0 1rem;
+
+  // The label inside the field (see .ep-textarea--label-inside)
+  --ep-textarea-label-inside-height: 2rem;
+  --ep-textarea-label-inside-empty-padding-block-start: 1.3rem;
+  --ep-textarea-label-inside-empty-padding-block-end: 1.2rem;
+  --ep-textarea-label-inside-text-color: var(--text-color--subtle);
+  --ep-textarea-label-inside-font-size: var(--font-size--xsmall);
+  --ep-textarea-label-inside-padding-block-start: 0.7rem;
+  --ep-textarea-label-inside-transition: var(--duration--fast) var(--ease--out);
+  --ep-textarea-disabled-text-color: var(--text-color--disabled);
 
   width: 100%;
 
@@ -230,6 +292,98 @@ defaults on its root class, and a declaration on the element beats an inherited 
     font-size: var(--ep-textarea-font-size);
     line-height: var(--ep-textarea-line-height);
     resize: var(--ep-textarea-resize);
+
+    // Browsers and 1Password force their own background on a filled field with
+    // !important. An inset shadow paints over it, so the field keeps its color.
+    &:is(:autofill, [data-com-onepassword-filled]) {
+      box-shadow: var(--ep-textarea-autofill-shadow);
+      -webkit-text-fill-color: var(--ep-textarea-text-color);
+    }
+  }
+}
+
+.ep-textarea__label {
+  display: block;
+  color: var(--ep-textarea-label-text-color);
+  margin-block: var(--ep-textarea-label-margin-block);
+  user-select: none;
+}
+
+// The label sits inside the field: on the first line of an empty one, where a
+// placeholder would be, and above the text once there is some. The first line
+// moves down to make room and the bottom padding gives up as much, so the field
+// keeps its height. The root draws
+// the box here instead of the textarea, so the text scrolls below the label
+// rather than under it. It can't follow a horizontal drag, so only the height
+// is resizable.
+.ep-textarea--label-inside {
+  --ep-textarea-resize: vertical;
+  // Text lines up with an xlarge input's, and one line of it is as tall.
+  --ep-textarea-padding: 0.5rem var(--control-padding-inline--xlarge);
+  --ep-textarea-font-size: var(--font-size--default);
+
+  position: relative;
+  width: var(--ep-textarea-width);
+  min-width: var(--ep-textarea-min-width);
+  max-width: var(--ep-textarea-max-width);
+  border-width: var(--ep-textarea-border-width);
+  border-style: var(--ep-textarea-border-style);
+  border-color: var(--ep-textarea-border-color);
+  border-radius: var(--ep-textarea-border-radius);
+  background-color: var(--ep-textarea-bg-color);
+  padding-block-start: var(--ep-textarea-label-inside-height);
+
+  // The textarea's own ring is off (data-focus-ring="none").
+  &:has(textarea:focus-visible) {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  textarea {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    border: 0;
+    background-color: transparent;
+    padding-block-start: 0;
+  }
+
+  // Covers the strip above the text, so a click there focuses the field.
+  .ep-textarea__label {
+    position: absolute;
+    top: 0;
+    overflow: hidden;
+    padding: var(--ep-textarea-padding);
+    color: var(--ep-textarea-label-inside-text-color);
+    cursor: text;
+    font-size: var(--ep-textarea-label-inside-font-size);
+    inset-inline: 0;
+    line-height: var(--text-line-height--tight);
+    margin-block: 0;
+    padding-block: var(--ep-textarea-label-inside-padding-block-start) 0;
+    text-overflow: ellipsis;
+    transition: var(--ep-textarea-label-inside-transition);
+    transition-property: padding, font-size;
+    white-space: nowrap;
+  }
+
+  &:has(textarea:placeholder-shown:not(:autofill)) {
+    padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+
+    textarea {
+      padding-block-end: var(--ep-textarea-label-inside-empty-padding-block-end);
+    }
+
+    .ep-textarea__label {
+      font-size: var(--ep-textarea-font-size);
+      line-height: var(--ep-textarea-line-height);
+      padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+    }
+  }
+
+  &:has(textarea:disabled) .ep-textarea__label {
+    color: var(--ep-textarea-disabled-text-color);
+    cursor: default;
   }
 }
 

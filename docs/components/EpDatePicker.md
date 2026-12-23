@@ -141,6 +141,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   import type { ComponentPublicInstance } from 'vue'
   import { computed, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef } from 'vue'
 
+  import { restoreDayFocus } from '../../utils/calendar-focus'
   import EpInput from '../input/EpInput.vue'
 
   interface Props {
@@ -173,10 +174,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   const datePickerInput = useTemplateRef<ComponentPublicInstance>('datePickerInput')
   const value = ref('')
-  let flatpickrInstance: { destroy: () => void } | null = null
+  let flatpickrInstance: {
+    clear: () => void
+    destroy: () => void
+    selectedDates: Date[]
+  } | null = null
 
   const inputDefaults = {
-    inputId: 'dp',
     type: 'text',
     width: '30rem',
     placeholder: 'Select a date',
@@ -194,7 +198,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   const previousConfigSignature = ref('')
   let unmounted = false
 
-  const initFlatpickr = async (): Promise<void> => {
+  const initFlatpickr = async (defaultDate?: Date[]): Promise<void> => {
     if (!datePickerInput.value) return
 
     if (!flatpickrInstance) {
@@ -203,24 +207,33 @@ defaults on its root class, and a declaration on the element beats an inherited 
       // may have finished first
       if (unmounted || flatpickrInstance || !datePickerInput.value) return
 
-      flatpickrInstance = new (Flatpickr as any)(datePickerInput.value.$el as HTMLElement, {
+      // The input itself, not its wrapper: flatpickr opens on the element's focus,
+      // which a wrapper never gets, so the keyboard couldn't open the calendar
+      const input = (datePickerInput.value.$el as HTMLElement).querySelector('input')
+      if (!input) return
+
+      flatpickrInstance = new (Flatpickr as any)(input, {
         closeOnSelect: enableCloseOnSelect,
         dateFormat: dateFormat,
+        defaultDate: defaultDate,
         mode: mode,
         position: `${positionY} ${positionX}`,
         onChange: onChange,
-        onOpen: onOpen,
+        onReady: onReady,
       })
+      value.value = input.value
     }
   }
 
   const resetFlatpickr = async (): Promise<void> => {
+    const selectedDates = flatpickrInstance?.selectedDates
+
     if (flatpickrInstance) {
       flatpickrInstance.destroy()
       flatpickrInstance = null
     }
 
-    await initFlatpickr()
+    await initFlatpickr(selectedDates)
   }
 
   onMounted(() => {
@@ -235,14 +248,27 @@ defaults on its root class, and a declaration on the element beats an inherited 
     void resetFlatpickr()
   })
 
-  const onChange = (selectedDates: Date[], dateStr: string): void => {
+  const onChange = (
+    selectedDates: Date[],
+    dateStr: string,
+    instance: Parameters<typeof restoreDayFocus>[0],
+  ): void => {
     value.value = dateStr
+    restoreDayFocus(instance)
     emit('change', selectedDates, dateStr)
   }
 
-  const onOpen = (): void => {
-    value.value = ''
+  // On phones flatpickr swaps in a native date input the label isn't tied to
+  const onReady = (
+    _dates: Date[],
+    _dateStr: string,
+    instance: { mobileInput?: HTMLInputElement },
+  ): void => {
+    const { label, placeholder } = computedInputProps.value as { label?: string, placeholder: string }
+    instance.mobileInput?.setAttribute('aria-label', label || placeholder)
   }
+
+  const onClear = (): void => flatpickrInstance?.clear()
 
   onBeforeUnmount(() => {
     unmounted = true
@@ -259,6 +285,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       v-bind="computedInputProps"
       ref="datePickerInput"
       v-model="value"
+      @clear="onClear"
     >
       <template #icon-left>
         <Calendar01 />

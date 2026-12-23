@@ -11,12 +11,13 @@
 | `errorEnabled` | - | `boolean` | `-` |
 | `errorMessage` | - | `string` | `-` |
 | `label` | - | `string` | `-` |
+| `labelPosition` | `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above. | `LabelPosition` | `-` |
 | `options` | - | `Array` | `-` |
-| `placeholder` | - | `string` | `-` |
+| `placeholder` | Not shown while the label is inside the field. | `string` | `-` |
 | `readonly` | - | `boolean` | `-` |
 | `required` | - | `boolean` | `-` |
 | `selectId` | - | `string` | `-` |
-| `size` | - | `Size` | `-` |
+| `size` | Defaults to `xlarge` when the label is inside the field, otherwise `default`. | `Size` | `-` |
 
 ## Events
 | Name    | Description                 | Payload    |
@@ -41,9 +42,24 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 ```css
 .my-app .ep-select {
-  --ep-select-bg-color: /* … */;
+  --ep-select-autofill-shadow: /* … */;
 }
 ```
+
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-select-autofill-shadow` | `inset 0 0 0 100vmax var(--ep-select-bg-color)` | — |
+
+### Text
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-select-autofill-text-color` | `var(--text-color)` | — |
+| `--ep-select-disabled-text-color` | `var(--text-color--disabled)` | disabled |
+| `--ep-select-font-size` | `inherit` | — |
+| `--ep-select-text-color` | `inherit` | — |
 
 ### Surface
 
@@ -60,15 +76,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-select-border-style` | `solid` | — |
 | `--ep-select-border-width` | `var(--border-width--hairline)` | — |
 | `--ep-select-disabled-border-color` | `var(--border-color--disabled)` | disabled |
-| `--ep-select-focus-border-color` | `var(--primary-color)` | focus |
-
-### Text
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-select-disabled-text-color` | `var(--text-color--disabled)` | disabled |
-| `--ep-select-font-size` | `inherit` | — |
-| `--ep-select-text-color` | `inherit` | — |
 
 ### Box
 
@@ -91,9 +98,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 ```vue
 <script setup lang="ts">
   import ArrowDown01 from '@ericpitcock/epicenter-icons-vue/ArrowDown01'
-  import { computed, ref, useId } from 'vue'
+  import { computed, useAttrs, useId } from 'vue'
 
-  import type { SelectOption, Size } from '../../types'
+  import type { LabelPosition, SelectOption, Size } from '../../types'
+  import { resolveFieldLabel } from '../../utils/field-label'
   import EpInputStyler from '../input-styler/EpInputStyler.vue'
 
   interface Props {
@@ -103,11 +111,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
     errorEnabled?: boolean
     errorMessage?: string
     label?: string
+    /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above. */
+    labelPosition?: LabelPosition
     options: SelectOption[]
+    /** Not shown while the label is inside the field. */
     placeholder?: string
     readonly?: boolean
     required?: boolean
     selectId: string
+    /** Defaults to `xlarge` when the label is inside the field, otherwise `default`. */
     size?: Size
   }
 
@@ -119,9 +131,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
     errorEnabled = false,
     errorMessage = '',
     label = '',
+    labelPosition = 'inside',
+    options,
     placeholder = 'Select an option',
     required = false,
-    size = 'default',
+    size = undefined,
   } = defineProps<Props>()
 
   const emit = defineEmits<{
@@ -137,19 +151,30 @@ defaults on its root class, and a declaration on the element beats an inherited 
     inheritAttrs: false,
   })
 
+  const field = computed(() => resolveFieldLabel(label, labelPosition, size))
+
+  // With the label inside, an empty select shows a blank option for the label to
+  // sit over, unless the options bring their own for the empty value.
+  const hasBlankOption = computed(() => {
+    return field.value.labelInside && !options.some(option => option.value === '')
+  })
+
   const selectClasses = computed(() => ({
-    [`ep-select--${size}`]: size !== 'default',
+    [`ep-select--${field.value.size}`]: field.value.size !== 'default',
     'ep-select--disabled': disabled,
     'ep-select--error': error,
   }))
 
-  const computedId = ref(selectId || useId())
+  const attrs = useAttrs()
+  const generatedId = useId()
+  const computedId = computed(() => selectId || (attrs.id as string) || generatedId)
 
   const stylerProps = computed(() => ({
     id: computedId.value,
     label: label,
+    labelInside: field.value.labelInside,
     disabled: disabled,
-    size: size,
+    size: field.value.size,
     errorEnabled: errorEnabled,
     error: error,
     errorMessage: errorMessage,
@@ -157,10 +182,17 @@ defaults on its root class, and a declaration on the element beats an inherited 
     iconRightVisible: true
   }))
 
+  // Points assistive tech at the message, which is only there with errorEnabled
+  const errorAttrs = computed(() => ({
+    'aria-invalid': error || undefined,
+    'aria-describedby': error && errorEnabled && errorMessage
+      ? `${computedId.value}-error`
+      : undefined,
+  }))
+
   const onBlur = (): void => emit('blur')
   const onChange = (event: Event): void => {
     const target = event.target as HTMLSelectElement
-    target.blur()
     modelValue.value = target.value
   }
   const onFocus = (): void => emit('focus')
@@ -179,13 +211,20 @@ defaults on its root class, and a declaration on the element beats an inherited 
       :disabled="disabled"
       :autofocus="autofocus"
       :required="required"
-      v-bind="$attrs"
+      v-bind="{ ...errorAttrs, ...$attrs }"
       @blur="onBlur"
       @focus="onFocus"
       @change="onChange"
     >
       <option
-        v-if="placeholder"
+        v-if="hasBlankOption"
+        class="ep-select__placeholder"
+        disabled
+        hidden
+        value=""
+      />
+      <option
+        v-else-if="placeholder && !field.labelInside"
         disabled
         value=""
       >
@@ -226,6 +265,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   // Surface
   --ep-select-bg-color: var(--interface-foreground);
+  --ep-select-autofill-shadow: inset 0 0 0 100vmax var(--ep-select-bg-color);
 
   // Border
   --ep-select-border-width: var(--border-width--hairline);
@@ -237,6 +277,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // Text
   --ep-select-font-size: inherit;
   --ep-select-text-color: inherit;
+  --ep-select-autofill-text-color: var(--text-color);
   --ep-select-disabled-text-color: var(--text-color--disabled);
 
   width: var(--ep-select-width);
@@ -251,6 +292,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
   padding-block: 0;
   padding-inline: var(--ep-select-padding-inline-start) var(--ep-select-padding-inline-end);
   user-select: none;
+
+  // Browsers and 1Password force their own background on a filled field with
+  // !important. An inset shadow paints over it, so the field keeps its color.
+  &:is(:autofill, [data-com-onepassword-filled]) {
+    box-shadow: var(--ep-select-autofill-shadow);
+    -webkit-text-fill-color: var(--ep-select-autofill-text-color);
+  }
 
   // Apply leading padding only when a real icon is present.
   .ep-input-styler:has(.ep-input-styler__icon-left:not(:empty)) &,

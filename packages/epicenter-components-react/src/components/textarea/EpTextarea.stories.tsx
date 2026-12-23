@@ -11,6 +11,15 @@ const meta: Meta<typeof EpTextarea> = {
     id: { table: { disable: true } },
     name: { table: { disable: true } },
     value: { table: { disable: true } },
+    label: {
+      control: 'text',
+      description: 'Label text'
+    },
+    labelPosition: {
+      control: 'radio',
+      options: ['inside', 'outside'],
+      description: 'Label in the field or above it'
+    },
     placeholder: {
       control: 'text',
       description: 'Placeholder text'
@@ -59,6 +68,8 @@ export const Textarea: Story = {
     );
   },
   args: {
+    label: 'Notes',
+    labelPosition: 'inside',
     placeholder: 'Enter your text here...',
     rows: 4,
     disabled: false,
@@ -73,7 +84,7 @@ export const Autosize: Story = {
   args: {
     ...Textarea.args,
     autosize: true,
-    placeholder: 'Grows as you type, then scrolls at the max height',
+    label: 'Grows as you type, then scrolls at the max height',
     className: 'ep-textarea-story--capped',
   },
   decorators: [

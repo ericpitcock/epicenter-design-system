@@ -11,6 +11,7 @@
 
   // Surface
   --ep-textarea-bg-color: var(--interface-foreground);
+  --ep-textarea-autofill-shadow: inset 0 0 0 100vmax var(--ep-textarea-bg-color);
 
   // Border
   --ep-textarea-border-width: var(--border-width--hairline);
@@ -22,6 +23,20 @@
   --ep-textarea-text-color: var(--text-color);
   --ep-textarea-font-size: var(--font-size--body);
   --ep-textarea-line-height: var(--text-line-height--normal);
+
+  // Label
+  --ep-textarea-label-text-color: var(--text-color--loud);
+  --ep-textarea-label-margin-block: 0 1rem;
+
+  // The label inside the field (see .ep-textarea--label-inside)
+  --ep-textarea-label-inside-height: 2rem;
+  --ep-textarea-label-inside-empty-padding-block-start: 1.3rem;
+  --ep-textarea-label-inside-empty-padding-block-end: 1.2rem;
+  --ep-textarea-label-inside-text-color: var(--text-color--subtle);
+  --ep-textarea-label-inside-font-size: var(--font-size--xsmall);
+  --ep-textarea-label-inside-padding-block-start: 0.7rem;
+  --ep-textarea-label-inside-transition: var(--duration--fast) var(--ease--out);
+  --ep-textarea-disabled-text-color: var(--text-color--disabled);
 
   width: 100%;
 
@@ -42,6 +57,98 @@
     font-size: var(--ep-textarea-font-size);
     line-height: var(--ep-textarea-line-height);
     resize: var(--ep-textarea-resize);
+
+    // Browsers and 1Password force their own background on a filled field with
+    // !important. An inset shadow paints over it, so the field keeps its color.
+    &:is(:autofill, [data-com-onepassword-filled]) {
+      box-shadow: var(--ep-textarea-autofill-shadow);
+      -webkit-text-fill-color: var(--ep-textarea-text-color);
+    }
+  }
+}
+
+.ep-textarea__label {
+  display: block;
+  color: var(--ep-textarea-label-text-color);
+  margin-block: var(--ep-textarea-label-margin-block);
+  user-select: none;
+}
+
+// The label sits inside the field: on the first line of an empty one, where a
+// placeholder would be, and above the text once there is some. The first line
+// moves down to make room and the bottom padding gives up as much, so the field
+// keeps its height. The root draws
+// the box here instead of the textarea, so the text scrolls below the label
+// rather than under it. It can't follow a horizontal drag, so only the height
+// is resizable.
+.ep-textarea--label-inside {
+  --ep-textarea-resize: vertical;
+  // Text lines up with an xlarge input's, and one line of it is as tall.
+  --ep-textarea-padding: 0.5rem var(--control-padding-inline--xlarge);
+  --ep-textarea-font-size: var(--font-size--default);
+
+  position: relative;
+  width: var(--ep-textarea-width);
+  min-width: var(--ep-textarea-min-width);
+  max-width: var(--ep-textarea-max-width);
+  border-width: var(--ep-textarea-border-width);
+  border-style: var(--ep-textarea-border-style);
+  border-color: var(--ep-textarea-border-color);
+  border-radius: var(--ep-textarea-border-radius);
+  background-color: var(--ep-textarea-bg-color);
+  padding-block-start: var(--ep-textarea-label-inside-height);
+
+  // The textarea's own ring is off (data-focus-ring="none").
+  &:has(textarea:focus-visible) {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  textarea {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    border: 0;
+    background-color: transparent;
+    padding-block-start: 0;
+  }
+
+  // Covers the strip above the text, so a click there focuses the field.
+  .ep-textarea__label {
+    position: absolute;
+    top: 0;
+    overflow: hidden;
+    padding: var(--ep-textarea-padding);
+    color: var(--ep-textarea-label-inside-text-color);
+    cursor: text;
+    font-size: var(--ep-textarea-label-inside-font-size);
+    inset-inline: 0;
+    line-height: var(--text-line-height--tight);
+    margin-block: 0;
+    padding-block: var(--ep-textarea-label-inside-padding-block-start) 0;
+    text-overflow: ellipsis;
+    transition: var(--ep-textarea-label-inside-transition);
+    transition-property: padding, font-size;
+    white-space: nowrap;
+  }
+
+  &:has(textarea:placeholder-shown:not(:autofill)) {
+    padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+
+    textarea {
+      padding-block-end: var(--ep-textarea-label-inside-empty-padding-block-end);
+    }
+
+    .ep-textarea__label {
+      font-size: var(--ep-textarea-font-size);
+      line-height: var(--ep-textarea-line-height);
+      padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+    }
+  }
+
+  &:has(textarea:disabled) .ep-textarea__label {
+    color: var(--ep-textarea-disabled-text-color);
+    cursor: default;
   }
 }
 
