@@ -83,6 +83,43 @@ const columns = [
 ]
 ```
 
+### `sticky`
+`sticky: 'start'` keeps a column at the left edge while the table scrolls sideways, and `sticky: 'end'` keeps it at the right. EpTable measures the columns and handles the offsets, backgrounds, edge line, and fixed header.
+
+```javascript
+const columns = [
+  { key: 'date', label: 'Date', sticky: 'start' },
+  { key: 'location', label: 'Location' },
+  { key: 'total', label: 'Total', sticky: 'end' },
+]
+```
+
+- **Sticky columns sit together at their edge:** `start` columns first, `end` columns last. EpTable logs a warning otherwise, because they would not line up with a fixed header.
+- **The actions menu** sticks with `stickyActionsMenu`, and always sticks when there is an `end` column, since it renders after them.
+- **A custom header** binds the `stickyCell` slot prop on each `<th>`, in both the `thead` and `thead-fixed` slots. For an actions menu cell, bind `stickyActionsCell()`. `EpTableHead` and `EpTableSortableHeader` do this themselves.
+
+```vue
+<template #thead="{ visibleColumns, stickyCell }">
+  <thead>
+    <tr>
+      <th
+        v-for="column in visibleColumns"
+        :key="column.key"
+        v-bind="stickyCell(column)"
+      >
+        <div><span class="label">{{ column.label }}</span></div>
+      </th>
+    </tr>
+  </thead>
+</template>
+```
+
+Sticky cells need an opaque background. It defaults to `--interface-surface`; on any other surface, set `--ep-table-sticky-column-bg-color`.
+
+`.ep-table-container` has to be the element that scrolls sideways. If an ancestor scrolls instead, the columns still stick, but the edge line never shows: set `--ep-table-sticky-column-rest-border-color` to keep it on, and give that ancestor its own `scroll-padding`.
+
+Sticky columns take their full width at every screen size, so stick only narrow ones on small screens.
+
 ### `filterable`
 If `filterable: true`, you’ll need to use `useColumnFilters` to manage column filtering functionality.
 

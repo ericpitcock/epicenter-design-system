@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useContext } from 'react'
 
 import type { Column } from './EpTable'
+import { StickyColumnsContext } from './useStickyColumns'
 
 export type SortOrder = 'asc' | 'desc'
 
@@ -32,6 +33,8 @@ export const EpTableSortableHeader: React.FC<EpTableSortableHeaderProps> = ({
   sortOrder,
   onSort
 }) => {
+  const { className, style } = useContext(StickyColumnsContext).stickyCell(column)
+
   const headerClass = sortColumn === column.key
     ? 'ep-table-sortable-header ep-table-sortable-header--active'
     : 'ep-table-sortable-header'
@@ -40,7 +43,8 @@ export const EpTableSortableHeader: React.FC<EpTableSortableHeaderProps> = ({
 
   return (
     <th
-      style={cellWidths[columnIndex]}
+      className={className}
+      style={{ ...cellWidths[columnIndex], ...style }}
       onClick={() => onSort(column.key)}
     >
       <div className={headerClass}>

@@ -1,11 +1,24 @@
 import React, { useCallback, useRef } from 'react'
 
+import { type StickyColumns, StickyColumnsContext, useStickyColumns } from './useStickyColumns'
+
 export interface Column {
   class?: string
   formatter?: (value: any, row: any) => any
   key: string
   label: string
   sortable?: boolean
+  /**
+   * Keeps the column in view at one edge while the table scrolls sideways.
+   * Sticky columns must sit together at their edge.
+   */
+  sticky?: 'start' | 'end'
+}
+
+/** What `renderHeader` and `renderFixedHeader` receive */
+export interface TableHeaderRenderProps extends StickyColumns {
+  showActionsMenu: boolean
+  visibleColumns: Column[]
 }
 
 export interface EpTableProps {
@@ -19,7 +32,7 @@ export interface EpTableProps {
   compact?: boolean
   /** The data of the table */
   data: any[]
-  /** Whether to use a fixed header or not */
+  /** Shows the pinned copy of the header. Drive it with `useFixedHeader` */
   fixedHeader?: boolean
   /** Columns to hide, but not filter from the data */
   hiddenColumns?: string[]
@@ -32,13 +45,15 @@ export interface EpTableProps {
   /** Custom cell renderer for specific column */
   renderCell?: (column: Column, row: any) => React.ReactNode
   /** Custom fixed header renderer */
-  renderFixedHeader?: (props: { visibleColumns: Column[]; showActionsMenu: boolean }) => React.ReactNode
+  renderFixedHeader?: (props: TableHeaderRenderProps) => React.ReactNode
   /** Custom header renderer */
-  renderHeader?: (props: { visibleColumns: Column[]; showActionsMenu: boolean }) => React.ReactNode
+  renderHeader?: (props: TableHeaderRenderProps) => React.ReactNode
   /** Selectable rows */
   selectable?: boolean
   /** Enable actions menu */
   showActionsMenu?: boolean
+  /** Keeps the actions menu in view. Implied by any `sticky: 'end'` column */
+  stickyActionsMenu?: boolean
   /** Sticky header or nah */
   stickyHeader?: boolean
   /** Background colors for every other row */
@@ -61,6 +76,7 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
       bordered = false,
       selectable = false,
       striped = false,
+      stickyActionsMenu = false,
       stickyHeader = false,
       fixedHeader = false,
       showActionsMenu = false,
@@ -76,13 +92,24 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
   ) => {
     const tableContainerRef = useRef<HTMLDivElement | null>(null)
     const tableElementRef = useRef<HTMLTableElement | null>(null)
-    const tableFixedViewportRef = useRef<HTMLDivElement | null>(null)
-    const tableFixedRef = useRef<HTMLTableElement | null>(null)
-    const tablePinSentinelRef = useRef<HTMLDivElement | null>(null)
 
     const visibleColumns = columns.filter(
       (column) => !hiddenColumns.includes(column.key)
     )
+
+    const sticky = useStickyColumns({
+      columns: visibleColumns,
+      containerRef: tableContainerRef,
+      showActionsMenu,
+      stickyActionsMenu,
+      tableRef: tableElementRef
+    })
+    const { stickyCell, stickyActionsCell } = sticky
+    const actionsCell = stickyActionsCell()
+    const actionsCellProps = {
+      className: ['ep-table__actions-menu', actionsCell.className].filter(Boolean).join(' '),
+      style: actionsCell.style
+    }
 
     const tableClasses = [
       'ep-table',
@@ -126,107 +153,105 @@ export const EpTable = React.forwardRef<HTMLDivElement, EpTableProps>(
       return value
     }
 
+    // EpTableHead and EpTableSortableHeader are rendered by the consumer, from
+    // the header render props, so they pick the bindings up from context. A
+    // custom header spreads the same helper from the render props.
     return (
-      <div
-        ref={setContainerRef}
-        className="ep-table-container"
-        onScroll={handleScroll}
-      >
-        {/*
-          Marks the top edge of the header for a consumer's pin detection. A
-          zero-height marker rather than the header itself: an observer can only
-          report the header leaving the viewport, which happens a full
-          header-height after its top reaches the line.
-        */}
+      <StickyColumnsContext.Provider value={sticky}>
         <div
-          ref={tablePinSentinelRef}
-          className="ep-table__pin-sentinel"
-          aria-hidden="true"
-        />
-        <table
-          ref={tableElementRef}
-          className={tableClasses}
+          ref={setContainerRef}
+          className="ep-table-container"
+          onScroll={handleScroll}
         >
-          {renderHeader ? (
-            renderHeader({ visibleColumns, showActionsMenu })
-          ) : (
-            <thead>
-              <tr>
-                {visibleColumns.map((column) => (
-                  <th key={column.key}>
-                    <div>
-                      <span className="label">{column.label}</span>
-                    </div>
-                  </th>
-                ))}
-                {showActionsMenu && (
-                  <th className="ep-table__actions-menu">
-                    <div>
-                      <span className="label">&nbsp;</span>
-                    </div>
-                  </th>
-                )}
-              </tr>
-            </thead>
-          )}
-          <tbody>
-            {data.map((row, rowIndex) => (
-              <tr key={row.id != null ? `id:${row.id}` : `row:${rowIndex}`} onClick={() => handleRowClick(row)}>
-                {visibleColumns.map((column) => (
-                  <td key={`body-${column.key}`}>
-                    {renderCell ? (
-                      renderCell(column, row)
-                    ) : (
-                      <span className={column.class}>
-                        {defaultCellRenderer(column, row)}
-                      </span>
-                    )}
-                  </td>
-                ))}
-                {showActionsMenu && (
-                  <td className="ep-table__actions-menu">
-                    {renderActionsMenu?.(row)}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {fixedHeader && (
-          /*
-           * The pinned header is `position: fixed`, so the container's
-           * `overflow` does not clip it — scrolled right it would hang off the
-           * container's leading edge. This wrapper is the fixed, clipping box;
-           * the table inside is what translates, driven by the container's
-           * scroll timeline in CSS.
-           *
-           * There is no React equivalent of Vue's `useFixedHeader` yet, so a
-           * consumer still owns the measuring: size this wrapper over the
-           * container's scrollport, copy the header cell widths, and set
-           * `--ep-table-fixed-offset` on the table to
-           * `-(scrollWidth - clientWidth + 1)px`. The extra pixel is not a
-           * fudge — it matches the `animation-range-end: calc(100% + 1px)` in
-           * `_table.scss`, and the two cancel so the far right still lands on
-           * exactly `-(scrollWidth - clientWidth)`. What it buys is that the
-           * animation never sits at progress 1, which Chrome will not run on
-           * the compositor if the animation was created there. Leave it at `0`
-           * when the table does not overflow. None of this belongs on a scroll
-           * handler — the CSS animation reads the scroll position itself.
-           */
+          {/*
+            Marks the top edge of the header for useFixedHeader's pin detection. A
+            zero-height marker rather than the header itself: an observer can only
+            report the header leaving the viewport, which happens a full
+            header-height after its top reaches the line.
+          */}
           <div
-            ref={tableFixedViewportRef}
-            className="ep-table-fixed-viewport"
+            className="ep-table__pin-sentinel"
             aria-hidden="true"
+          />
+          <table
+            ref={tableElementRef}
+            className={tableClasses}
           >
-            <table
-              ref={tableFixedRef}
-              className="ep-table ep-table--fixed-header"
+            {renderHeader ? (
+              renderHeader({ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell })
+            ) : (
+              <thead>
+                <tr>
+                  {visibleColumns.map((column) => (
+                    <th key={column.key} {...stickyCell(column)}>
+                      <div>
+                        <span className="label">{column.label}</span>
+                      </div>
+                    </th>
+                  ))}
+                  {showActionsMenu && (
+                    <th {...actionsCellProps}>
+                      <div>
+                        <span className="label">&nbsp;</span>
+                      </div>
+                    </th>
+                  )}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {data.map((row, rowIndex) => (
+                <tr key={row.id != null ? `id:${row.id}` : `row:${rowIndex}`} onClick={() => handleRowClick(row)}>
+                  {visibleColumns.map((column) => (
+                    <td key={`body-${column.key}`} {...stickyCell(column)}>
+                      {renderCell ? (
+                        renderCell(column, row)
+                      ) : (
+                        <span className={column.class}>
+                          {defaultCellRenderer(column, row)}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                  {showActionsMenu && (
+                    <td {...actionsCellProps}>
+                      {renderActionsMenu?.(row)}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {(fixedHeader || renderFixedHeader) && (
+            /*
+             * The pinned header is `position: fixed`, so the container's
+             * `overflow` does not clip it — scrolled right it would hang off the
+             * container's leading edge. This wrapper is the fixed, clipping box,
+             * sized over the container by useFixedHeader; the table inside is
+             * what translates, driven by the container's scroll timeline in CSS.
+             *
+             * Mounted while hidden, so it is measured and in place before it
+             * first shows.
+             *
+             * `aria-hidden` but NOT `inert`: while pinned this is the only
+             * header on screen, so it has to stay clickable. That is safe as
+             * long as it holds no focusable elements. The real header never
+             * leaves the DOM, so screen readers still announce headers from it.
+             */
+            <div
+              className="ep-table-fixed-viewport"
+              style={{ display: fixedHeader ? undefined : 'none' }}
+              aria-hidden="true"
             >
-              {renderFixedHeader?.({ visibleColumns, showActionsMenu })}
-            </table>
-          </div>
-        )}
-      </div>
+              <table
+                className="ep-table ep-table--fixed-header"
+              >
+                {renderFixedHeader?.({ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell })}
+              </table>
+            </div>
+          )}
+        </div>
+      </StickyColumnsContext.Provider>
     )
   }
 )

@@ -14,6 +14,20 @@ export interface TableColumn {
   sortable?: boolean
   /** Custom sort comparator for this column */
   sorter?: (a: TableRow, b: TableRow) => number
+  /**
+   * Keeps the column in view at one edge while the table scrolls sideways.
+   * Sticky columns must sit together at their edge.
+   */
+  sticky?: 'start' | 'end'
+}
+
+/**
+ * What a sticky column's `<th>` or `<td>` binds, from EpTable's `stickyCell`
+ * header slot prop. Empty for any other column.
+ */
+export interface StickyCellBindings {
+  class?: string[]
+  style?: Record<string, string>
 }
 
 /** A single row of table data, keyed by column key */

@@ -126,6 +126,8 @@ export { useTheme, ThemeProvider } from './hooks/useTheme';
 export { useValidation } from './hooks/useValidation';
 export { useClickOutside } from './hooks/useClickOutside';
 export { useOverflow } from './hooks/useOverflow';
+export { useFixedHeader } from './hooks/useFixedHeader';
+export type { UseFixedHeaderOptions, UseFixedHeaderReturn } from './hooks/useFixedHeader';
 
 // Re-export NotificationItem type
 export type { NotificationItem } from './components/notification/EpNotifications';
@@ -193,7 +195,8 @@ export type { EpBreadcrumbsProps, BreadcrumbItem } from './components/breadcrumb
 export type { EpPaginationProps } from './components/pagination/EpPagination';
 export type { EpMenuProps } from './components/menu/EpMenu';
 export type { EpMenuItemProps } from './components/menu/EpMenuItem';
-export type { EpTableProps } from './components/table/EpTable';
+export type { Column as TableColumn, EpTableProps, TableHeaderRenderProps } from './components/table/EpTable';
+export type { StickyCellBindings } from './components/table/useStickyColumns';
 export type { EpTableHeadProps } from './components/table/EpTableHead';
 export type { EpTableCellProps } from './components/table/EpTableCell';
 export type { EpBasicTableProps } from './components/table/EpBasicTable';

@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useContext } from 'react'
 
 import type { Column } from './EpTable'
+import { StickyColumnsContext } from './useStickyColumns'
 
 export interface EpTableHeadProps {
   /** Array of width values for each column cell */
@@ -31,6 +32,9 @@ export const EpTableHead: React.FC<EpTableHeadProps> = ({
   showActionsMenu = false,
   renderHeader
 }) => {
+  const { stickyCell, stickyActionsCell } = useContext(StickyColumnsContext)
+  const actionsCell = stickyActionsCell()
+
   return (
     <thead>
       <tr>
@@ -43,8 +47,14 @@ export const EpTableHead: React.FC<EpTableHeadProps> = ({
             )
           }
 
+          const { className, style } = stickyCell(column)
+
           return (
-            <th key={`head-${column.key}`} style={cellWidths[columnIndex]}>
+            <th
+              key={`head-${column.key}`}
+              className={className}
+              style={{ ...cellWidths[columnIndex], ...style }}
+            >
               <div>
                 <span className="label">{column.label}</span>
               </div>
@@ -52,7 +62,10 @@ export const EpTableHead: React.FC<EpTableHeadProps> = ({
           )
         })}
         {showActionsMenu && (
-          <th className="ep-table__actions-menu">
+          <th
+            className={['ep-table__actions-menu', actionsCell.className].filter(Boolean).join(' ')}
+            style={{ ...cellWidths[columns.length], ...actionsCell.style }}
+          >
             <div>
               <span className="label">&nbsp;</span>
             </div>

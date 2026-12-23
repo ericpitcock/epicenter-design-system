@@ -56,16 +56,41 @@
   // `ep-table-track-x` keyframes, which the container's scroll timeline drives.
   // It is the scroll distance PLUS ONE PIXEL, to match `animation-range-end`
   // below; see the note there for why the range overshoots the scroll.
-  --ep-table-fixed-offset: 0;
+  --ep-table-fixed-offset: 0rem;
+  // The same tracking without a scroll timeline: how far a sticky column's cell
+  // is pushed back against the pinned header's own offset. Written by
+  // useFixedHeader's fallback, and left at zero wherever the timeline runs.
+  --ep-table-fixed-start-translate-x: 0;
+  --ep-table-fixed-end-translate-x: 0;
   // The pin marker's box. Small but not zero: a zero-area target is unreliable
   // for an IntersectionObserver. Not a design knob.
   --ep-table-pin-sentinel-size: 0.1rem;
+
+  // Sticky columns. Their cells need an opaque background, or the columns
+  // passing beneath show through; a striped row hands its own color down by
+  // reassigning this one.
+  --ep-table-sticky-column-bg-color: var(--interface-surface);
+  --ep-table-sticky-column-z-index: 1;
+  --ep-table-sticky-column-border-width: var(--border-width--hairline);
+  --ep-table-sticky-column-border-color: var(--border-color);
+  // The edge while nothing is hidden beneath the column.
+  --ep-table-sticky-column-rest-border-color: transparent;
+  // Where one sticky column rests, set on each of its cells by EpTable: the
+  // combined width of the sticky columns between it and its edge.
+  --ep-table-sticky-column-offset: 0;
+  // Total width stuck to each side. Measured by EpTable, not a design knob.
+  --ep-table-sticky-start-width: 0;
+  --ep-table-sticky-end-width: 0;
 
   overflow: var(--ep-table-container-overflow);
   width: var(--ep-table-container-width);
   min-width: var(--ep-table-container-min-width);
   height: var(--ep-table-container-height);
   padding: var(--ep-table-container-padding);
+  // Keeps a control reached by keyboard from scrolling to rest underneath a
+  // sticky column.
+  scroll-padding-left: var(--ep-table-sticky-start-width);
+  scroll-padding-right: var(--ep-table-sticky-end-width);
 
   // Names this element's inline scroll as a timeline the pinned header animates
   // against. Declared rather than looked up with `scroll(nearest)`: the pinned
@@ -201,6 +226,67 @@
         position: sticky;
         z-index: var(--ep-table-sticky-z-index);
         top: var(--ep-table-sticky-top);
+
+        // The corner passes over the header and the sticky column alike.
+        &.ep-table__sticky-cell {
+          z-index: calc(var(--ep-table-sticky-z-index) + 1);
+        }
+      }
+    }
+  }
+
+  // A cell of a column that stays in view while the table scrolls sideways.
+  // One class deep, so the row hover and selected colors above still win.
+  &__sticky-cell {
+    position: sticky;
+    z-index: var(--ep-table-sticky-column-z-index);
+    background: var(--ep-table-sticky-column-bg-color);
+    // Collapsed row borders belong to the table and are painted beneath this
+    // cell, whose background would otherwise cover its half of them.
+    background-clip: padding-box;
+
+    &--start {
+      left: var(--ep-table-sticky-column-offset);
+    }
+
+    &--end {
+      right: var(--ep-table-sticky-column-offset);
+    }
+
+    // The line between the sticky columns and what passes under them. A shadow
+    // rather than a border: a collapsed border stays behind as the cell sticks.
+    &--start-edge {
+      box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-border-color);
+    }
+
+    &--end-edge {
+      box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-border-color);
+    }
+
+    // Drawn only while something is hidden beneath: over the first pixel of the
+    // scroll for the start edge, and the last for the end edge. A table that
+    // does not overflow has an inactive timeline, and keeps the resting color.
+    @supports (animation-timeline: --x) {
+      &--start-edge,
+      &--end-edge {
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ep-table-scroll-x;
+        animation-timing-function: linear;
+      }
+
+      &--start-edge {
+        animation-name: ep-table-start-edge;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 1px;
+        box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
+      }
+
+      &--end-edge {
+        animation-name: ep-table-end-edge;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: calc(100% - 1px) 100%;
+        box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
       }
     }
   }
@@ -247,10 +333,64 @@
       animation-timeline: --ep-table-scroll-x;
       animation-timing-function: linear;
     }
+
+    // The pinned header does not scroll, it is translated, so `sticky` has
+    // nothing to act on here. A sticky column's cell runs the opposite
+    // translation on the same timeline and holds still.
+    .ep-table__sticky-cell {
+      position: relative;
+      right: auto;
+      left: auto;
+    }
+
+    .ep-table__sticky-cell--start {
+      transform: translateX(var(--ep-table-fixed-start-translate-x));
+    }
+
+    .ep-table__sticky-cell--end {
+      transform: translateX(var(--ep-table-fixed-end-translate-x));
+    }
+
+    @supports (animation-timeline: --x) {
+      .ep-table__sticky-cell {
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ep-table-scroll-x;
+        animation-timing-function: linear;
+      }
+
+      // Ranges match the header's own, overshoot included, so the two
+      // translations cancel at every scroll position.
+      .ep-table__sticky-cell--start {
+        animation-name: ep-table-hold-start;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px);
+      }
+
+      .ep-table__sticky-cell--end {
+        animation-name: ep-table-hold-end;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px);
+      }
+
+      .ep-table__sticky-cell--start-edge {
+        animation-name: ep-table-hold-start, ep-table-start-edge;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px), 0 1px;
+      }
+
+      .ep-table__sticky-cell--end-edge {
+        animation-name: ep-table-hold-end, ep-table-end-edge;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px), calc(100% - 1px) 100%;
+      }
+    }
   }
 
   &--striped {
     tbody tr:nth-child(even) {
+      --ep-table-sticky-column-bg-color: var(--ep-table-row-stripe-bg-color);
+
       background-color: var(--ep-table-row-stripe-bg-color);
     }
   }
@@ -268,6 +408,52 @@
 
   to {
     transform: translateX(var(--ep-table-fixed-offset));
+  }
+}
+
+// A start column's cell in the pinned header: the header's translation, undone.
+@keyframes ep-table-hold-start {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--ep-table-fixed-offset)));
+  }
+}
+
+// An end column's cell starts a full scroll distance to the left of its own
+// place and arrives there at the far right. The added pixel takes back the one
+// `--ep-table-fixed-offset` carries.
+@keyframes ep-table-hold-end {
+  from {
+    /* stylelint-disable-next-line unit-disallowed-list */
+    transform: translateX(calc(var(--ep-table-fixed-offset) + 1px));
+  }
+
+  to {
+    /* stylelint-disable-next-line unit-disallowed-list */
+    transform: translateX(1px);
+  }
+}
+
+@keyframes ep-table-start-edge {
+  from {
+    box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
+  }
+
+  to {
+    box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-border-color);
+  }
+}
+
+@keyframes ep-table-end-edge {
+  from {
+    box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-border-color);
+  }
+
+  to {
+    box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
   }
 }
 

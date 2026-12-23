@@ -1,9 +1,10 @@
 <script setup lang="ts">
-  import { computed, useTemplateRef } from 'vue'
+  import { computed, provide, useTemplateRef } from 'vue'
 
   import type { TableColumn, TableRow } from '../../types'
 
   import EpTableCell from './EpTableCell.vue'
+  import { stickyColumnsKey, useStickyColumns } from './useStickyColumns'
 
   interface Props {
     bordered?: boolean
@@ -14,6 +15,8 @@
     hiddenColumns?: string[]
     selectable?: boolean
     showActionsMenu?: boolean
+    /** Keeps the actions menu in view. Implied by any `sticky: 'end'` column. */
+    stickyActionsMenu?: boolean
     stickyHeader?: boolean
     striped?: boolean
   }
@@ -26,6 +29,7 @@
     hiddenColumns = [],
     selectable = false,
     showActionsMenu = false,
+    stickyActionsMenu = false,
     stickyHeader = false,
     striped = false,
   } = defineProps<Props>()
@@ -42,6 +46,20 @@
   })
 
   const tableContainer = useTemplateRef<HTMLDivElement>('tableContainer')
+  const tableElement = useTemplateRef<HTMLTableElement>('tableElement')
+
+  const { stickyCell, stickyActionsCell } = useStickyColumns({
+    columns: visibleColumns,
+    container: tableContainer,
+    showActionsMenu: () => showActionsMenu,
+    stickyActionsMenu: () => stickyActionsMenu,
+    table: tableElement,
+  })
+
+  // EpTableHead and EpTableSortableHeader are rendered by the consumer, into
+  // the header slots, so they pick this up by injection. A custom header binds
+  // the same helper from the slot props.
+  provide(stickyColumnsKey, { stickyCell, stickyActionsCell })
 
   const classes = computed(() => {
     return {
@@ -91,7 +109,7 @@
       <!-- @slot Table header slot. Use this to define your table headers with columns and sorting. -->
       <slot
         name="thead"
-        v-bind="{ visibleColumns, showActionsMenu }"
+        v-bind="{ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell }"
       />
       <tbody>
         <tr
@@ -103,7 +121,10 @@
             v-for="column in visibleColumns"
             :key="`body-${column.key}`"
           >
-            <td>
+            <td
+              :class="stickyCell(column).class"
+              :style="stickyCell(column).style"
+            >
               <!-- @slot Custom cell content for a specific column. The slot name is dynamically generated as `cell-${column.key}`. -->
               <slot
                 v-if="$slots[`cell-${column.key}`]"
@@ -119,7 +140,8 @@
           </template>
           <td
             v-if="showActionsMenu"
-            class="ep-table__actions-menu"
+            :class="['ep-table__actions-menu', stickyActionsCell().class]"
+            :style="stickyActionsCell().style"
           >
             <!-- @slot Actions menu for each row. Receives the current row data. -->
             <slot
@@ -157,7 +179,7 @@
         <!-- @slot Fixed header slot for when using fixed header mode. Syncs with the main table header. -->
         <slot
           name="thead-fixed"
-          v-bind="{ visibleColumns, showActionsMenu }"
+          v-bind="{ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell }"
         />
       </table>
     </div>

@@ -134,7 +134,21 @@ export const useFixedHeader = (options: UseFixedHeaderOptions = {}): UseFixedHea
 
     // The fallback owns the transform outright; without a scroll-driven
     // animation the property above is inert.
-    if (!usingScrollTimeline) clone.style.transform = `translate3d(${-Math.min(container.scrollLeft, distance)}px, 0, 0)`
+    if (!usingScrollTimeline) translateClone()
+  }
+
+  /**
+   * The fallback's one write: the clone's offset, and the opposite offset its
+   * sticky cells take to hold still against it.
+   */
+  const translateClone = (): void => {
+    if (!container || !clone) return
+
+    const distance = container.scrollWidth - container.clientWidth
+    const scrollLeft = Math.min(container.scrollLeft, distance)
+    clone.style.transform = `translate3d(${-scrollLeft}px, 0, 0)`
+    clone.style.setProperty('--ep-table-fixed-start-translate-x', `${scrollLeft}px`)
+    clone.style.setProperty('--ep-table-fixed-end-translate-x', `${scrollLeft - distance}px`)
   }
 
   /**
@@ -146,8 +160,7 @@ export const useFixedHeader = (options: UseFixedHeaderOptions = {}): UseFixedHea
     if (rafId) return
     rafId = requestAnimationFrame(() => {
       rafId = 0
-      if (!container || !clone) return
-      clone.style.transform = `translate3d(${-container.scrollLeft}px, 0, 0)`
+      translateClone()
     })
   }
 

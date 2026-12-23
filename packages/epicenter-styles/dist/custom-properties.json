@@ -9774,12 +9774,28 @@
           "property": "shadow"
         },
         {
-          "name": "--ep-table-fixed-offset",
+          "name": "--ep-table-fixed-end-translate-x",
           "default": "0",
+          "group": "effect",
+          "part": "fixed-end",
+          "state": null,
+          "property": "translate-x"
+        },
+        {
+          "name": "--ep-table-fixed-offset",
+          "default": "0rem",
           "group": "layout",
           "part": "fixed",
           "state": null,
           "property": "offset"
+        },
+        {
+          "name": "--ep-table-fixed-start-translate-x",
+          "default": "0",
+          "group": "effect",
+          "part": "fixed-start",
+          "state": null,
+          "property": "translate-x"
         },
         {
           "name": "--ep-table-fixed-top",
@@ -9876,6 +9892,70 @@
           "part": "row-stripe",
           "state": null,
           "property": "bg-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": "sticky-column",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-border-color",
+          "default": "var(--border-color)",
+          "group": "border",
+          "part": "sticky-column",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-border-width",
+          "default": "var(--border-width--hairline)",
+          "group": "border",
+          "part": "sticky-column",
+          "state": null,
+          "property": "border-width"
+        },
+        {
+          "name": "--ep-table-sticky-column-offset",
+          "default": "0",
+          "group": "layout",
+          "part": "sticky-column",
+          "state": null,
+          "property": "offset"
+        },
+        {
+          "name": "--ep-table-sticky-column-rest-border-color",
+          "default": "transparent",
+          "group": "border",
+          "part": "sticky-column-rest",
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-z-index",
+          "default": "1",
+          "group": "layout",
+          "part": "sticky-column",
+          "state": null,
+          "property": "z-index"
+        },
+        {
+          "name": "--ep-table-sticky-end-width",
+          "default": "0",
+          "group": "box",
+          "part": "sticky-end",
+          "state": null,
+          "property": "width"
+        },
+        {
+          "name": "--ep-table-sticky-start-width",
+          "default": "0",
+          "group": "box",
+          "part": "sticky-start",
+          "state": null,
+          "property": "width"
         },
         {
           "name": "--ep-table-sticky-top",
