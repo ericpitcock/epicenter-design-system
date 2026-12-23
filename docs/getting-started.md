@@ -84,7 +84,7 @@ tints every surface, border and text color; the four `--status-*-color` seeds dr
 banners, badges and form errors; `--font-family` and `--border-radius--*` do what they
 say. Light and dark are not separate themes — one set of seeds covers both. The full
 guide, with recipes, ships in the package as
-[THEMING.md](https://github.com/ericpitcock/epicenter-design-system/blob/master/packages/epicenter-styles/THEMING.md).
+[THEMING.md](https://github.com/ericpitcock/epicenter-design-system/blob/main/packages/epicenter-styles/THEMING.md).
 
 ## Import _all_ components globally
 

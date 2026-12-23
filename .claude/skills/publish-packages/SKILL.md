@@ -208,7 +208,7 @@ Keep the release legible as three commits, matching the repo's short lowercase
 style: the feature work, the publish/config changes, then a bare version-bump
 commit. Tag the bump commit `v<version>`.
 
-Only push when asked. `master` tracks `pserver/master` (the local test server),
+Only push when asked. `main` tracks `pserver/main` (the local test server),
 with `origin` on GitHub — pushing to the wrong one is easy.
 
 ## Troubleshooting
