@@ -140,6 +140,11 @@ export const useStickyColumns = ({
   // Layout effects throughout: observing a cell reports its size once straight
   // away, before paint, but only if it is observed before that paint.
   useLayoutEffect(() => {
+    // As the observer reports them: laid out, before any transform. A rect would
+    // be scaled along with a dialog that is still animating open, and nothing
+    // reports the end of that.
+    const widths = new WeakMap<Element, number>()
+
     // Reads only refs, so the one from the first render never goes stale.
     const measure = () => {
       const container = containerRef.current
@@ -150,7 +155,7 @@ export const useStickyColumns = ({
         let offset = 0
         observedRef.current[edge].forEach((cell, index) => {
           next.set(`--ep-table-sticky-${edge}-${index}`, `${offset}px`)
-          offset += cell.getBoundingClientRect().width
+          offset += widths.get(cell) ?? 0
         })
         if (offset > 0) next.set(`--ep-table-sticky-${edge}-width`, `${offset}px`)
       }
@@ -162,7 +167,12 @@ export const useStickyColumns = ({
       publishedRef.current = Array.from(next.keys())
     }
 
-    const observer = new ResizeObserver(measure)
+    const observer = new ResizeObserver(entries => {
+      for (const { target, borderBoxSize } of entries) {
+        widths.set(target, borderBoxSize[0]?.inlineSize ?? 0)
+      }
+      measure()
+    })
     observerRef.current = observer
 
     return () => {

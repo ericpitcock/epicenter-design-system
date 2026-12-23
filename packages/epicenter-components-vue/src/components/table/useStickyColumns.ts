@@ -94,6 +94,10 @@ export const useStickyColumns = (options: UseStickyColumnsOptions): StickyColumn
 
   let resizeObserver: ResizeObserver | null = null
   let observed: HTMLElement[] = []
+  // As the observer reports them: laid out, before any transform. A rect would
+  // be scaled along with a dialog that is still animating open, and nothing
+  // reports the end of that.
+  const widths = new WeakMap<Element, number>()
   let published: string[] = []
   let warnedAboutOrder = false
   let warnedAboutHeader = false
@@ -157,7 +161,7 @@ export const useStickyColumns = (options: UseStickyColumnsOptions): StickyColumn
       let offset = 0
       found[edge].forEach((cell, index) => {
         next.set(`--ep-table-sticky-${edge}-${index}`, `${offset}px`)
-        offset += cell.getBoundingClientRect().width
+        offset += widths.get(cell) ?? 0
       })
       if (offset > 0) next.set(`--ep-table-sticky-${edge}-width`, `${offset}px`)
     }
@@ -198,7 +202,12 @@ export const useStickyColumns = (options: UseStickyColumnsOptions): StickyColumn
   }
 
   onMounted(() => {
-    resizeObserver = new ResizeObserver(() => measure())
+    resizeObserver = new ResizeObserver(entries => {
+      for (const { target, borderBoxSize } of entries) {
+        widths.set(target, borderBoxSize[0]?.inlineSize ?? 0)
+      }
+      measure()
+    })
     sync()
   })
 
