@@ -12,6 +12,12 @@
     autosize?: boolean
     cols?: number
     disabled?: boolean
+    /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
+    error?: boolean
+    /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
+    errorEnabled?: boolean
+    /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
+    errorMessage?: string
     id?: string
     label?: string
     /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. */
@@ -34,6 +40,9 @@
     autosize = false,
     cols = 20,
     disabled = false,
+    error = false,
+    errorEnabled = false,
+    errorMessage = '',
     id = undefined,
     label = '',
     labelPosition = 'inside',
@@ -59,14 +68,27 @@
   defineOptions({ name: 'EpTextarea' })
 
   const generatedId = useId()
-  // Without a label nothing refers to the id, so none is made up
-  const computedId = computed(() => id || (label ? generatedId : undefined))
+  // Only a label or an error message refers to the id, so without one none is made up
+  const computedId = computed(() =>
+    id || (label || errorEnabled || errorMessage ? generatedId : undefined)
+  )
 
   const labelInside = computed(() => !!label && labelPosition === 'inside')
 
+  const hasError = computed(() => error || !!errorMessage)
+
   const classes = computed(() => ({
     'ep-textarea--autosize': autosize,
+    'ep-textarea--error': hasError.value,
     'ep-textarea--label-inside': labelInside.value,
+  }))
+
+  // Points assistive tech at the message
+  const errorAttrs = computed(() => ({
+    'aria-invalid': hasError.value || undefined,
+    'aria-describedby': errorMessage
+      ? `${computedId.value}-error`
+      : undefined,
   }))
 
   const onFocus = (event: FocusEvent): void => {
@@ -80,33 +102,42 @@
 
 <template>
   <div :class="['ep-textarea', classes]">
-    <label
-      v-if="label"
-      class="ep-textarea__label"
-      :for="computedId"
+    <div class="ep-textarea__field">
+      <label
+        v-if="label"
+        class="ep-textarea__label"
+        :for="computedId"
+      >
+        {{ label }}
+      </label>
+      <!-- The blank placeholder is how the styles tell an empty field -->
+      <textarea
+        :id="computedId"
+        v-model="modelValue"
+        :name="name"
+        :placeholder="labelInside ? ' ' : placeholder"
+        :data-focus-ring="labelInside ? 'none' : undefined"
+        :disabled="disabled"
+        :required="required"
+        :rows="rows"
+        :cols="cols"
+        :maxlength="maxlength"
+        :minlength="minlength"
+        :readonly="readonly"
+        :autofocus="autofocus"
+        :spellcheck="spellcheck"
+        :wrap="wrap"
+        v-bind="{ ...autofillAttrs(autocomplete), ...errorAttrs, ...$attrs }"
+        @focus="onFocus"
+        @blur="onBlur"
+      />
+    </div>
+    <p
+      v-if="errorEnabled || errorMessage"
+      :id="`${computedId}-error`"
+      class="ep-textarea__error-message"
     >
-      {{ label }}
-    </label>
-    <!-- The blank placeholder is how the styles tell an empty field -->
-    <textarea
-      :id="computedId"
-      v-model="modelValue"
-      :name="name"
-      :placeholder="labelInside ? ' ' : placeholder"
-      :data-focus-ring="labelInside ? 'none' : undefined"
-      :disabled="disabled"
-      :required="required"
-      :rows="rows"
-      :cols="cols"
-      :maxlength="maxlength"
-      :minlength="minlength"
-      :readonly="readonly"
-      :autofocus="autofocus"
-      :spellcheck="spellcheck"
-      :wrap="wrap"
-      v-bind="{ ...autofillAttrs(autocomplete), ...$attrs }"
-      @focus="onFocus"
-      @blur="onBlur"
-    />
+      {{ errorMessage || '\u00A0' }}
+    </p>
   </div>
 </template>

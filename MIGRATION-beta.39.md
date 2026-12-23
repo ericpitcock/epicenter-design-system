@@ -45,10 +45,16 @@ Without a label it hasn't changed.
 
 If you already wrote your own `<label>` for a textarea, you can keep it.
 
+`error`, `errorEnabled`, and `errorMessage` are new too, and work as they do on `EpInput`.
+
+The `<textarea>` now sits in a `.ep-textarea__field` element inside `.ep-textarea`. Check any
+CSS that selects it with `.ep-textarea > textarea`.
+
 ## 4. EpDatePicker
 
 Pass `label` in `inputProps`. In React, `label`, `labelPosition`, and `size` also work as
 props, and the input now has the same styling and calendar icon as in Vue. It had none before.
+`error`, `errorEnabled`, and `errorMessage` work there as well. In Vue, pass them in `inputProps`.
 
 In Vue, the input's id is now generated instead of always being `dp`, so two pickers on a
 page no longer share one. Set `inputProps.inputId` if you relied on it.
@@ -64,12 +70,35 @@ until both dates are picked. Before, it closed after any pick.
 
 - A select keeps focus after its value changes. It used to drop it, so `blur` now fires when
   the person leaves the field, not on every change. Check any validation that runs on `blur`.
-- An input or select with `error` set now has `aria-invalid`, and `aria-describedby` points
+- An input, select, or textarea in its error state now has `aria-invalid`, and `aria-describedby` points
   at its error message.
 - An `id` passed as a plain attribute now also connects the label.
 - The fields in `EpSignIn` have labels instead of only placeholders.
 
-## 6. Autofilled fields keep their colors
+## 6. `errorMessage` is enough to show an error
+
+A field with an `errorMessage` is now in its error state and shows the message. `error` and
+`errorEnabled` are optional:
+
+- `error` is for an error with no message.
+- `errorEnabled` keeps space for the message, so the form doesn't move when one appears.
+
+This applies to `EpInput`, `EpSelect`, `EpTextarea`, `EpDatePicker`, and `EpInputStyler`. Code
+that sets all three together works as before. If you always pass a message and switch `error`
+on and off, the field is now always in error, so pass the message only when there is one:
+
+```diff
+-<ep-input :error="isInvalid" error-message="Enter an email" />
++<ep-input :error-message="isInvalid ? 'Enter an email' : ''" />
+```
+
+To find them:
+
+```bash
+grep -rnE "error-?[mM]essage" src/
+```
+
+## 7. Autofilled fields keep their colors
 
 Inputs, selects, and textareas no longer take on the highlight that browsers and 1Password
 add to filled fields. To show one, set `--ep-input-autofill-shadow`,

@@ -20,8 +20,7 @@
     <ep-input
       v-model="model.name"
       label="Name"
-      :error="errors.name"
-      errorMessage="Name is required"
+      :error-message="errors.name ? 'Name is required' : ''"
       @input="onInput('name')"
       @blur="validateField('name')"
     />
@@ -30,8 +29,7 @@
       v-model="model.email"
       label="Email"
       type="email"
-      :error="errors.email"
-      errorMessage="Please enter a valid email"
+      :error-message="errors.email ? 'Please enter a valid email' : ''"
       @input="onInput('email')"
       @blur="validateField('email')"
     />
@@ -90,8 +88,7 @@ Use conditional rules for fields that are only required based on other form valu
       v-if="model.orderType === 'delivery'"
       v-model="model.address"
       label="Delivery Address"
-      :error="errors.address"
-      errorMessage="Address is required for delivery"
+      :error-message="errors.address ? 'Address is required for delivery' : ''"
       @input="onInput('address')"
       @blur="validateField('address')"
     />

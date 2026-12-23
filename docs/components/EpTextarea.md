@@ -10,6 +10,9 @@
 | `autosize` | Grows with its content. `rows` and `cols` are ignored; bound it with `--ep-textarea-min-height` and `--ep-textarea-max-height`. Falls back to the `rows` height in browsers without `field-sizing`. | `boolean` | `-` |
 | `cols` | - | `number` | `-` |
 | `disabled` | - | `boolean` | `-` |
+| `error` | Shows the error border and marks the field invalid. Only needed for an error with no message. | `boolean` | `-` |
+| `errorEnabled` | Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. | `boolean` | `-` |
+| `errorMessage` | Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. | `string` | `-` |
 | `id` | - | `string` | `-` |
 | `label` | - | `string` | `-` |
 | `labelPosition` | `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. | `LabelPosition` | `-` |
@@ -71,18 +74,32 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-textarea-border-radius` | `var(--border-radius--default)` | — |
 | `--ep-textarea-border-style` | `solid` | — |
 | `--ep-textarea-border-width` | `var(--border-width--hairline)` | — |
+| `--ep-textarea-error-border-color` | `var(--status-danger-border-color)` | error |
 
 ### Text
 
 | Property | Default | State |
 |---|---|---|
 | `--ep-textarea-disabled-text-color` | `var(--text-color--disabled)` | disabled |
+| `--ep-textarea-error-font-size` | `var(--font-size--small)` | error |
+| `--ep-textarea-error-text-color` | `var(--status-danger-text-color)` | error |
 | `--ep-textarea-font-size` | `var(--font-size--body)` | — |
 | `--ep-textarea-label-inside-font-size` | `var(--font-size--xsmall)` | — |
 | `--ep-textarea-label-inside-text-color` | `var(--text-color--subtle)` | — |
 | `--ep-textarea-label-text-color` | `var(--text-color--loud)` | — |
 | `--ep-textarea-line-height` | `var(--text-line-height--normal)` | — |
 | `--ep-textarea-text-color` | `var(--text-color)` | — |
+
+### Spacing
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-textarea-error-margin-block` | `0.5rem 0` | error |
+| `--ep-textarea-label-inside-empty-padding-block-end` | `1.2rem` | — |
+| `--ep-textarea-label-inside-empty-padding-block-start` | `1.3rem` | — |
+| `--ep-textarea-label-inside-padding-block-start` | `0.7rem` | — |
+| `--ep-textarea-label-margin-block` | `0 1rem` | — |
+| `--ep-textarea-padding` | `var(--space--4) var(--space--5)` | — |
 
 ### Box
 
@@ -95,16 +112,6 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-textarea-min-height` | `none` | — |
 | `--ep-textarea-min-width` | `20rem` | — |
 | `--ep-textarea-width` | `100%` | — |
-
-### Spacing
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-textarea-label-inside-empty-padding-block-end` | `1.2rem` | — |
-| `--ep-textarea-label-inside-empty-padding-block-start` | `1.3rem` | — |
-| `--ep-textarea-label-inside-padding-block-start` | `0.7rem` | — |
-| `--ep-textarea-label-margin-block` | `0 1rem` | — |
-| `--ep-textarea-padding` | `var(--space--4) var(--space--5)` | — |
 
 ### Layout
 
@@ -129,6 +136,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
     autosize?: boolean
     cols?: number
     disabled?: boolean
+    /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
+    error?: boolean
+    /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
+    errorEnabled?: boolean
+    /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
+    errorMessage?: string
     id?: string
     label?: string
     /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. */
@@ -151,6 +164,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
     autosize = false,
     cols = 20,
     disabled = false,
+    error = false,
+    errorEnabled = false,
+    errorMessage = '',
     id = undefined,
     label = '',
     labelPosition = 'inside',
@@ -176,14 +192,27 @@ defaults on its root class, and a declaration on the element beats an inherited 
   defineOptions({ name: 'EpTextarea' })
 
   const generatedId = useId()
-  // Without a label nothing refers to the id, so none is made up
-  const computedId = computed(() => id || (label ? generatedId : undefined))
+  // Only a label or an error message refers to the id, so without one none is made up
+  const computedId = computed(() =>
+    id || (label || errorEnabled || errorMessage ? generatedId : undefined)
+  )
 
   const labelInside = computed(() => !!label && labelPosition === 'inside')
 
+  const hasError = computed(() => error || !!errorMessage)
+
   const classes = computed(() => ({
     'ep-textarea--autosize': autosize,
+    'ep-textarea--error': hasError.value,
     'ep-textarea--label-inside': labelInside.value,
+  }))
+
+  // Points assistive tech at the message
+  const errorAttrs = computed(() => ({
+    'aria-invalid': hasError.value || undefined,
+    'aria-describedby': errorMessage
+      ? `${computedId.value}-error`
+      : undefined,
   }))
 
   const onFocus = (event: FocusEvent): void => {
@@ -197,34 +226,43 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 <template>
   <div :class="['ep-textarea', classes]">
-    <label
-      v-if="label"
-      class="ep-textarea__label"
-      :for="computedId"
+    <div class="ep-textarea__field">
+      <label
+        v-if="label"
+        class="ep-textarea__label"
+        :for="computedId"
+      >
+        {{ label }}
+      </label>
+      <!-- The blank placeholder is how the styles tell an empty field -->
+      <textarea
+        :id="computedId"
+        v-model="modelValue"
+        :name="name"
+        :placeholder="labelInside ? ' ' : placeholder"
+        :data-focus-ring="labelInside ? 'none' : undefined"
+        :disabled="disabled"
+        :required="required"
+        :rows="rows"
+        :cols="cols"
+        :maxlength="maxlength"
+        :minlength="minlength"
+        :readonly="readonly"
+        :autofocus="autofocus"
+        :spellcheck="spellcheck"
+        :wrap="wrap"
+        v-bind="{ ...autofillAttrs(autocomplete), ...errorAttrs, ...$attrs }"
+        @focus="onFocus"
+        @blur="onBlur"
+      />
+    </div>
+    <p
+      v-if="errorEnabled || errorMessage"
+      :id="`${computedId}-error`"
+      class="ep-textarea__error-message"
     >
-      {{ label }}
-    </label>
-    <!-- The blank placeholder is how the styles tell an empty field -->
-    <textarea
-      :id="computedId"
-      v-model="modelValue"
-      :name="name"
-      :placeholder="labelInside ? ' ' : placeholder"
-      :data-focus-ring="labelInside ? 'none' : undefined"
-      :disabled="disabled"
-      :required="required"
-      :rows="rows"
-      :cols="cols"
-      :maxlength="maxlength"
-      :minlength="minlength"
-      :readonly="readonly"
-      :autofocus="autofocus"
-      :spellcheck="spellcheck"
-      :wrap="wrap"
-      v-bind="{ ...autofillAttrs(autocomplete), ...$attrs }"
-      @focus="onFocus"
-      @blur="onBlur"
-    />
+      {{ errorMessage || '\u00A0' }}
+    </p>
   </div>
 </template>
 
@@ -273,6 +311,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-textarea-label-inside-transition: var(--duration--fast) var(--ease--out);
   --ep-textarea-disabled-text-color: var(--text-color--disabled);
 
+  // Error
+  --ep-textarea-error-text-color: var(--status-danger-text-color);
+  --ep-textarea-error-border-color: var(--status-danger-border-color);
+  --ep-textarea-error-margin-block: 0.5rem 0;
+  --ep-textarea-error-font-size: var(--font-size--small);
+
   width: 100%;
 
   textarea {
@@ -302,6 +346,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 }
 
+.ep-textarea__field {
+  height: var(--ep-textarea-height);
+}
+
 .ep-textarea__label {
   display: block;
   color: var(--ep-textarea-label-text-color);
@@ -312,79 +360,98 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // The label sits inside the field: on the first line of an empty one, where a
 // placeholder would be, and above the text once there is some. The first line
 // moves down to make room and the bottom padding gives up as much, so the field
-// keeps its height. The root draws
-// the box here instead of the textarea, so the text scrolls below the label
-// rather than under it. It can't follow a horizontal drag, so only the height
-// is resizable.
+// keeps its height. The field wrapper draws the box here instead of the textarea,
+// so the text scrolls below the label rather than under it. It can't follow a
+// horizontal drag, so only the height is resizable.
 .ep-textarea--label-inside {
   --ep-textarea-resize: vertical;
   // Text lines up with an xlarge input's, and one line of it is as tall.
   --ep-textarea-padding: 0.5rem var(--control-padding-inline--xlarge);
   --ep-textarea-font-size: var(--font-size--default);
 
-  position: relative;
-  width: var(--ep-textarea-width);
-  min-width: var(--ep-textarea-min-width);
-  max-width: var(--ep-textarea-max-width);
-  border-width: var(--ep-textarea-border-width);
-  border-style: var(--ep-textarea-border-style);
-  border-color: var(--ep-textarea-border-color);
-  border-radius: var(--ep-textarea-border-radius);
-  background-color: var(--ep-textarea-bg-color);
-  padding-block-start: var(--ep-textarea-label-inside-height);
+  .ep-textarea__field {
+    position: relative;
+    width: var(--ep-textarea-width);
+    min-width: var(--ep-textarea-min-width);
+    max-width: var(--ep-textarea-max-width);
+    border-width: var(--ep-textarea-border-width);
+    border-style: var(--ep-textarea-border-style);
+    border-color: var(--ep-textarea-border-color);
+    border-radius: var(--ep-textarea-border-radius);
+    background-color: var(--ep-textarea-bg-color);
+    padding-block-start: var(--ep-textarea-label-inside-height);
 
-  // The textarea's own ring is off (data-focus-ring="none").
-  &:has(textarea:focus-visible) {
-    outline: var(--focus-outline);
-    outline-offset: var(--focus-outline-offset);
-  }
-
-  textarea {
-    display: block;
-    min-width: 0;
-    max-width: none;
-    border: 0;
-    background-color: transparent;
-    padding-block-start: 0;
-  }
-
-  // Covers the strip above the text, so a click there focuses the field.
-  .ep-textarea__label {
-    position: absolute;
-    top: 0;
-    overflow: hidden;
-    padding: var(--ep-textarea-padding);
-    color: var(--ep-textarea-label-inside-text-color);
-    cursor: text;
-    font-size: var(--ep-textarea-label-inside-font-size);
-    inset-inline: 0;
-    line-height: var(--text-line-height--tight);
-    margin-block: 0;
-    padding-block: var(--ep-textarea-label-inside-padding-block-start) 0;
-    text-overflow: ellipsis;
-    transition: var(--ep-textarea-label-inside-transition);
-    transition-property: padding, font-size;
-    white-space: nowrap;
-  }
-
-  &:has(textarea:placeholder-shown:not(:autofill)) {
-    padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+    // The textarea's own ring is off (data-focus-ring="none").
+    &:has(textarea:focus-visible) {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-offset);
+    }
 
     textarea {
-      padding-block-end: var(--ep-textarea-label-inside-empty-padding-block-end);
+      display: block;
+      min-width: 0;
+      max-width: none;
+      border: 0;
+      background-color: transparent;
+      padding-block-start: 0;
     }
 
+    // Covers the strip above the text, so a click there focuses the field.
     .ep-textarea__label {
-      font-size: var(--ep-textarea-font-size);
-      line-height: var(--ep-textarea-line-height);
+      position: absolute;
+      top: 0;
+      overflow: hidden;
+      padding: var(--ep-textarea-padding);
+      color: var(--ep-textarea-label-inside-text-color);
+      cursor: text;
+      font-size: var(--ep-textarea-label-inside-font-size);
+      inset-inline: 0;
+      line-height: var(--text-line-height--tight);
+      margin-block: 0;
+      padding-block: var(--ep-textarea-label-inside-padding-block-start) 0;
+      text-overflow: ellipsis;
+      transition: var(--ep-textarea-label-inside-transition);
+      transition-property: padding, font-size;
+      white-space: nowrap;
+    }
+
+    &:has(textarea:placeholder-shown:not(:autofill)) {
       padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+
+      textarea {
+        padding-block-end: var(--ep-textarea-label-inside-empty-padding-block-end);
+      }
+
+      .ep-textarea__label {
+        font-size: var(--ep-textarea-font-size);
+        line-height: var(--ep-textarea-line-height);
+        padding-block-start: var(--ep-textarea-label-inside-empty-padding-block-start);
+      }
+    }
+
+    &:has(textarea:disabled) .ep-textarea__label {
+      color: var(--ep-textarea-disabled-text-color);
+      cursor: default;
     }
   }
+}
 
-  &:has(textarea:disabled) .ep-textarea__label {
-    color: var(--ep-textarea-disabled-text-color);
-    cursor: default;
+.ep-textarea--error {
+  textarea,
+  .ep-textarea__field {
+    border-color: var(--ep-textarea-error-border-color);
   }
+
+  textarea:focus-visible,
+  .ep-textarea__field:has(textarea:focus-visible) {
+    outline-color: var(--ep-textarea-error-border-color);
+  }
+}
+
+.ep-textarea__error-message {
+  color: var(--ep-textarea-error-text-color);
+  font-size: var(--ep-textarea-error-font-size);
+  margin-block: var(--ep-textarea-error-margin-block);
 }
 
 // Height follows the content, starting at one line. rows and cols are ignored

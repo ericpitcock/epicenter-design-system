@@ -24,6 +24,12 @@ type FlatpickrInstance = {
 
 export interface EpDatePickerInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
+  error?: boolean;
+  /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
+  errorEnabled?: boolean;
+  /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
+  errorMessage?: string;
   /** Label text for the input. */
   label?: string;
   /** `inside` puts the label in the field, where it stands in for the placeholder until there is a date. `outside` puts it above. Below `xlarge` the label is always above. */
@@ -170,6 +176,9 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
     }, [valueKey]);
 
     const {
+      error = false,
+      errorEnabled = false,
+      errorMessage = '',
       label = '',
       labelPosition = 'inside',
       size,
@@ -181,6 +190,12 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
     const generatedId = useId();
     const inputId = inputAttrs.id || generatedId;
     const field = resolveFieldLabel(label, labelPosition, size);
+    const hasError = error || !!errorMessage;
+    // Points assistive tech at the message
+    const errorAttrs = {
+      'aria-invalid': hasError || undefined,
+      'aria-describedby': errorMessage ? `${inputId}-error` : undefined,
+    };
     const inputClasses = [
       'ep-date-picker__input',
       'ep-input',
@@ -197,6 +212,9 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
           labelInside={field.labelInside}
           size={field.size}
           disabled={inputAttrs.disabled}
+          errorEnabled={errorEnabled}
+          error={error}
+          errorMessage={errorMessage}
           iconLeft={<Calendar01 />}
         >
           {/* Uncontrolled: flatpickr writes the value */}
@@ -204,6 +222,7 @@ export const EpDatePicker = forwardRef<EpDatePickerRef, EpDatePickerProps>(
             ref={inputRef}
             type="text"
             {...autofillAttrs()}
+            {...errorAttrs}
             {...inputAttrs}
             id={inputId}
             className={inputClasses}

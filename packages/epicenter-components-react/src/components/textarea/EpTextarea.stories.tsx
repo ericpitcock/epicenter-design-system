@@ -28,6 +28,15 @@ const meta: Meta<typeof EpTextarea> = {
       control: 'boolean',
       description: 'Disables the textarea'
     },
+    error: {
+      control: 'boolean',
+      description: 'Displays the field in error state'
+    },
+    errorEnabled: { table: { disable: true } },
+    errorMessage: {
+      control: 'text',
+      description: 'Error message to display'
+    },
     required: {
       control: 'boolean',
       description: 'Makes the field required'
@@ -73,6 +82,9 @@ export const Textarea: Story = {
     placeholder: 'Enter your text here...',
     rows: 4,
     disabled: false,
+    error: false,
+    errorEnabled: true,
+    errorMessage: '',
     required: false,
     autosize: false,
     maxLength: undefined
@@ -95,4 +107,12 @@ export const Autosize: Story = {
       </>
     ),
   ],
+};
+
+export const WithError: Story = {
+  ...Textarea,
+  args: {
+    ...Textarea.args,
+    errorMessage: 'Enter a note',
+  },
 };

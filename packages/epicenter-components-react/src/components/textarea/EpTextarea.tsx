@@ -16,6 +16,12 @@ export interface EpTextareaProps {
   cols?: number;
   /** If true, disables the textarea */
   disabled?: boolean;
+  /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
+  error?: boolean;
+  /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
+  errorEnabled?: boolean;
+  /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
+  errorMessage?: string;
   /** The ID attribute for the textarea element */
   id?: string;
   /** Label text for the textarea */
@@ -61,6 +67,9 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   placeholder,
   value,
   disabled = false,
+  error = false,
+  errorEnabled = false,
+  errorMessage = '',
   required = false,
   rows = 2,
   cols = 20,
@@ -78,47 +87,63 @@ export const EpTextarea = forwardRef<HTMLTextAreaElement, EpTextareaProps>(({
   className = '',
 }, ref) => {
   const generatedId = useId();
-  // Without a label nothing refers to the id, so none is made up
-  const computedId = id || (label ? generatedId : undefined);
+  // Only a label or an error message refers to the id, so without one none is made up
+  const computedId = id || (label || errorEnabled || errorMessage ? generatedId : undefined);
   const labelInside = !!label && labelPosition === 'inside';
 
+  const hasError = error || !!errorMessage;
   const computedClasses = [
     'ep-textarea',
     autosize && 'ep-textarea--autosize',
+    hasError && 'ep-textarea--error',
     labelInside && 'ep-textarea--label-inside',
     className,
   ].filter(Boolean).join(' ');
 
+  // Points assistive tech at the message
+  const errorAttrs = {
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': errorMessage ? `${computedId}-error` : undefined,
+  };
+
   return (
     <div className={computedClasses}>
-      {label && (
-        <label className="ep-textarea__label" htmlFor={computedId}>
-          {label}
-        </label>
+      <div className="ep-textarea__field">
+        {label && (
+          <label className="ep-textarea__label" htmlFor={computedId}>
+            {label}
+          </label>
+        )}
+        {/* The blank placeholder is how the styles tell an empty field */}
+        <textarea
+          ref={ref}
+          id={computedId}
+          name={name}
+          placeholder={labelInside ? ' ' : placeholder}
+          data-focus-ring={labelInside ? 'none' : undefined}
+          value={value}
+          disabled={disabled}
+          required={required}
+          rows={rows}
+          cols={cols}
+          maxLength={maxLength}
+          minLength={minLength}
+          readOnly={readOnly}
+          autoFocus={autoFocus}
+          {...autofillAttrs(autoComplete)}
+          {...errorAttrs}
+          spellCheck={spellCheck}
+          wrap={wrap}
+          onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        />
+      </div>
+      {(errorEnabled || errorMessage) && (
+        <p id={`${computedId}-error`} className="ep-textarea__error-message">
+          {errorMessage || '\u00A0'}
+        </p>
       )}
-      {/* The blank placeholder is how the styles tell an empty field */}
-      <textarea
-        ref={ref}
-        id={computedId}
-        name={name}
-        placeholder={labelInside ? ' ' : placeholder}
-        data-focus-ring={labelInside ? 'none' : undefined}
-        value={value}
-        disabled={disabled}
-        required={required}
-        rows={rows}
-        cols={cols}
-        maxLength={maxLength}
-        minLength={minLength}
-        readOnly={readOnly}
-        autoFocus={autoFocus}
-        {...autofillAttrs(autoComplete)}
-        spellCheck={spellCheck}
-        wrap={wrap}
-        onChange={onChange}
-        onFocus={onFocus}
-        onBlur={onBlur}
-      />
     </div>
   );
 });

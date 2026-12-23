@@ -24,19 +24,11 @@ export interface EpInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
    * @default false
    */
   disabled?: boolean
-  /**
-   * If true, displays the input in error state.
-   * @default false
-   */
+  /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
   error?: boolean
-  /**
-   * If true, enables error state styling and message display.
-   * @default false
-   */
+  /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
   errorEnabled?: boolean
-  /**
-   * Error message to display below the input.
-   */
+  /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
   errorMessage?: string
   /**
    * Icon content for left side
@@ -154,10 +146,11 @@ export const EpInput = forwardRef<HTMLInputElement, EpInputProps>(({
     disabled && 'ep-input--disabled'
   ].filter(Boolean).join(' ')
 
-  // Points assistive tech at the message, which is only there with errorEnabled
+  const hasError = error || !!errorMessage
+  // Points assistive tech at the message
   const errorAttrs = {
-    'aria-invalid': error || undefined,
-    'aria-describedby': error && errorEnabled && errorMessage ? `${computedId}-error` : undefined,
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': errorMessage ? `${computedId}-error` : undefined,
   }
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {

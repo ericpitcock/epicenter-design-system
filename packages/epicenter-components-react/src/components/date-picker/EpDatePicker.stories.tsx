@@ -22,3 +22,10 @@ export const DatePicker: Story = {
     label: 'Date',
   },
 };
+
+export const WithError: Story = {
+  args: {
+    ...DatePicker.args,
+    errorMessage: 'Pick a date',
+  },
+};

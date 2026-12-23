@@ -9,8 +9,11 @@
   interface Props {
     autofocus?: boolean
     disabled?: boolean
+    /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
     error?: boolean
+    /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
     errorEnabled?: boolean
+    /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
     errorMessage?: string
     label?: string
     /** `inside` puts the label in the field, where it stands in for the placeholder until there is a value. `outside` puts it above. Below `xlarge` the label is always above. */
@@ -61,10 +64,12 @@
     return field.value.labelInside && !options.some(option => option.value === '')
   })
 
+  const hasError = computed(() => error || !!errorMessage)
+
   const selectClasses = computed(() => ({
     [`ep-select--${field.value.size}`]: field.value.size !== 'default',
     'ep-select--disabled': disabled,
-    'ep-select--error': error,
+    'ep-select--error': hasError.value,
   }))
 
   const attrs = useAttrs()
@@ -84,10 +89,10 @@
     iconRightVisible: true
   }))
 
-  // Points assistive tech at the message, which is only there with errorEnabled
+  // Points assistive tech at the message
   const errorAttrs = computed(() => ({
-    'aria-invalid': error || undefined,
-    'aria-describedby': error && errorEnabled && errorMessage
+    'aria-invalid': hasError.value || undefined,
+    'aria-describedby': errorMessage
       ? `${computedId.value}-error`
       : undefined,
   }))

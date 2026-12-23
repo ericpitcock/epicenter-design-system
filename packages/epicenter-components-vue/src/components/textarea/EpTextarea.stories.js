@@ -54,6 +54,21 @@ export default {
         type: 'boolean',
       }
     },
+    error: {
+      name: 'error',
+      control: {
+        type: 'boolean',
+      }
+    },
+    errorEnabled: {
+      table: { disable: true }
+    },
+    errorMessage: {
+      name: 'errorMessage',
+      control: {
+        type: 'text',
+      }
+    },
     required: {
       name: 'required',
       control: {
@@ -151,6 +166,9 @@ Textarea.args = {
   labelPosition: 'inside',
   placeholder: 'Placeholder',
   disabled: false,
+  error: false,
+  errorEnabled: true,
+  errorMessage: '',
   required: false,
   rows: 20,
   cols: 50,
@@ -174,4 +192,13 @@ Autosize.args = {
   style: {
     '--ep-textarea-max-height': '10lh',
   }
+}
+
+export const WithError = Textarea.bind({})
+
+WithError.args = {
+  ...Textarea.args,
+  id: 'textarea-error',
+  rows: 4,
+  errorMessage: 'Enter a note',
 }

@@ -10,9 +10,9 @@
 |------|-------------|------|---------|
 | `clearable` | - | `boolean` | `-` |
 | `disabled` | - | `boolean` | `-` |
-| `error` | - | `boolean` | `-` |
-| `errorEnabled` | - | `boolean` | `-` |
-| `errorMessage` | - | `string` | `-` |
+| `error` | Shows the error border and marks the field invalid. Only needed for an error with no message. | `boolean` | `-` |
+| `errorEnabled` | Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. | `boolean` | `-` |
+| `errorMessage` | Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. | `string` | `-` |
 | `hasInput` | - | `boolean` | `-` |
 | `id` | - | `string` | `-` |
 | `label` | - | `string` | `-` |
@@ -107,8 +107,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
   interface Props {
     clearable?: boolean
     disabled?: boolean
+    /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
     error?: boolean
+    /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
     errorEnabled?: boolean
+    /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
     errorMessage?: string
     hasInput?: boolean
     id?: string
@@ -137,10 +140,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   defineOptions({ name: 'EpInputStyler' })
 
+  const hasError = computed(() => error || !!errorMessage)
+
   const computedClasses = computed(() => ({
     [`ep-input-styler--${size}`]: size !== 'default',
     'ep-input-styler--disabled': disabled,
-    'ep-input-styler--error': error,
+    'ep-input-styler--error': hasError.value,
     'ep-input-styler--label-inside': label && labelInside,
   }))
 </script>
@@ -200,7 +205,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <slot />
     </div>
     <p
-      v-if="errorEnabled"
+      v-if="errorEnabled || errorMessage"
       :id="id ? `${id}-error` : undefined"
       class="ep-input-styler__error-message"
     >

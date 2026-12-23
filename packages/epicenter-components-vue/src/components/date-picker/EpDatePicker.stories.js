@@ -83,3 +83,13 @@ DatePicker.args = {
   positionX: 'left',
   positionY: 'auto',
 }
+
+export const WithError = DatePicker.bind({})
+
+WithError.args = {
+  ...DatePicker.args,
+  inputProps: {
+    ...DatePicker.args.inputProps,
+    errorMessage: 'Pick a date',
+  },
+}

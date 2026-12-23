@@ -12,8 +12,11 @@
     autofocus?: boolean
     clearable?: boolean
     disabled?: boolean
+    /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
     error?: boolean
+    /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
     errorEnabled?: boolean
+    /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
     errorMessage?: string
     inputId?: string
     label?: string
@@ -95,10 +98,12 @@
     'ep-input--disabled': disabled
   }))
 
-  // Points assistive tech at the message, which is only there with errorEnabled
+  const hasError = computed(() => error || !!errorMessage)
+
+  // Points assistive tech at the message
   const errorAttrs = computed(() => ({
-    'aria-invalid': error || undefined,
-    'aria-describedby': error && errorEnabled && errorMessage
+    'aria-invalid': hasError.value || undefined,
+    'aria-describedby': errorMessage
       ? `${computedId.value}-error`
       : undefined,
   }))

@@ -14,17 +14,11 @@ export interface EpInputStylerProps {
    * If true, applies disabled styling
    */
   disabled?: boolean
-  /**
-   * If true, applies error styling
-   */
+  /** Shows the error border and marks the field invalid. Only needed for an error with no message. */
   error?: boolean
-  /**
-   * If true, enables error state and message display
-   */
+  /** Keeps space below the field for `errorMessage`, so the form doesn’t move when one appears. */
   errorEnabled?: boolean
-  /**
-   * Error message displayed below the input
-   */
+  /** Shown below the field. Any text here puts the field in its error state, so leave it empty while the field is valid. */
   errorMessage?: string
   /**
    * Whether the input has a value
@@ -86,11 +80,12 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
   onClear,
   children
 }) => {
+  const hasError = error || !!errorMessage
   const stylerClasses = [
     'ep-input-styler',
     size !== 'default' && `ep-input-styler--${size}`,
     disabled && 'ep-input-styler--disabled',
-    error && 'ep-input-styler--error',
+    hasError && 'ep-input-styler--error',
     label && labelInside && 'ep-input-styler--label-inside'
   ].filter(Boolean).join(' ')
 
@@ -135,7 +130,7 @@ export const EpInputStyler: React.FC<EpInputStylerProps> = ({
         </div>
         {children}
       </div>
-      {errorEnabled && (
+      {(errorEnabled || errorMessage) && (
         <p id={id ? `${id}-error` : undefined} className="ep-input-styler__error-message">
           {errorMessage || '\u00A0'}
         </p>
