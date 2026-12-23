@@ -5,15 +5,18 @@ import { useState } from 'react'
 
 import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons'
 import { centeredSurface } from '../../../storybook/helpers/decorators'
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
 
 const meta: Meta<typeof EpBanner> = {
   title: 'Components/Banner',
   component: EpBanner,
-  decorators: [centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('banner'), centeredSurface],
   parameters: {
     layout: 'centered'
   },
   argTypes: {
+    ...tintArgTypes,
     dismissable: {
       name: 'Dismissable',
       control: { type: 'boolean' }

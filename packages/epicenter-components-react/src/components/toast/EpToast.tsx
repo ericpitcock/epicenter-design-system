@@ -1,5 +1,5 @@
 import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
-import { type FocusEvent, type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { type CSSProperties, type FocusEvent, type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { EpButton } from '../button/EpButton'
@@ -33,6 +33,8 @@ export interface EpToastProps {
   onClose?: () => void
   /** Which corner or edge of the viewport the toast sits in */
   placement?: EpToastPlacement
+  /** Inline style for the toast */
+  style?: CSSProperties
   /** Whether the toast is showing */
   visible?: boolean
 }
@@ -54,6 +56,7 @@ export const EpToast = ({
   header,
   onClose,
   placement = 'bottom-end',
+  style,
   visible = false,
 }: EpToastProps) => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -145,6 +148,7 @@ export const EpToast = ({
   return createPortal(
     <section
       className={classes}
+      style={style}
       role="status"
       aria-live="polite"
       aria-label={ariaLabel}

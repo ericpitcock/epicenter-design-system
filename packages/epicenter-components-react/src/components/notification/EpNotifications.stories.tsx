@@ -2,13 +2,18 @@ import { EpNotifications, NotificationItem } from '@ericpitcock/epicenter-compon
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
+
 const meta: Meta<typeof EpNotifications> = {
   title: 'Components/Notifications',
   component: EpNotifications,
+  args: { ...tintArgs },
+  decorators: [withTint('notification')],
   parameters: {
     layout: 'fullscreen'
   },
   argTypes: {
+    ...tintArgTypes,
     emptyStateMessage: {
       control: 'text',
       description: 'Empty state message when there are no notifications'

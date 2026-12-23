@@ -23,7 +23,7 @@
   }
 
   .ep-button {
-    &:not(.ep-button--disabled, .ep-button-group--selected) {
+    &:not(.ep-button--disabled, .ep-button-group--selected, [class*='ep-tint--']) {
       color: var(--ep-button-group-text-color);
     }
 

@@ -2,13 +2,16 @@ import { EpNotification } from '@ericpitcock/epicenter-components-vue'
 import { faker } from '@faker-js/faker'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredSurface } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { computed } from 'vue'
 
 export default {
   title: 'Components/Notifications/Notification',
   component: EpNotification,
-  decorators: [withCssProps('notification'), centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('notification'), withCssProps('notification'), centeredSurface],
   argTypes: {
+    ...tintArgTypes,
     id: { table: { disable: true } },
     message: {
       name: 'Message',
@@ -41,7 +44,8 @@ export const Notification = args => ({
   setup() {
     const styles = computed(() => {
       return {
-        '--ep-notification-strip-bg-color': args.stripColor
+        // Inline, so it would outrank the strip color a tint picks.
+        '--ep-notification-strip-bg-color': args.tintStyle === 'None' ? args.stripColor : null
       }
     })
     return { args, styles }

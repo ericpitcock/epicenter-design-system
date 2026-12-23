@@ -65,3 +65,6 @@
 @use './tooltip';
 @use './truncate';
 @use './zoom-control';
+// Last: a tint outranks the component styles and variants above it.
+@use './tone';
+@use './tint';

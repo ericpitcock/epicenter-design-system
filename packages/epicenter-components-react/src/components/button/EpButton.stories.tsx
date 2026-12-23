@@ -22,6 +22,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CSSProperties, ComponentType, useState } from 'react';
 
 import { centeredBg } from '../../../storybook/helpers/decorators';
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint';
 import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons';
 
 const loaderComponents: Record<string, ComponentType> = {
@@ -65,8 +66,10 @@ type ButtonStoryProps = EpButtonProps & {
 const meta: Meta<ButtonStoryProps> = {
   title: 'Components/Button',
   component: EpButton,
-  decorators: [centeredBg],
+  args: { ...tintArgs },
+  decorators: [withTint('button'), centeredBg],
   argTypes: {
+    ...tintArgTypes,
     classes: {
       name: 'Style',
       options: [

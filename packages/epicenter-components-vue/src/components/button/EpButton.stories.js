@@ -1,6 +1,7 @@
 import { EpButton, EpLoaderBars, EpLoaderBounce, EpLoaderDots, EpLoaderDualRing, EpLoaderFade, EpLoaderOrbit, EpLoaderPulse, EpLoaderScale, EpLoaderSpin, EpLoaderSquares } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
 import { computed, ref, toRef } from 'vue'
 
@@ -20,8 +21,10 @@ const loaderComponents = {
 export default {
   title: 'Components/Button',
   component: EpButton,
-  decorators: [withCssProps('button', { if: { arg: 'classes', eq: 'Custom' } }), centeredBg],
+  args: { ...tintArgs },
+  decorators: [withTint('button'), withCssProps('button', { if: { arg: 'classes', eq: 'Custom' } }), centeredBg],
   argTypes: {
+    ...tintArgTypes,
     classes: {
       name: 'Style',
       options: [

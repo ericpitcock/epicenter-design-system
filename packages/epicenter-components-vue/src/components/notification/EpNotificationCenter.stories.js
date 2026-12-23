@@ -1,11 +1,15 @@
 import { EpButton, EpContainer, EpNotification, EpNotifications, useNotifications, EpDialog } from '@ericpitcock/epicenter-components-vue'
 import { faker } from '@faker-js/faker'
-import { ref } from 'vue'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
+import { computed, ref } from 'vue'
 
 export default {
   title: 'Components/Notifications/Notification Center',
   component: EpNotifications,
+  args: { ...tintArgs },
+  decorators: [withTint('notification')],
   argTypes: {
+    ...tintArgTypes,
     emptyStateMessage: {
       name: 'Empty State Message',
       control: {
@@ -87,6 +91,11 @@ export const NotificationCenter = args => ({
       clearNotifications
     } = useNotifications(initNotifications)
 
+    // The strip colors are inline, so they would outrank the one a tint picks.
+    const items = computed(() => notifications.value.map(item =>
+      args.tintStyle === 'None' ? item : { ...item, style: null }
+    ))
+
     const showDialog = ref(false)
     const dialogType = ref('toast')
 
@@ -102,7 +111,7 @@ export const NotificationCenter = args => ({
 
     return {
       args,
-      notifications,
+      items,
       removeNotification,
       clearNotifications,
       showDialog,
@@ -115,7 +124,7 @@ export const NotificationCenter = args => ({
     <div style="width: 362px; height: 100%;">
       <ep-notifications
         v-bind="args"
-        :notifications
+        :notifications="items"
         @remove-notification="removeNotification"
         @clear-notifications="clearNotifications"
       />

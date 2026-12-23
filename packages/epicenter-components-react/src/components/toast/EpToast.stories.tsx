@@ -4,14 +4,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
 
 import { centeredSurface } from '../../../storybook/helpers/decorators'
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
 
 const placements: EpToastPlacement[] = ['top-start', 'top-center', 'top-end', 'bottom-start', 'bottom-center', 'bottom-end']
 
 const meta: Meta<typeof EpToast> = {
   title: 'Components/Toast',
   component: EpToast,
-  decorators: [centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('toast'), centeredSurface],
   argTypes: {
+    ...tintArgTypes,
     placement: { control: 'select', options: placements },
     dismissible: { control: 'boolean' },
     duration: { control: { type: 'number', step: 500 }, description: 'ms, 0 = stays' },

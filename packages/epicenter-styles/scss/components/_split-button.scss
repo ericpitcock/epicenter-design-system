@@ -12,8 +12,12 @@
   &:has(
     > .ep-button-var--secondary,
     > .ep-button-var--outline,
+    > .ep-tint--soft,
+    > .ep-tint--outline,
     > .ep-dropdown > .ep-button-var--secondary,
-    > .ep-dropdown > .ep-button-var--outline
+    > .ep-dropdown > .ep-button-var--outline,
+    > .ep-dropdown > .ep-tint--soft,
+    > .ep-dropdown > .ep-tint--outline
   ) {
     --ep-split-button-gap: calc(var(--border-width--hairline) * -1);
   }

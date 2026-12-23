@@ -1,6 +1,10 @@
-import React, { ReactNode } from 'react'
+import React, { CSSProperties, ReactNode } from 'react'
 
 export interface EpBannerProps {
+  /**
+   * Additional CSS classes
+   */
+  className?: string
   /**
    * Dismiss button or action
    */
@@ -18,24 +22,30 @@ export interface EpBannerProps {
    */
   onDismissed?: () => void
   /**
+   * Inline style for the banner
+   */
+  style?: CSSProperties
+  /**
    * Secondary message or additional information
    */
   subtext?: ReactNode
 }
 
 export const EpBanner: React.FC<EpBannerProps> = ({
+  className = '',
   icon,
   message,
   subtext,
   dismiss,
-  onDismissed
+  onDismissed,
+  style,
 }) => {
   const handleDismiss = () => {
     onDismissed?.()
   }
 
   return (
-    <div className="ep-banner">
+    <div className={['ep-banner', className].filter(Boolean).join(' ')} style={style}>
       <div className="ep-banner__color-strip" />
       <div className="ep-banner__body">
         {icon && (

@@ -1,12 +1,15 @@
 import { EpButton, EpTooltip } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { ref } from 'vue'
 
 export default {
   title: 'Components/Button/Button Group',
-  decorators: [withCssProps('button-group'), centeredBg],
+  args: { ...tintArgs },
+  decorators: [withTint('button-group'), withCssProps('button-group'), centeredBg],
   argTypes: {
+    ...tintArgTypes,
     size: {
       name: 'Size',
       options: ['small', 'default', 'large', 'xlarge'],

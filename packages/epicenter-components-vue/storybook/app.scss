@@ -96,30 +96,6 @@ h6 {
   color: var(--text-color--loud);
 }
 
-.badge-variant-primary {
-  --ep-badge-bg-color: linear-gradient(140deg, var(--primary-color) 30%, var(--accent-color) 70%);
-  --ep-badge-border-color: var(--primary-color--600);
-  --ep-badge-text-color: var(--text-color--loud);
-}
-
-.badge-variant-success {
-  --ep-badge-bg-color: var(--emerald-600);
-  --ep-badge-border-color: var(--emerald-600);
-  --ep-badge-text-color: var(--text-color--loud);
-}
-
-.badge-variant-warning {
-  --ep-badge-bg-color: hsl(29, 72%, 61%);
-  --ep-badge-border-color: hsl(29, 72%, 61%);
-  --ep-badge-text-color: hsl(0, 77%, 12%);
-}
-
-.badge-variant-danger {
-  --ep-badge-bg-color: var(--rose-600);
-  --ep-badge-border-color: var(--rose-600);
-  --ep-badge-text-color: var(--text-color--loud);
-}
-
 .ep-container-default {
   --ep-container-max-width: 120rem;
   --ep-container-padding: 0 3rem;

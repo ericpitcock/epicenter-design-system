@@ -2,10 +2,10 @@ import { EpBadge } from '@ericpitcock/epicenter-components-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { centeredSurface } from '../../../storybook/helpers/decorators';
+import { type TintArgs, tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint';
 import { componentNames, useIconComponent } from '../../../storybook/helpers/useIcons';
 
-type BadgeStoryProps = {
-  classes?: 'Primary' | 'Success' | 'Warning' | 'Danger' | 'Custom';
+type BadgeStoryProps = TintArgs & {
   enabledIcons?: boolean;
   iconLeftName?: string;
   iconRightName?: string;
@@ -16,18 +16,10 @@ type BadgeStoryProps = {
 const meta: Meta<BadgeStoryProps> = {
   title: 'Components/Badge',
   component: EpBadge,
-  decorators: [centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('badge'), centeredSurface],
   argTypes: {
-    classes: {
-      name: 'Style',
-      options: ['Primary', 'Success', 'Warning', 'Danger', 'Custom'],
-      control: {
-        type: 'radio',
-      },
-      table: {
-        category: 'Styles',
-      },
-    },
+    ...tintArgTypes,
     label: {
       name: 'Label',
       control: {
@@ -89,21 +81,11 @@ export default meta;
 type Story = StoryObj<BadgeStoryProps>;
 
 const Template = (args: BadgeStoryProps) => {
-  const variantMapping: Record<string, string> = {
-    Primary: 'badge-variant-primary',
-    Success: 'badge-variant-success',
-    Warning: 'badge-variant-warning',
-    Danger: 'badge-variant-danger',
-  };
-
-  const variantClass = args.classes ? variantMapping[args.classes] || '' : '';
-
   const IconLeft = useIconComponent(args.enabledIcons ? args.iconLeftName : undefined);
   const IconRight = useIconComponent(args.enabledIcons ? args.iconRightName : undefined);
 
   return (
     <EpBadge
-      className={variantClass}
       size={args.size}
       iconLeft={IconLeft ? <IconLeft /> : undefined}
       iconRight={IconRight ? <IconRight /> : undefined}
@@ -118,7 +100,7 @@ export const Badge: Story = {
   args: {
     label: 'Subscribed',
     size: 'default',
-    classes: 'Primary',
+    tintStyle: 'Soft',
     enabledIcons: false,
     iconLeftName: 'CheckmarkCircle02',
     iconRightName: 'None',

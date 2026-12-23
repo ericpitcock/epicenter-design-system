@@ -151,6 +151,40 @@ Banners, badges, form errors and `--text-color--danger/warning/success` follow.
 Solid `success` / `danger` / `warning` **button** variants keep their own palette; set
 `--ep-button-bg-color` on `.ep-button-var--success` and friends to change those.
 
+### Tints: style variants from one color
+
+Two classes give a button, badge, banner, notification, toast, or card a full set of
+colors derived from one. `ep-tint--*` picks the style, `ep-tone--*` the color:
+
+```html
+<ep-button class="ep-tint--soft ep-tone--success">Approve</ep-button>
+<ep-badge class="ep-tint--solid ep-tone--danger" label="Overdue" />
+<ep-banner class="ep-tint--subtle" style="--ep-tone-color: hotpink">…</ep-banner>
+```
+
+| Style | Result |
+|---|---|
+| `ep-tint--soft` | Tinted background, full-strength border |
+| `ep-tint--subtle` | Tinted background, no border |
+| `ep-tint--solid` | Full-strength background |
+| `ep-tint--outline` | No background, colored border. A button fills on hover |
+
+The tones are `neutral`, `info`, `success`, `warning`, and `danger`, and they follow your
+seeds. With no tone class the color is `--primary-color`. For any other color, set
+`--ep-tone-color` on the component's own element.
+
+Text color comes from `contrast-color()` mixed with the tone, so it adapts to light, dark,
+and whatever color you pick. A few things to know:
+
+- With the default seeds, every style and tone clears 4.5:1 in both modes. Check your own
+  colors. A mid-dark color under `ep-tint--solid` is the one to watch, because neither black
+  nor white has much room there.
+- `ep-tint--solid` picks the text color with the higher contrast ratio, which for many
+  mid-tones is black. If your brand calls for white on `--primary-color`, use
+  `ep-button-var--primary`.
+- Use a tint instead of an `ep-button-var--*` class, not with one.
+- Browsers without `contrast-color()` get the same answer from relative color syntax.
+
 ### Your own chart palette
 
 A chart doesn't take the palette in order. It counts the colors it needs, and

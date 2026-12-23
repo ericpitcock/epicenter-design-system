@@ -4,6 +4,7 @@ import Play from '@ericpitcock/epicenter-icons-vue/Play'
 import Star from '@ericpitcock/epicenter-icons-vue/Star'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { paddedSurface } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { ref } from 'vue'
 
 const images = [
@@ -18,8 +19,10 @@ const images = [
 export default {
   title: 'Components/Card',
   component: EpCard,
-  decorators: [withCssProps('card'), paddedSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('card'), withCssProps('card'), paddedSurface],
   argTypes: {
+    ...tintArgTypes,
     title: {
       name: 'Title',
       control: { type: 'text' },

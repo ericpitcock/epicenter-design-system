@@ -2,6 +2,7 @@ import { EpButton, EpDropdown, EpMenu, EpMenuItem } from '@ericpitcock/epicenter
 import ArrowDown01 from '@ericpitcock/epicenter-icons-vue/ArrowDown01'
 import { cssPropArgTypes, cssPropStyles } from '@sb/helpers/cssProperties.js'
 import { centeredBg } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
 import { computed, toRef } from 'vue'
 
@@ -10,8 +11,10 @@ import { computed, toRef } from 'vue'
 export default {
   title: 'Components/Button/Split Button',
   // component: EpSplitButton,
-  decorators: [centeredBg],
+  args: { ...tintArgs },
+  decorators: [withTint('button'), centeredBg],
   argTypes: {
+    ...tintArgTypes,
     disabled: {
       name: 'Disabled',
       control: {

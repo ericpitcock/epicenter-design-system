@@ -27,7 +27,9 @@ export const PROPERTY_GROUPS = {
     'margin-block-start', 'margin-block-end'
   ],
   surface: [
-    'bg-color', 'bg-image', 'backdrop-filter'
+    'bg-color', 'bg-image', 'backdrop-filter',
+    // The single color a tint derives its other colors from: --ep-tone-color.
+    'tone-color'
   ],
   border: [
     'border-width', 'border-style', 'border-color', 'border-radius'

@@ -1,0 +1,27 @@
+// @root [class*='ep-tint--']
+// The one color a tint derives from. A tone class picks a theme color; anything
+// else is a plain declaration on the element:
+//   <button class="ep-button ep-tint--soft" style="--ep-tone-color: hotpink">
+[class*='ep-tint--'] {
+  --ep-tone-color: var(--primary-color);
+}
+
+.ep-tone--neutral {
+  --ep-tone-color: var(--neutral-color);
+}
+
+.ep-tone--info {
+  --ep-tone-color: var(--status-info-color);
+}
+
+.ep-tone--success {
+  --ep-tone-color: var(--status-success-color);
+}
+
+.ep-tone--warning {
+  --ep-tone-color: var(--status-warning-color);
+}
+
+.ep-tone--danger {
+  --ep-tone-color: var(--status-danger-color);
+}

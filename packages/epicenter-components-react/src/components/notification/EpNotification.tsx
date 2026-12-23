@@ -1,9 +1,13 @@
 import { Cancel01 } from '@ericpitcock/epicenter-icons-react/Cancel01.jsx'
-import React, { useMemo, useState } from 'react'
+import React, { type CSSProperties, useMemo, useState } from 'react'
 
 import { EpButton } from '../button/EpButton'
 
 export interface EpNotificationProps {
+  /**
+   * Additional CSS classes
+   */
+  className?: string
   /**
    * Unique identifier for the notification.
    */
@@ -16,6 +20,10 @@ export interface EpNotificationProps {
    * Handler called when the notification is dismissed
    */
   onDismiss?: () => void
+  /**
+   * Inline style for the notification
+   */
+  style?: CSSProperties
   /**
    * ISO 8601 timestamp string for when the notification was created.
    * @default new Date().toISOString()
@@ -53,9 +61,11 @@ const useTimeAgo = (timestamp: string): string => {
 }
 
 export const EpNotification: React.FC<EpNotificationProps> = ({
+  className = '',
   message,
   timestamp,
-  onDismiss
+  onDismiss,
+  style,
 }) => {
   // Without a timestamp the notification is dated when it first mounts. A
   // default parameter was re-evaluated every render, so it read "just now"
@@ -70,7 +80,7 @@ export const EpNotification: React.FC<EpNotificationProps> = ({
 
 
   return (
-    <div className="ep-notification">
+    <div className={['ep-notification', className].filter(Boolean).join(' ')} style={style}>
       <div className="ep-notification__color-strip" />
       <div className="ep-notification__body">
         <div className="ep-notification__message">

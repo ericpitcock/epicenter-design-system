@@ -2,11 +2,14 @@ import { EpNotification } from '@ericpitcock/epicenter-components-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { centeredSurface } from '../../../storybook/helpers/decorators'
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
 
 const meta: Meta<typeof EpNotification> = {
   title: 'Components/Notification',
   component: EpNotification,
-  decorators: [centeredSurface],
+  args: { ...tintArgs },
+  argTypes: { ...tintArgTypes },
+  decorators: [withTint('notification'), centeredSurface],
   parameters: {
     layout: 'centered'
   }

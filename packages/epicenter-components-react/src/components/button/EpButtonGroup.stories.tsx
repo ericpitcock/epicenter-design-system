@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { centeredBg } from '../../../storybook/helpers/decorators';
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint';
 
 type ButtonGroupStoryProps = {
   size?: EpButtonProps['size'];
@@ -13,8 +14,10 @@ type ButtonGroupStoryProps = {
 
 const meta: Meta<ButtonGroupStoryProps> = {
   title: 'Components/Button/Button Group',
-  decorators: [centeredBg],
+  args: { ...tintArgs },
+  decorators: [withTint('button-group'), centeredBg],
   argTypes: {
+    ...tintArgTypes,
     size: {
       name: 'Size',
       options: ['small', 'default', 'large', 'xlarge'],

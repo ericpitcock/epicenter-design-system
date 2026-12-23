@@ -10394,6 +10394,93 @@
       ]
     },
     {
+      "block": "tint",
+      "class": "[class*='ep-tint--']",
+      "file": "packages/epicenter-styles/scss/components/_tint.scss",
+      "properties": [
+        {
+          "name": "--ep-tint-active-bg-color",
+          "default": "color-mix(in oklab, var(--ep-tone-color) 32%, var(--ep-tint-surface-bg-color))",
+          "group": "surface",
+          "part": null,
+          "state": "active",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-bg-color",
+          "default": "color-mix(in oklab, var(--ep-tone-color) 20%, var(--ep-tint-surface-bg-color))",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-border-color",
+          "default": "var(--ep-tone-color)",
+          "group": "border",
+          "part": null,
+          "state": null,
+          "property": "border-color"
+        },
+        {
+          "name": "--ep-tint-contrast-bg-color",
+          "default": "var(--ep-tint-bg-color)",
+          "group": "surface",
+          "part": "contrast",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-contrast-text-color",
+          "default": "contrast-color(var(--ep-tint-contrast-bg-color))",
+          "group": "text",
+          "part": "contrast",
+          "state": null,
+          "property": "text-color"
+        },
+        {
+          "name": "--ep-tint-hover-bg-color",
+          "default": "color-mix(in oklab, var(--ep-tone-color) 26%, var(--ep-tint-surface-bg-color))",
+          "group": "surface",
+          "part": null,
+          "state": "hover",
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-shade-bg-color",
+          "default": "contrast-color(var(--ep-tint-contrast-text-color))",
+          "group": "surface",
+          "part": "shade",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-strip-bg-color",
+          "default": "var(--ep-tone-color)",
+          "group": "surface",
+          "part": "strip",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-surface-bg-color",
+          "default": "var(--interface-surface)",
+          "group": "surface",
+          "part": "surface",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-tint-text-color",
+          "default": "color-mix(in oklab, var(--ep-tone-color) 60%, var(--ep-tint-contrast-text-color))",
+          "group": "text",
+          "part": null,
+          "state": null,
+          "property": "text-color"
+        }
+      ]
+    },
+    {
       "block": "toast",
       "class": ".ep-toast",
       "file": "packages/epicenter-styles/scss/components/_toast.scss",
@@ -10756,6 +10843,21 @@
           "part": null,
           "state": null,
           "property": "transition"
+        }
+      ]
+    },
+    {
+      "block": "tone",
+      "class": "[class*='ep-tint--']",
+      "file": "packages/epicenter-styles/scss/components/_tone.scss",
+      "properties": [
+        {
+          "name": "--ep-tone-color",
+          "default": "var(--primary-color)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "tone-color"
         }
       ]
     },

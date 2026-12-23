@@ -1,0 +1,148 @@
+// @root [class*='ep-tint--']
+// Tints: a background, border, and text color derived from --ep-tone-color.
+// contrast-color() only ever answers black or white. Here it is a detector: the
+// answer is mixed with the tone, so text keeps some of the color and still lands
+// on the readable side of its background. https://una.im/advanced-contrast-color
+// Mixing happens in OKLab, not OKLCH. For black and white the two agree, but a
+// surface can carry a hue (--neutral-color), and OKLCH would swing the tone's
+// hue toward it instead of blending.
+// A tint only fills in the public properties of the component it sits on, so a
+// consumer can still override any one of them. Keep this file last in the index:
+// a tint outranks a component's own variant classes.
+[class*='ep-tint--'] {
+  // What a translucent-looking tint is mixed into.
+  --ep-tint-surface-bg-color: var(--interface-surface);
+
+  // Soft is the base recipe; the other styles reassign what differs.
+  --ep-tint-bg-color: color-mix(in oklab, var(--ep-tone-color) 20%, var(--ep-tint-surface-bg-color));
+  --ep-tint-hover-bg-color: color-mix(in oklab, var(--ep-tone-color) 26%, var(--ep-tint-surface-bg-color));
+  --ep-tint-active-bg-color: color-mix(in oklab, var(--ep-tone-color) 32%, var(--ep-tint-surface-bg-color));
+  --ep-tint-border-color: var(--ep-tone-color);
+  --ep-tint-strip-bg-color: var(--ep-tone-color);
+
+  // The color text is measured against, the black or white that reads best on
+  // it, and the other one.
+  --ep-tint-contrast-bg-color: var(--ep-tint-bg-color);
+  --ep-tint-contrast-text-color: contrast-color(var(--ep-tint-contrast-bg-color));
+  --ep-tint-shade-bg-color: contrast-color(var(--ep-tint-contrast-text-color));
+  --ep-tint-text-color: color-mix(in oklab, var(--ep-tone-color) 60%, var(--ep-tint-contrast-text-color));
+}
+
+.ep-tint--subtle {
+  --ep-tint-border-color: transparent;
+}
+
+// Hover and active move the fill away from its text, never toward it, so
+// contrast only improves and the text never flips mid-press.
+.ep-tint--solid {
+  --ep-tint-bg-color: var(--ep-tone-color);
+  --ep-tint-hover-bg-color: color-mix(in oklab, var(--ep-tone-color) 90%, var(--ep-tint-shade-bg-color));
+  --ep-tint-active-bg-color: color-mix(in oklab, var(--ep-tone-color) 80%, var(--ep-tint-shade-bg-color));
+  --ep-tint-strip-bg-color: var(--ep-tint-active-bg-color);
+  --ep-tint-text-color: color-mix(in oklab, var(--ep-tone-color) 10%, var(--ep-tint-contrast-text-color));
+}
+
+.ep-tint--outline {
+  --ep-tint-bg-color: transparent;
+  --ep-tint-hover-bg-color: color-mix(in oklab, var(--ep-tone-color) 12%, var(--ep-tint-surface-bg-color));
+  --ep-tint-active-bg-color: color-mix(in oklab, var(--ep-tone-color) 20%, var(--ep-tint-surface-bg-color));
+  --ep-tint-contrast-bg-color: var(--ep-tint-surface-bg-color);
+}
+
+// Browsers without contrast-color(): the same black-or-white answer from
+// relative luminance. 0.17913 is where black and white contrast equally.
+@supports not (color: contrast-color(red)) {
+  .ep-tint--soft,
+  .ep-tint--subtle,
+  .ep-tint--solid,
+  .ep-tint--outline {
+    --ep-tint-contrast-text-color:
+      color(from var(--ep-tint-contrast-bg-color) xyz-d65
+        calc(clamp(0, (0.17913 - y) * 99999, 1) * 0.9505)
+        clamp(0, (0.17913 - y) * 99999, 1)
+        calc(clamp(0, (0.17913 - y) * 99999, 1) * 1.089));
+    --ep-tint-shade-bg-color:
+      color(from var(--ep-tint-contrast-bg-color) xyz-d65
+        calc(clamp(0, (y - 0.17913) * 99999, 1) * 0.9505)
+        clamp(0, (y - 0.17913) * 99999, 1)
+        calc(clamp(0, (y - 0.17913) * 99999, 1) * 1.089));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Components that take a tint
+// ---------------------------------------------------------------------------
+
+[class*='ep-tint--'].ep-button {
+  --ep-button-bg-color: var(--ep-tint-bg-color);
+  --ep-button-border-color: var(--ep-tint-border-color);
+  --ep-button-text-color: var(--ep-tint-text-color);
+  --ep-button-hover-bg-color: var(--ep-tint-hover-bg-color);
+  --ep-button-hover-border-color: var(--ep-tint-border-color);
+  --ep-button-hover-text-color: var(--ep-tint-text-color);
+  --ep-button-active-bg-color: var(--ep-tint-active-bg-color);
+  --ep-button-active-border-color: var(--ep-tint-border-color);
+  --ep-button-active-text-color: var(--ep-tint-text-color);
+}
+
+// A solid button's border follows its fill, or it would show as a ring on hover.
+.ep-tint--solid.ep-button {
+  --ep-button-hover-border-color: var(--ep-tint-hover-bg-color);
+  --ep-button-active-border-color: var(--ep-tint-active-bg-color);
+}
+
+[class*='ep-tint--'].ep-badge {
+  --ep-badge-bg-color: var(--ep-tint-bg-color);
+  --ep-badge-border-color: var(--ep-tint-border-color);
+  --ep-badge-text-color: var(--ep-tint-text-color);
+}
+
+[class*='ep-tint--'].ep-banner {
+  --ep-banner-bg-color: var(--ep-tint-bg-color);
+  --ep-banner-border-color: var(--ep-tint-border-color);
+  --ep-banner-strip-bg-color: var(--ep-tint-strip-bg-color);
+  --ep-banner-text-color: var(--ep-tint-text-color);
+  --ep-banner-subtext-text-color: var(--ep-tint-text-color);
+  --ep-banner-dismiss-button-text-color: var(--ep-tint-text-color);
+  --ep-banner-dismiss-button-hover-text-color: var(--ep-tint-text-color);
+  --ep-banner-dismiss-button-active-text-color: var(--ep-tint-text-color);
+
+  .ep-banner__body__icon {
+    --ep-icon-text-color: var(--ep-tint-text-color);
+  }
+}
+
+[class*='ep-tint--'].ep-notification {
+  --ep-notification-bg-color: var(--ep-tint-bg-color);
+  --ep-notification-border-color: var(--ep-tint-border-color);
+  --ep-notification-strip-bg-color: var(--ep-tint-strip-bg-color);
+  --ep-notification-text-color: var(--ep-tint-text-color);
+  --ep-notification-timestamp-text-color: var(--ep-tint-text-color);
+}
+
+[class*='ep-tint--'].ep-toast {
+  --ep-toast-bg-color: var(--ep-tint-bg-color);
+  --ep-toast-border-color: var(--ep-tint-border-color);
+  --ep-toast-text-color: var(--ep-tint-text-color);
+}
+
+// A toast floats over the page, so it cannot be see-through.
+.ep-tint--outline.ep-toast {
+  --ep-toast-bg-color: var(--ep-tint-surface-bg-color);
+}
+
+[class*='ep-tint--'].ep-card {
+  --ep-card-bg-color: var(--ep-tint-bg-color);
+  --ep-card-border-color: var(--ep-tint-border-color);
+  --ep-card-hover-border-color: var(--ep-tint-border-color);
+  --ep-card-text-color: var(--ep-tint-text-color);
+  --ep-card-title-text-color: var(--ep-tint-text-color);
+  --ep-card-meta-text-color: var(--ep-tint-text-color);
+}
+
+// The dismiss buttons these two render are ghosts sitting on the tint.
+[class*='ep-tint--']:is(.ep-notification, .ep-toast) .ep-button-var--ghost:not([class*='ep-tint--']) {
+  --ep-button-text-color: var(--ep-tint-text-color);
+  --ep-button-hover-text-color: var(--ep-tint-text-color);
+  --ep-button-active-text-color: var(--ep-tint-text-color);
+}

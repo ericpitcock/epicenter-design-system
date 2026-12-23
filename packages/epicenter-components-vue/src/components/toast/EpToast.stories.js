@@ -1,6 +1,7 @@
 import { EpButton, EpProgressBar, EpToast } from '@ericpitcock/epicenter-components-vue'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredSurface } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { onBeforeUnmount, ref } from 'vue'
 
 const placements = ['top-start', 'top-center', 'top-end', 'bottom-start', 'bottom-center', 'bottom-end']
@@ -8,8 +9,10 @@ const placements = ['top-start', 'top-center', 'top-end', 'bottom-start', 'botto
 export default {
   title: 'Components/Toast',
   component: EpToast,
-  decorators: [withCssProps('toast'), centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('toast'), withCssProps('toast'), centeredSurface],
   argTypes: {
+    ...tintArgTypes,
     placement: {
       name: 'Placement',
       options: placements,

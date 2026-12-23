@@ -68,7 +68,7 @@ export const Resizable = args => ({
     >
       <template #resizable>
         <div style="display: flex; flex-direction: column; gap: 2rem; width: 100%; height: 100%; background: var(--interface-surface); color: var(--text-color); padding: 4rem; overflow: auto;">
-          <ep-flex class="align-center gap-20"><h1 class="font-size--jumbo">Resizable</h1><ep-badge class="badge-variant-primary" :label="displaySize" /></ep-flex>
+          <ep-flex class="align-center gap-20"><h1 class="font-size--jumbo">Resizable</h1><ep-badge class="ep-tint--solid" :label="displaySize" /></ep-flex>
           <p v-for="(paragraph, index) in mcaStory" :key="index" class="font-size--body line-height-loose" v-once>{{ paragraph }}</p>
         </div>
       </template>

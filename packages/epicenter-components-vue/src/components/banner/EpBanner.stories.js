@@ -2,14 +2,17 @@ import { EpBanner, EpButton } from '@ericpitcock/epicenter-components-vue'
 import Cancel01 from '@ericpitcock/epicenter-icons-vue/Cancel01'
 import { cssPropArgTypes, withCssProps } from '@sb/helpers/cssProperties.js'
 import { centeredSurface } from '@sb/helpers/decorators.js'
+import { tintArgs, tintArgTypes, withTint } from '@sb/helpers/tint.js'
 import { componentNames, useIcons } from '@sb/helpers/useIcons.js'
 import { computed, ref, toRef } from 'vue'
 
 export default {
   title: 'Components/Banner',
   component: EpBanner,
-  decorators: [withCssProps('banner'), centeredSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('banner'), withCssProps('banner'), centeredSurface],
   argTypes: {
+    ...tintArgTypes,
     dismissable: {
       name: 'Dismissable',
       control: {

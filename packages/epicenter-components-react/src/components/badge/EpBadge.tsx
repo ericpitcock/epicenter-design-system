@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { CSSProperties, ReactNode } from 'react';
 
 export interface EpBadgeProps {
   /** Badge content */
@@ -13,6 +13,8 @@ export interface EpBadgeProps {
   label?: string;
   /** The size of the badge. `default` matches a small button’s height, `large` a default button’s. */
   size?: 'default' | 'large';
+  /** Inline style for the badge */
+  style?: CSSProperties;
 }
 
 /**
@@ -25,6 +27,7 @@ export const EpBadge = ({
   iconRight,
   children,
   className = '',
+  style,
 }: EpBadgeProps) => {
   const content = children != null && children !== false && children !== '' ? children : label;
 
@@ -35,7 +38,7 @@ export const EpBadge = ({
   ].filter(Boolean).join(' ');
 
   return (
-    <div className={computedClasses}>
+    <div className={computedClasses} style={style}>
       {iconLeft != null && iconLeft !== false && (
         <span className="ep-badge__icon ep-badge__icon--left">
           {iconLeft}

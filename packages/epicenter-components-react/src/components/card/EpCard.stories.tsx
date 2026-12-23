@@ -6,6 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { type CSSProperties, useState } from 'react'
 
 import { paddedSurface } from '../../../storybook/helpers/decorators'
+import { tintArgs, tintArgTypes, withTint } from '../../../storybook/helpers/tint'
 
 const images = [
   '/sea-downtown-landscape.png',
@@ -19,8 +20,10 @@ const images = [
 const meta: Meta<typeof EpCard> = {
   title: 'Components/Card',
   component: EpCard,
-  decorators: [paddedSurface],
+  args: { ...tintArgs },
+  decorators: [withTint('card'), paddedSurface],
   argTypes: {
+    ...tintArgTypes,
     title: { control: 'text' },
     meta: { control: 'text' },
     selected: { control: 'boolean' },
