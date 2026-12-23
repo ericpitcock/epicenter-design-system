@@ -50,6 +50,17 @@ Worth knowing: because sorting is a click handler on a `<th>` rather than a butt
 | Header appears in the wrong place | An ancestor with `transform`, `filter`, `perspective`, `backdrop-filter` or `contain: paint` makes itself the containing block for `position: fixed`. |
 | Clicks on the pinned header do nothing | Something is intercepting them — check for `inert` or `pointer-events: none` on an ancestor of `.ep-table-fixed-viewport`. |
 
+##### Known issues in Safari
+
+Both affect Vue and React, with or without sticky columns. Measured frame by frame in a WebKit window on Safari 27.2, December 2026, with simulated scrolling. Chrome is not known to be affected.
+
+**The header jumps as it pins and unpins.** Safari scrolls the page before the main thread hears about it, and `useFixedHeader` shows the copy from an `IntersectionObserver`. For a frame or two the real header has scrolled away and the copy is not there yet, and the reverse happens on the way back up. Once pinned, the copy holds still.
+
+- **Tried:** revealing the copy with a `view-timeline` animation on `.ep-table-container`. It fixed the way down, but Safari sometimes hid the copy up to three frames late on the way up.
+- **Recommended fix:** move the copy out of `.ep-table-container`, into a wrapper around both, and pin it with native `position: sticky`, so nothing has to be switched on or off. The copy would then need `timeline-scope` on the wrapper to keep following the container's sideways scroll. The wrapper changes the DOM of fixed-header tables, so check any that are flex or grid items.
+
+**The pinned header can trail the body when scrolling sideways,** by up to 10px on about 5% of frames, although Safari supports scroll-driven animations. Simplifying the keyframes did not help, and writing the transform from a scroll handler was worse. A non-passive `wheel` listener on the container did keep the two together, but it makes scrolling wait on the main thread, so it was not adopted.
+
 ##### Migrating from 2.0.0-beta.6
 
 `useFixedHeader` now takes a single options object — `{ fixedTop?, scrollElement? }` — instead of four positional arguments, and returns `{ cellWidths, fixedHeader, measure, tableComponent, tableHead }`.
