@@ -13,6 +13,7 @@
   --ep-loading-backdrop-filter: blur(0.4rem);
   --ep-loading-border-radius: var(--border-radius--large);
   --ep-loading-icon-height: 4rem;
+  --ep-loading-icon-text-color: currentcolor;
 
   position: absolute;
   z-index: var(--ep-loading-z-index);
@@ -29,6 +30,11 @@
   background: var(--ep-loading-bg-color);
   gap: var(--ep-loading-gap);
 
+  // The loader in the brand color; the message keeps the text color.
+  &--primary {
+    --ep-loading-icon-text-color: var(--primary-color);
+  }
+
   &__icon-container {
     display: flex;
     width: 100%;
@@ -36,10 +42,15 @@
     flex: 1;
     align-items: flex-end;
     justify-content: center;
+    color: var(--ep-loading-icon-text-color);
 
     img {
       width: 100%;
       height: var(--ep-loading-icon-height);
+    }
+
+    .ep-loader {
+      --ep-loader-size: var(--ep-loading-icon-height);
     }
   }
 

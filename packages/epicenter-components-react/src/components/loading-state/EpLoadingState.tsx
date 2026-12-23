@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+
+import { onReducedMotionChange, syncSvgMotion } from '../../utils/reduced-motion';
 
 interface LoadingMessage {
   icon?: string;
@@ -8,6 +10,8 @@ interface LoadingMessage {
 export interface EpLoadingStateProps {
   /** Additional CSS classes */
   className?: string;
+  /** Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring */
+  loader?: React.ReactNode;
   /** Message object containing icon and message text to display while loading */
   message?: LoadingMessage;
 }
@@ -45,14 +49,24 @@ const NO_MESSAGE: LoadingMessage = { icon: '', message: '' };
 /**
  * EpLoadingState - A loading indicator component with optional message
  */
-export const EpLoadingState: React.FC<EpLoadingStateProps> = ({ 
-  message = NO_MESSAGE, 
-  className = '' 
+export const EpLoadingState: React.FC<EpLoadingStateProps> = ({
+  message = NO_MESSAGE,
+  loader = spinner,
+  className = '',
 }) => {
+  const iconContainer = useRef<HTMLDivElement>(null);
+
+  // Runs on every render because the loader may be a different one
+  useEffect(() => {
+    const syncMotion = () => syncSvgMotion(iconContainer.current);
+    syncMotion();
+    return onReducedMotionChange(syncMotion);
+  });
+
   return (
     <div className={`ep-loading${className ? ` ${className}` : ''}`}>
-      <div className="ep-loading__icon-container">
-        {spinner}
+      <div ref={iconContainer} className="ep-loading__icon-container">
+        {loader}
       </div>
       <div className="ep-loading__message-container">
         <p>{message.message}</p>

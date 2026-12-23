@@ -7761,6 +7761,14 @@
           "property": "height"
         },
         {
+          "name": "--ep-loading-icon-text-color",
+          "default": "currentcolor",
+          "group": "text",
+          "part": "icon",
+          "state": null,
+          "property": "text-color"
+        },
+        {
           "name": "--ep-loading-left",
           "default": "0",
           "group": "layout",
