@@ -491,16 +491,17 @@
 // from the top of the window. Passing a `scrollElement` other than `window` to
 // useFixedHeader changes when the header pins, not where.
 .ep-table-fixed-viewport {
-  // `clip`, not `hidden`: `hidden` would make this a scroll container, and
-  // though nothing could scroll it by hand, focusing a control in the pinned
-  // header or a `scrollIntoView` would — leaving it permanently offset with
-  // nothing to reset it. Clipping only the inline axis lets a menu opened from
-  // a pinned header still escape downward.
+  // `clip-path`, not `overflow-x: hidden`: `hidden` would make this a scroll
+  // container, and though nothing could scroll it by hand, focusing a control in
+  // the pinned header or a `scrollIntoView` would — leaving it permanently offset
+  // with nothing to reset it. Not `overflow-x: clip` either: Safari then cuts
+  // the last pixel off the translated header, which is its bottom border.
+  // Clipping only the sides lets a menu opened from a pinned header still escape
+  // downward.
   position: fixed;
   z-index: var(--ep-table-fixed-z-index);
   top: var(--ep-table-fixed-top);
   left: 0;
   box-shadow: var(--ep-table-fixed-box-shadow);
-  overflow-x: clip;
-  overflow-y: visible;
+  clip-path: inset(-100vh 0);
 }
