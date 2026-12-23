@@ -73,6 +73,24 @@
   --ep-table-sticky-column-z-index: 1;
   --ep-table-sticky-column-border-width: var(--border-width--hairline);
   --ep-table-sticky-column-border-color: var(--border-color);
+  // The soft shadow the edge casts on what passes beneath it.
+  --ep-table-sticky-column-shadow-width: 2rem;
+  --ep-table-sticky-column-shadow-bg-color: var(--box-shadow-color);
+  // Eased stops, so it falls off the way a blur does.
+  --ep-table-sticky-column-start-shadow-bg-image: linear-gradient(
+    to right,
+    var(--ep-table-sticky-column-shadow-bg-color),
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,
+    transparent
+  );
+  --ep-table-sticky-column-end-shadow-bg-image: linear-gradient(
+    to left,
+    var(--ep-table-sticky-column-shadow-bg-color),
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,
+    transparent
+  );
   // The edge while nothing is hidden beneath the column.
   --ep-table-sticky-column-rest-border-color: transparent;
   // Where one sticky column rests, set on each of its cells by EpTable: the
@@ -253,40 +271,70 @@
       right: var(--ep-table-sticky-column-offset);
     }
 
-    // The line between the sticky columns and what passes under them. A shadow
-    // rather than a border: a collapsed border stays behind as the cell sticks.
+    // The line between the sticky columns and what passes under them. Not a
+    // border: a collapsed border stays behind as the cell sticks. The resting
+    // color is a shadow on the cell, and the line itself is laid over it.
     &--start-edge {
-      box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-border-color);
+      box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
     }
 
     &--end-edge {
-      box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-border-color);
+      box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
+    }
+
+    // The line and its shadow in one box, hanging off the cell over what
+    // scrolls. A gradient rather than a box-shadow, which would also fall
+    // across the sticky column itself.
+    &--start-edge::after,
+    &--end-edge::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--ep-table-sticky-column-shadow-width);
+      box-sizing: border-box;
+      background-clip: padding-box;
+      content: '';
+      pointer-events: none;
+    }
+
+    &--start-edge::after {
+      left: calc(100% - var(--ep-table-sticky-column-border-width));
+      border-left: var(--ep-table-sticky-column-border-width) solid var(--ep-table-sticky-column-border-color);
+      background-image: var(--ep-table-sticky-column-start-shadow-bg-image);
+    }
+
+    &--end-edge::after {
+      right: calc(100% - var(--ep-table-sticky-column-border-width));
+      border-right: var(--ep-table-sticky-column-border-width) solid var(--ep-table-sticky-column-border-color);
+      background-image: var(--ep-table-sticky-column-end-shadow-bg-image);
     }
 
     // Drawn only while something is hidden beneath: over the first pixel of the
     // scroll for the start edge, and the last for the end edge. A table that
-    // does not overflow has an inactive timeline, and keeps the resting color.
+    // does not overflow has an inactive timeline, and stays at rest.
+    // Only the opacity animates. A color in the keyframes is resolved once and
+    // kept, so a `light-dark()` token would hold the old theme's color after
+    // the theme changes.
     @supports (animation-timeline: --x) {
-      &--start-edge,
-      &--end-edge {
+      &--start-edge::after,
+      &--end-edge::after {
         animation-duration: auto;
         animation-fill-mode: both;
+        animation-name: ep-table-edge;
         animation-timeline: --ep-table-scroll-x;
         animation-timing-function: linear;
+        opacity: 0;
       }
 
-      &--start-edge {
-        animation-name: ep-table-start-edge;
+      &--start-edge::after {
         /* stylelint-disable-next-line unit-disallowed-list */
         animation-range: 0 1px;
-        box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
       }
 
-      &--end-edge {
-        animation-name: ep-table-end-edge;
+      &--end-edge::after {
+        animation-direction: reverse;
         /* stylelint-disable-next-line unit-disallowed-list */
         animation-range: calc(100% - 1px) 100%;
-        box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
       }
     }
   }
@@ -372,18 +420,6 @@
         /* stylelint-disable-next-line unit-disallowed-list */
         animation-range: 0 calc(100% + 1px);
       }
-
-      .ep-table__sticky-cell--start-edge {
-        animation-name: ep-table-hold-start, ep-table-start-edge;
-        /* stylelint-disable-next-line unit-disallowed-list */
-        animation-range: 0 calc(100% + 1px), 0 1px;
-      }
-
-      .ep-table__sticky-cell--end-edge {
-        animation-name: ep-table-hold-end, ep-table-end-edge;
-        /* stylelint-disable-next-line unit-disallowed-list */
-        animation-range: 0 calc(100% + 1px), calc(100% - 1px) 100%;
-      }
     }
   }
 
@@ -437,23 +473,13 @@
   }
 }
 
-@keyframes ep-table-start-edge {
+@keyframes ep-table-edge {
   from {
-    box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
+    opacity: 0;
   }
 
   to {
-    box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-border-color);
-  }
-}
-
-@keyframes ep-table-end-edge {
-  from {
-    box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-border-color);
-  }
-
-  to {
-    box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
+    opacity: 1;
   }
 }
 

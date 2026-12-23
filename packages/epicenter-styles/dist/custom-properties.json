@@ -9918,6 +9918,14 @@
           "property": "border-width"
         },
         {
+          "name": "--ep-table-sticky-column-end-shadow-bg-image",
+          "default": "linear-gradient(\n    to left,\n    var(--ep-table-sticky-column-shadow-bg-color),\n    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,\n    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,\n    transparent\n  )",
+          "group": "surface",
+          "part": "sticky-column-end-shadow",
+          "state": null,
+          "property": "bg-image"
+        },
+        {
           "name": "--ep-table-sticky-column-offset",
           "default": "0",
           "group": "layout",
@@ -9932,6 +9940,30 @@
           "part": "sticky-column-rest",
           "state": null,
           "property": "border-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-shadow-bg-color",
+          "default": "var(--box-shadow-color)",
+          "group": "surface",
+          "part": "sticky-column-shadow",
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-table-sticky-column-shadow-width",
+          "default": "2rem",
+          "group": "box",
+          "part": "sticky-column-shadow",
+          "state": null,
+          "property": "width"
+        },
+        {
+          "name": "--ep-table-sticky-column-start-shadow-bg-image",
+          "default": "linear-gradient(\n    to right,\n    var(--ep-table-sticky-column-shadow-bg-color),\n    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,\n    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,\n    transparent\n  )",
+          "group": "surface",
+          "part": "sticky-column-start-shadow",
+          "state": null,
+          "property": "bg-image"
         },
         {
           "name": "--ep-table-sticky-column-z-index",
