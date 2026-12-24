@@ -62,6 +62,9 @@ export const createIconArgTypes = (bases, { maxSize = 32, nameKey, names }) => {
       [`${base}Color`]: {
         ...shared,
         name: 'Color',
+        // Stated because it starts out undefined, which Storybook reads as an
+        // object and warns about.
+        type: 'string',
         control: { type: 'color' },
       },
       [`${base}Weight`]: {

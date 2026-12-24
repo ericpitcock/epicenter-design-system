@@ -3,15 +3,19 @@ import { addons } from 'storybook/manager-api'
 import EpTheme from './EpTheme'
 
 addons.setConfig({
+  layout: {
+    initialActive: 'sidebar',
+    showNav: true,
+    showPanel: true,
+    panelPosition: 'right',
+  },
+  ui: {
+    enableShortcuts: true,
+  },
   isFullscreen: false,
-  showNav: true,
-  showPanel: true,
-  panelPosition: 'right',
-  enableShortcuts: true,
   isToolshown: true,
   theme: EpTheme,
   selectedPanel: undefined,
-  initialActive: 'sidebar',
   sidebar: {
     showRoots: false,
     // collapsedRoots: ['other'],
