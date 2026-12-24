@@ -86,6 +86,48 @@ say. Light and dark are not separate themes — one set of seeds covers both. Th
 guide, with recipes, ships in the package as
 [THEMING.md](https://github.com/ericpitcock/epicenter-design-system/blob/main/packages/epicenter-styles/THEMING.md).
 
+## Your app's global styles
+
+Put your global stylesheet in a cascade layer of its own, and load it after the package
+stylesheet:
+
+```css
+/* src/app.css */
+@layer app {
+  body {
+    background: var(--interface-bg);
+    color: var(--text-color);
+  }
+
+  .ep-badge { --ep-badge-font-size: 0.9rem; }
+}
+```
+
+```js
+import '@ericpitcock/epicenter-styles'
+import './theme.css'
+import './app.css'
+```
+
+You don't need the layer to override the design system: everything it styles is in an
+`epicenter.*` layer, so unlayered CSS already wins. The layer keeps your global rules
+below your own components. From weakest to strongest:
+
+1. `epicenter.*` — the design system
+2. `app` — element defaults, app-wide `.ep-*` tweaks and helper classes
+3. Unlayered — your theme seeds and your components' `<style>` blocks
+
+A global `h1` or `.ep-button` rule then never beats a component's own styles, whatever
+its specificity or load order.
+
+- **Import order matters.** Layers rank in the order they first appear, so if `app.css`
+  loads first, the design system beats it.
+- **Third-party CSS is usually unlayered**, so it beats `app`. Keep overrides for it,
+  such as mapbox's, outside the layer. The same goes for
+  `@ericpitcock/epicenter-icons-vue/base.scss`.
+- **Avoid `!important` in the layer.** It reverses layer order, so an `!important` in
+  `app` beats one in a component.
+
 ## Import _all_ components globally
 
 ```js
