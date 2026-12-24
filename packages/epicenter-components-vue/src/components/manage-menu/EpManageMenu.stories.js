@@ -337,3 +337,39 @@ export const BulkSelection = args => ({
 BulkSelection.args = {
   bulkSelect: true,
 }
+
+// More options than the viewport can show. The panel stops at the viewport's
+// edge and the options scroll inside it; New… stays in view at the bottom.
+export const Overflow = args => ({
+  components: { EpManageMenu },
+  setup() {
+    const options = ref(Array.from({ length: 60 }, (_, index) => ({
+      value: index + 1,
+      label: `Workspace ${index + 1}`,
+    })))
+    const selected = ref(1)
+
+    const actions = [
+      { key: 'rename', label: 'Rename…' },
+      { key: 'export', label: 'Export', bulk: true },
+      { key: 'delete', label: 'Delete…', bulk: true },
+    ]
+
+    const onCreate = label => {
+      const option = { value: options.value.length + 1, label }
+      options.value = [...options.value, option]
+      selected.value = option.value
+    }
+
+    return { actions, args, onCreate, options, selected }
+  },
+  template: `
+    <ep-manage-menu
+      v-bind="args"
+      v-model="selected"
+      :options="options"
+      :actions="actions"
+      @create="onCreate"
+    />
+  `,
+})

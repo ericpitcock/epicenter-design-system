@@ -8023,6 +8023,22 @@
           "property": "text-color"
         },
         {
+          "name": "--ep-manage-menu-panel-margin",
+          "default": "var(--space--2)",
+          "group": "spacing",
+          "part": "panel",
+          "state": null,
+          "property": "margin"
+        },
+        {
+          "name": "--ep-manage-menu-panel-min-height",
+          "default": "min(32rem, 40dvh)",
+          "group": "box",
+          "part": "panel",
+          "state": null,
+          "property": "min-height"
+        },
+        {
           "name": "--ep-manage-menu-panel-padding",
           "default": "var(--space--2)",
           "group": "spacing",

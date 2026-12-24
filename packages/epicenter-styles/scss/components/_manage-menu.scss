@@ -17,6 +17,10 @@
   --ep-manage-menu-panel-bg-color: var(--interface-surface);
   --ep-manage-menu-panel-border-color: var(--border-color);
   --ep-manage-menu-panel-border-radius: var(--border-radius--large);
+  // Room left between a panel that fills the viewport and the viewport's edge.
+  --ep-manage-menu-panel-margin: var(--space--2);
+  // With less room than this below the trigger, the panel scrolls above it.
+  --ep-manage-menu-panel-min-height: min(32rem, 40dvh);
   // Rows and the panel's buttons hover like EpMenu's items.
   --ep-manage-menu-panel-hover-bg-color: var(--primary-color);
   --ep-manage-menu-panel-hover-text-color: var(--primary-color--contrast);
@@ -79,8 +83,46 @@
   }
 }
 
+// A panel taller than the room beside its trigger takes the room there is, and
+// its options scroll between the header and New…. The percentage is of that
+// side's room.
+@position-try --ep-manage-menu-scroll {
+  max-height: calc(100% - var(--ep-dropdown-offset) - var(--ep-manage-menu-panel-margin));
+}
+
+// The same, but only on a side with a useful amount of room.
+@position-try --ep-manage-menu-scroll-roomy {
+  min-height: var(--ep-manage-menu-panel-min-height);
+  max-height: calc(100% - var(--ep-dropdown-offset) - var(--ep-manage-menu-panel-margin));
+}
+
+.ep-dropdown__container:has(> .ep-dropdown__content > .ep-manage-menu__panel) {
+  // In order: whole above, scrolling below, scrolling above, then the last two
+  // again aligned to the trigger's other edge. Chrome tries only the first five
+  // fallbacks and leaves the panel uncapped if none fits, so don't add a sixth.
+  --ep-dropdown-position-try-fallbacks:
+    flip-block,
+    --ep-manage-menu-scroll-roomy,
+    --ep-manage-menu-scroll flip-block,
+    --ep-manage-menu-scroll-roomy flip-inline,
+    --ep-manage-menu-scroll flip-block flip-inline;
+
+  // Only while open: a closed popover is display: none.
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > .ep-dropdown__content {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+}
+
 .ep-manage-menu__panel {
   display: flex;
+  min-height: 0;
   flex-direction: column;
   padding: var(--ep-manage-menu-panel-padding);
   border: var(--border-width--hairline) solid var(--ep-manage-menu-panel-border-color);
@@ -91,15 +133,23 @@
 
 .ep-manage-menu__rows {
   display: flex;
+  // Only the options give way when the panel is short of room.
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
-  padding: 0;
-  margin: 0;
+  // The list reaches the panel's edges and the dividers, so its scrollbar sits
+  // at the edge and focus rings aren't clipped.
+  padding: var(--ep-manage-menu-panel-gap) var(--ep-manage-menu-panel-padding);
+  margin: calc(var(--ep-manage-menu-panel-gap) * -1) calc(var(--ep-manage-menu-panel-padding) * -1);
   gap: var(--ep-manage-menu-panel-gap);
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ep-manage-menu__row {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   border-radius: var(--border-radius--default);
@@ -208,6 +258,7 @@
 // whichever is showing.
 .ep-manage-menu__header {
   display: grid;
+  flex: none;
 }
 
 .ep-manage-menu__header-group {
@@ -243,6 +294,7 @@
 // New…, or in select mode the bulk actions, sharing one cell.
 .ep-manage-menu__footer {
   display: grid;
+  flex: none;
 
   > * {
     grid-area: 1 / 1;
