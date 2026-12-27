@@ -185,6 +185,18 @@
     checked.value = allChecked.value ? [] : checkable.value.map(option => option.value)
   }
 
+  // The list opens with the selected option in the middle of it, or as near as
+  // the list's ends allow. Only the list is scrolled, never the page.
+  const scrollToSelected = (): void => {
+    const rows = panel.value?.querySelector('.ep-manage-menu__rows')
+    const row = rows?.querySelector('[aria-current]')?.closest('.ep-manage-menu__row')
+    if (!rows || !row) return
+
+    const list = rows.getBoundingClientRect()
+    const target = row.getBoundingClientRect()
+    rows.scrollTop += target.top + target.height / 2 - (list.top + list.height / 2)
+  }
+
   const focusIn = (selector: string): void => {
     void nextTick(() => panel.value?.querySelector<HTMLElement>(selector)?.focus())
   }
@@ -258,6 +270,7 @@
           :disabled="disabled"
           :auto-focus="false"
           @close="stopSelecting"
+          @open="scrollToSelected"
         >
           <template #trigger="{ attrs, on }">
             <ep-button

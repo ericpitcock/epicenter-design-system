@@ -18,6 +18,8 @@
   const emit = defineEmits<{
     click: []
     close: []
+    /** The panel is open and laid out, so its content can be measured or scrolled. */
+    open: []
   }>()
 
   defineOptions({ name: 'EpDropdown' })
@@ -90,6 +92,7 @@
     cancelHoverClose()
     dropdownVisible.value = true
     showPanel()
+    emit('open')
     if (autoFocus) void focusFirstMenuItem()
   }
 
@@ -125,6 +128,8 @@
       emit('close')
     } else if (event.newState === 'open' && !dropdownVisible.value) {
       dropdownVisible.value = true
+      // The panel only shows once this event is over.
+      void nextTick(() => emit('open'))
     }
   }
 

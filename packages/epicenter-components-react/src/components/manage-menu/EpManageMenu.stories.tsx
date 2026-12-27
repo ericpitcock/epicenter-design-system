@@ -311,13 +311,14 @@ export const BulkSelection: Story = {
 }
 
 // More options than the viewport can show. The panel stops at the viewport's
-// edge and the options scroll inside it; New… stays in view at the bottom.
+// edge and the options scroll inside it; New… stays in view at the bottom. It
+// opens with the selected option in view.
 export const Overflow: Story = {
   render: function Render(args) {
     const [options, setOptions] = useState<ManageMenuOption[]>(() =>
       Array.from({ length: 60 }, (_, index) => ({ value: index + 1, label: `Workspace ${index + 1}` })),
     )
-    const [selected, setSelected] = useState<string | number>(1)
+    const [selected, setSelected] = useState<string | number>(40)
 
     const actions: ManageMenuAction[] = [
       { key: 'rename', label: 'Rename…' },

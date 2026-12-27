@@ -2,7 +2,7 @@ import { Add01 } from '@ericpitcock/epicenter-icons-react/Add01.jsx'
 import { ArrowDown01 } from '@ericpitcock/epicenter-icons-react/ArrowDown01.jsx'
 import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizontal.jsx'
 import { Tick02 } from '@ericpitcock/epicenter-icons-react/Tick02.jsx'
-import { type KeyboardEvent, type MouseEvent, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 import { EpButton, type EpButtonProps } from '../button/EpButton'
 import { EpDialog } from '../dialog/EpDialog'
@@ -107,6 +107,7 @@ export function EpManageMenu({
   const [draftOpen, setDraftOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [checked, setChecked] = useState<(string | number)[]>([])
 
@@ -187,6 +188,21 @@ export function EpManageMenu({
   const onToggleAll = () => {
     setChecked(allChecked ? [] : checkable.map(option => option.value))
   }
+
+  // The list opens with the selected option in the middle of it, or as near as
+  // the list's ends allow. Only the list is scrolled, never the page.
+  // EpDropdown shows its panel in an effect of its own, which runs before this one.
+  useEffect(() => {
+    if (!pickerOpen) return
+
+    const rows = panel.current?.querySelector('.ep-manage-menu__rows')
+    const row = rows?.querySelector('[aria-current]')?.closest('.ep-manage-menu__row')
+    if (!rows || !row) return
+
+    const list = rows.getBoundingClientRect()
+    const target = row.getBoundingClientRect()
+    rows.scrollTop += target.top + target.height / 2 - (list.top + list.height / 2)
+  }, [pickerOpen])
 
   const focusIn = (selector: string) => {
     setTimeout(() => panel.current?.querySelector<HTMLElement>(selector)?.focus())
@@ -349,6 +365,7 @@ export function EpManageMenu({
             disabled={disabled}
             autoFocus={false}
             onOpenChange={open => {
+              setPickerOpen(open)
               if (!open) stopSelecting()
             }}
           >
