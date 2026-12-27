@@ -8,7 +8,7 @@ export const centeredBg: Decorator = (Story) => (
 )
 
 export const centeredSurface: Decorator = (Story) => (
-  <div className="decorator decorator--centered decorator--surface">
+  <div className="decorator decorator--centered decorator--surface ep-layer">
     <Story />
   </div>
 )
@@ -26,25 +26,25 @@ export const paddedBg: Decorator = (Story) => (
 )
 
 export const paddedSurface: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--surface">
+  <div className="decorator decorator--padded decorator--surface ep-layer">
     <Story />
   </div>
 )
 
 export const surfaceOverflow: Decorator = (Story) => (
-  <div className="decorator decorator--surface decorator--overflow">
+  <div className="decorator decorator--surface ep-layer decorator--overflow">
     <Story />
   </div>
 )
 
 export const surface: Decorator = (Story) => (
-  <div className="decorator--padded decorator--surface" style={{ minHeight: '100%' }}>
+  <div className="decorator--padded decorator--surface ep-layer" style={{ minHeight: '100%' }}>
     <Story />
   </div>
 )
 
 export const paddedSurfaceOverflow: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--surface decorator--overflow">
+  <div className="decorator decorator--padded decorator--surface ep-layer decorator--overflow">
     <Story />
   </div>
 )

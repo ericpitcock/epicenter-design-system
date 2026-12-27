@@ -6,6 +6,7 @@
   "exports": {
     ".": "./dist/epicenter-design-system.css",
     "./theme.css": "./dist/theme.css",
+    "./layers.css": "./dist/layers.css",
     "./custom-properties.json": "./dist/custom-properties.json",
     "./chart-sets.json": "./dist/chart-sets.json",
     "./ramps.json": "./dist/ramps.json",
@@ -27,6 +28,7 @@
     "build:watch": "node scripts/build.mjs --watch",
     "validate": "node scripts/validate-properties.mjs",
     "validate:strict": "node scripts/validate-properties.mjs --strict",
+    "check:layers": "node scripts/check-layers.mjs",
     "lint": "stylelint \"scss/**/*.scss\"",
     "lint:fix": "stylelint \"scss/**/*.scss\" --fix",
     "prepublishOnly": "npm run build"

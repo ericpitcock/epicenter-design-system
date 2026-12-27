@@ -1,0 +1,282 @@
+@use 'sass:list';
+
+// The layering theme: dist/layers.css, loaded after the package stylesheet.
+// A container publishes the color it is painted with, and everything directly
+// on it derives from that color: controls step toward white, nested containers
+// step a little less, and muted fills step back. The components keep reading
+// --interface-* and --border-color; this file only changes what those resolve
+// to in each container.
+// Two rules hold the ladder together:
+//   - No container is painted lighter than 0.97, which keeps white free for the
+//     controls on it.
+//   - An element's tokens describe what sits on its PARENT layer. That is why
+//     they are declared on a layer's children and not on the layer: a card reads
+//     its own background from them, so deriving them from it would be circular.
+// A property can't be computed from its own inherited value, so layers take
+// turns writing --layer-a and --layer-b. --layer-parity names the one in force,
+// and a style query reads it from the parent.
+
+@property --layer-a {
+  inherits: true;
+  initial-value: white;
+  syntax: '<color>';
+}
+
+@property --layer-b {
+  inherits: true;
+  initial-value: white;
+  syntax: '<color>';
+}
+
+// Not inherited: a color set on one layer must not repaint the ones inside it.
+@property --layer-bg {
+  inherits: false;
+  syntax: '*';
+}
+
+// The top of the light ladder for containers. A control is 0.03 above it: white.
+$cap-light: 0.97;
+$cap-dark: 0.321;
+
+// One container step up. On the ladder it stops at the cap. A color already past
+// the dark cap, such as a brand-colored panel, is off the ladder and keeps
+// stepping until it nears white; the clamp() is 1 for those and 0 otherwise.
+$off-ladder: clamp(0, (l - #{$cap-dark} - 0.001) * 9999, 1);
+
+@function raise($from) {
+  @return light-dark(
+    oklch(from #{$from} max(l, min(#{$cap-light}, l + 0.0235)) c h),
+    oklch(from #{$from} max(0.16, min(#{$cap-dark}, l + 0.031), min(#{$cap-light}, l + 0.031 * #{$off-ladder})) c h)
+  );
+}
+
+// Moves a color's lightness by a different amount in each mode.
+// $floor is the least a dark result may be: near black, a small step in
+// lightness can't be seen.
+@function shift($from, $light, $dark, $floor: 0) {
+  @return light-dark(
+    oklch(from #{$from} clamp(0, l + #{$light}, 1) c h),
+    oklch(from #{$from} clamp(#{$floor}, l + #{$dark}, 1) c h)
+  );
+}
+
+@function cap($color) {
+  @return oklch(from #{$color} min(l, #{$cap-light}) c h);
+}
+
+// Everything that can sit on a layer of color $from.
+@mixin tokens($from) {
+  --interface-bg: #{$from};
+  --interface-bg--accent: #{raise($from)};
+  --interface-surface: #{raise($from)};
+  --interface-surface--accent: var(--layer-muted-bg);
+  --interface-foreground: #{shift($from, 0.03, 0.04, 0.2)};
+  --interface-foreground--accent: var(--interface-foreground);
+  --interface-overlay: var(--interface-foreground);
+  --interface-overlay--accent: var(--interface-foreground);
+  --layer-muted-bg: #{shift($from, -0.02, -0.02)};
+  --border-color: #{shift($from, -0.11, 0.08, 0.28)};
+  --border-color--lighter: #{shift($from, -0.17, 0.15, 0.35)};
+  --border-color--disabled: #{shift($from, -0.06, 0.05, 0.25)};
+}
+
+// Containers painted one step above whatever they are in, each with the
+// property that holds its background.
+$raised: (
+  '.ep-banner' '--ep-banner-bg-color',
+  '.ep-browser-frame' '--ep-browser-frame-bg-color',
+  '.ep-card' '--ep-card-bg-color',
+  '.ep-command' '--ep-command-bg-color',
+  '.ep-footer' '--ep-footer-bg-color',
+  '.ep-table thead' '--ep-table-header-bg-color',
+  '.ep-zoom-control' '--ep-zoom-control-bg-color'
+);
+
+// Panels that float over the page, always painted --layer-floating-bg: the
+// panel, the property that holds its background, and the class that declares it.
+$floating: (
+  '.ep-app-menu' '--ep-app-menu-bg-color' '.ep-app-menu',
+  '.ep-contextual-lookup .enrichment-preview' '--ep-contextual-lookup-preview-bg-color' '.ep-contextual-lookup',
+  '.ep-dialog' '--ep-dialog-bg-color' '.ep-dialog',
+  '.ep-inline-edit__actions' '--ep-inline-edit-actions-bg-color' '.ep-inline-edit',
+  '.ep-manage-menu__panel' '--ep-manage-menu-panel-bg-color' '.ep-manage-menu',
+  '.ep-menu' '--ep-menu-bg-color' '.ep-menu',
+  '.ep-notification' '--ep-notification-bg-color' '.ep-notification',
+  '.ep-search-typeahead-dropdown' '--ep-search-typeahead-bg-color' '.ep-search-typeahead',
+  '.ep-toast' '--ep-toast-bg-color' '.ep-toast',
+  '.ep-tooltip' '--ep-tooltip-bg-color' '.ep-tooltip-wrapper',
+  '.flatpickr-calendar' '--ep-date-picker-bg-color' '.flatpickr-calendar'
+);
+
+// Boxes that hold a floating panel without painting anything themselves.
+$floating-boxes: '.ep-dropdown__container', '.ep-command-dialog';
+
+$raised-selectors: ('.ep-layer',);
+$floating-selectors: $floating-boxes;
+
+@each $selector, $property in $raised {
+  $raised-selectors: list.append($raised-selectors, $selector, comma);
+}
+
+@each $selector, $property, $root in $floating {
+  $floating-selectors: list.append($floating-selectors, $selector, comma);
+}
+
+:root {
+  // The page. Set it if yours is painted with something else.
+  --layer-page-bg: light-dark(oklch(from var(--neutral-color) 0.9234 c h), oklch(from var(--neutral-color) 0.2591 c h));
+  --layer-floating-bg: light-dark(oklch(from var(--neutral-color) #{$cap-light} c h), oklch(from var(--neutral-color) #{$cap-dark} c h));
+  --layer-floating-border-color: #{shift(var(--layer-floating-bg), -0.11, 0.08)};
+  // A muted fill that works on any color, for parts of a panel whose
+  // properties are declared outside it.
+  --layer-muted-fill: light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.1));
+  --layer-parity: a;
+  --layer-a: #{cap(var(--layer-page-bg))};
+
+  @include tokens(var(--layer-a));
+}
+
+// ---------------------------------------------------------------------------
+// Fills that are not simply one of the tokens above
+// ---------------------------------------------------------------------------
+
+.ep-banner:not([class*='ep-tint--']) {
+  --ep-banner-bg-color: var(--interface-surface);
+}
+
+@each $selector, $property, $root in $floating {
+  #{$root}:not([class*='ep-tint--']) {
+    #{$property}: var(--layer-floating-bg);
+  }
+}
+
+.ep-command-dialog .ep-command {
+  --ep-command-bg-color: var(--layer-floating-bg);
+}
+
+.ep-manage-menu {
+  --ep-manage-menu-panel-border-color: var(--layer-floating-border-color);
+}
+
+.ep-search-typeahead {
+  --ep-search-typeahead-border-color: var(--layer-floating-border-color);
+}
+
+.ep-inline-edit {
+  --ep-inline-edit-actions-border-color: var(--layer-floating-border-color);
+}
+
+.ep-contextual-lookup {
+  --ep-contextual-lookup-preview-border-color: var(--layer-floating-border-color);
+}
+
+// White can't get lighter, so a control answers the pointer with its border.
+.ep-button:not([class*='ep-button-var--'], [class*='ep-tint--'], .ep-button--menu-item, .ep-banner *, .ep-carousel *) {
+  --ep-button-hover-border-color: var(--border-color--lighter);
+}
+
+.ep-button-var--secondary:not([class*='ep-tint--']) {
+  --ep-button-bg-color: var(--interface-foreground);
+  --ep-button-hover-bg-color: var(--interface-foreground);
+  --ep-button-active-bg-color: var(--interface-foreground);
+}
+
+.ep-button-var--outline:not([class*='ep-tint--']) {
+  --ep-button-hover-bg-color: var(--interface-foreground);
+}
+
+.ep-badge:not([class*='ep-tint--']) {
+  --ep-badge-bg-color: var(--layer-muted-bg);
+}
+
+.ep-chart {
+  --ep-chart-point-border-color: var(--interface-bg);
+  --ep-chart-tooltip-bg-color: var(--layer-floating-bg);
+}
+
+.ep-timeline {
+  --ep-timeline-tag-bg-color: var(--layer-muted-bg);
+}
+
+.ep-key-value-table {
+  --ep-key-value-table-row-stripe-bg-color: var(--layer-muted-bg);
+}
+
+// A table paints no body of its own, so its opaque sticky cells match what the
+// table sits on.
+.ep-table-container {
+  --ep-table-row-stripe-bg-color: var(--layer-muted-bg);
+  --ep-table-row-hover-bg-color: var(--layer-muted-bg);
+  --ep-table-sticky-column-bg-color: var(--interface-bg);
+}
+
+.ep-command {
+  --ep-command-token-bg-color: var(--layer-muted-fill);
+  --ep-command-item-selected-bg-color: var(--layer-muted-fill);
+  --ep-command-chip-selected-bg-color: var(--layer-muted-fill);
+  --ep-command-action-hover-bg-color: var(--layer-muted-fill);
+}
+
+.ep-app-menu {
+  --ep-app-menu-tile-hover-bg-color: var(--layer-muted-fill);
+}
+
+.flatpickr-calendar {
+  --ep-date-picker-day-hover-bg-color: var(--layer-muted-fill);
+}
+
+// ---------------------------------------------------------------------------
+// Layers
+// ---------------------------------------------------------------------------
+
+// Browsers without style queries get this: every raised container is treated as
+// one step above the page, whatever it is in.
+.ep-layer {
+  background-color: #{cap(var(--layer-bg, var(--interface-surface)))};
+}
+
+:where(#{$raised-selectors}) > * {
+  @include tokens(raise(var(--layer-page-bg)));
+}
+
+@mixin turn($parent, $own) {
+  @container style(--layer-parity: #{$parent}) {
+    // :where(), so a floating panel's own tokens beat the ones it gets as a child.
+    :where(#{$raised-selectors}, #{$floating-selectors}) > * {
+      @include tokens(var(--layer-#{$parent}));
+    }
+
+    #{$raised-selectors} {
+      --layer-parity: #{$own};
+    }
+
+    .ep-layer {
+      --layer-#{$own}: #{cap(var(--layer-bg, var(--interface-surface)))};
+      background-color: var(--layer-#{$own});
+    }
+
+    @each $selector, $property in $raised {
+      #{$selector} {
+        --layer-#{$own}: var(#{$property});
+      }
+    }
+  }
+}
+
+@include turn(a, b);
+@include turn(b, a);
+
+// A floating panel depends on nothing around it, so it needs no turn: it always
+// starts again from --layer-a.
+#{$floating-selectors} {
+  --layer-parity: a;
+  --layer-a: var(--layer-floating-bg);
+
+  @include tokens(var(--layer-floating-bg));
+}
+
+@each $selector, $property, $root in $floating {
+  #{$selector} {
+    --layer-a: var(#{$property});
+  }
+}

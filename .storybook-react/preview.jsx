@@ -1,6 +1,7 @@
 import React from 'react'
 import { registerChartModules, ThemeProvider } from '@ericpitcock/epicenter-components-react'
 import { MemoryRouter } from 'react-router-dom'
+import { LAYERING_TOOLBAR, applyLayering } from '../packages/storybook-shared/layering.js'
 import { PRESETS, applySeeds } from '../packages/storybook-shared/theme-presets.js'
 import { chartModules } from '../packages/epicenter-components-react/storybook/charts'
 
@@ -10,6 +11,9 @@ import '../packages/epicenter-styles/dist/epicenter-design-system.css'
 import '../packages/epicenter-components-vue/storybook/theme.css'
 import '../packages/epicenter-components-react/storybook/storybook.scss'
 import '../packages/storybook-shared/chart-stories.css'
+import '../packages/storybook-shared/layering.css'
+// Imported as text: the Layering toolbar item puts it in and out of the page.
+import layersCss from '../packages/epicenter-styles/dist/layers.css?inline'
 
 // What an app does once, at startup, to use charts beyond the basics.
 registerChartModules(chartModules)
@@ -47,6 +51,7 @@ const preview = {
       // Brand presets write theme seeds onto <html>, the same thing a consumer's
       // theme.css does to :root, so every story re-derives from the new seeds.
       applySeeds(PRESETS[context.globals.brand] ?? {})
+      applyLayering(layersCss, context)
 
       return (
         <ThemeProvider>
@@ -82,6 +87,7 @@ const preview = {
         dynamicTitle: true,
       },
     },
+    layering: LAYERING_TOOLBAR,
   },
   parameters: {
     a11y: {

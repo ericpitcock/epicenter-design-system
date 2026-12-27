@@ -248,12 +248,82 @@ Custom properties inherit, so setting a seed on any element rethemes its subtree
 }
 ```
 
+## Automatic layering
+
+An optional second stylesheet makes controls, borders, and nested containers color
+themselves from whatever they sit on. Load it after the package:
+
+```js
+import '@ericpitcock/epicenter-styles'
+import '@ericpitcock/epicenter-styles/layers.css'
+import './theme.css'
+```
+
+Each layer is lighter than the one it is on, in both modes:
+
+| Layer | Light | Control on it | Dark | Control on it |
+|---|---|---|---|---|
+| Page | 0.923 | 0.953 | 0.259 | 0.299 |
+| Card, banner, table header, `ep-layer` | 0.947 | 0.977 | 0.290 | 0.330 |
+| Menu, dropdown, dialog, toast, tooltip | 0.970 | 1 (white) | 0.321 | 0.361 |
+
+The numbers are OKLCH lightness; hue and chroma come from the container, so
+`--neutral-color` still tints everything.
+
+- **White is for controls.** No layer goes past 0.970, so inputs and buttons always have
+  room above it. Containers nested deeper stay there and are told apart by their border.
+- **Muted fills go the other way.** Neutral badges, table stripes, and row hovers are a
+  little darker than their container.
+- **Floating panels don’t depend on where they open.** They are always the top layer.
+- A default or secondary button answers the pointer with its border, not its fill.
+
+### Your own containers
+
+Epicenter components take part by themselves. CSS can’t read the background of an
+ancestor, so your own containers need a class:
+
+```html
+<section class="ep-layer">…</section>
+<section class="ep-layer" style="--layer-bg: oklch(0.87 0.06 270)">…</section>
+```
+
+`ep-layer` paints the background and tells everything inside what it is. Without
+`--layer-bg` it is one step above its parent. `--layer-bg` takes any opaque color,
+tokens such as `var(--interface-surface)` included. A color lighter than the limit is
+painted at the limit.
+
+A container that only sets `background: var(--interface-surface)` still looks right, but
+its contents keep the colors of the layer around it.
+
+| Property | What it does |
+|---|---|
+| `--layer-bg` | The color of one `ep-layer`. Not inherited |
+| `--layer-page-bg` | The page. Set it on `:root` if your page isn’t `--interface-bg` |
+| `--layer-floating-bg` | Every floating panel |
+| `--layer-muted-bg` | A muted fill for the current layer |
+
+### Limits
+
+- Text color doesn’t change with the layer. A dark `--layer-bg` in light mode needs its
+  own `--text-color`.
+- On an Epicenter component, a background you set yourself, such as
+  `--ep-card-bg-color`, is used as is. It isn’t held to the limit, and it has to be an
+  opaque color for the contents to follow it.
+- `color-scheme` on part of a page doesn’t switch the layers inside it. Switch modes on
+  `<html>`.
+- `ep-layer` doesn’t work on `<body>` in Safari. Use `--layer-page-bg` for the page.
+- It needs style queries: Chrome 111, Safari 18, or Firefox 151. In older browsers every
+  raised container gets the colors of the first step above the page.
+
 ## Storybook
 
 The **Brand** toolbar dropdown applies preset seed sets to every story, and
 **Style → Theme Playground** has sliders for each seed, a swatch strip of the derived
 ramp read back from the stylesheet, and a *Copy theme.css* button that gives you a
 theme file holding only the seeds you changed.
+
+The **Layering** toolbar item applies `layers.css` to every story, and
+**Style → Layering** shows each layer with the lightness the browser painted.
 
 ## Safety net
 

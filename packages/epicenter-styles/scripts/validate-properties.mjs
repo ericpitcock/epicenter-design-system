@@ -46,6 +46,9 @@ const repoRoot = resolve(packageDir, '../..')
 const scssDir = join(packageDir, 'scss')
 const componentsDir = join(scssDir, 'components')
 const distDir = join(packageDir, 'dist')
+// The optional layering theme. It re-points tokens and component properties that
+// are declared elsewhere, so it is checked as a set of overrides.
+const layersSCSS = join(scssDir, 'layers.scss')
 const themeYAML = join(packageDir, 'tokens/theme.yaml')
 const seedsSCSS = join(scssDir, 'theme/_seeds.scss')
 const themeCSS = join(distDir, 'theme.css')
@@ -264,7 +267,7 @@ for (const file of scssFiles) {
   }
 
   const meta = file.startsWith(componentsDir) ? readFileMeta(root, file) : null
-  parsed.push({ file, rel, root, meta })
+  parsed.push({ file, rel, root, meta, isLayers: file === layersSCSS })
 
   if (meta && !components.has(meta.block)) {
     components.set(meta.block, {
@@ -288,7 +291,7 @@ const blockOf = name => {
 }
 
 // Pass 2 — validate.
-for (const { rel, root, meta } of parsed) {
+for (const { rel, root, meta, isLayers } of parsed) {
   const isComponent = Boolean(meta)
 
   root.walkDecls(decl => {
@@ -303,6 +306,16 @@ for (const { rel, root, meta } of parsed) {
         for (const literal of findLiterals(decl.prop, decl.value)) {
           issues.literals.push({ file: rel, line, detail: literal })
         }
+      }
+      return
+    }
+
+    // An --ep-* name must exist in its component. The theme's own --layer-*
+    // tokens are read from its compiled output below, and the defaults of
+    // everything else stay with the package.
+    if (isLayers) {
+      if (decl.prop.startsWith('--ep-')) {
+        overrides.push({ file: rel, line, name: decl.prop, owner: blockOf(decl.prop) })
       }
       return
     }
@@ -457,6 +470,29 @@ if (fs.existsSync(distCSS)) {
   })
 } else {
   console.warn('⚠ dist/epicenter-design-system.css not found — run the build first for a complete report\n')
+}
+
+// The layering theme's own tokens. --layer-a, --layer-b, and --layer-parity are
+// how it works rather than something to set, so they are declared but not listed.
+const LAYER_INTERNALS = new Set(['--layer-a', '--layer-b', '--layer-parity'])
+const layersCSS = join(distDir, 'layers.css')
+
+if (fs.existsSync(layersCSS)) {
+  const compiled = scssParser.parse(fs.readFileSync(layersCSS, 'utf8'), { from: layersCSS })
+  const add = (name, value) => {
+    if (declarations.has(name)) return
+    record(declarations, name, {
+      file: relative(repoRoot, layersSCSS),
+      line: 0,
+      selector: ':root',
+      value,
+      isRoot: false,
+      block: null,
+      stylesheet: 'layers.css'
+    })
+  }
+  compiled.walkAtRules('property', atRule => add(atRule.params, ''))
+  compiled.walkDecls(/^--layer-/, decl => add(decl.prop, decl.value))
 }
 
 // ---------------------------------------------------------------------------
@@ -622,7 +658,7 @@ if (fs.existsSync(themeYAML)) {
 // ---------------------------------------------------------------------------
 
 const globals = [...declarations.entries()]
-  .filter(([name]) => !name.startsWith('--ep-'))
+  .filter(([name]) => !name.startsWith('--ep-') && !LAYER_INTERNALS.has(name))
   .map(([name, sites]) => {
     const entry = {
       name,
@@ -630,6 +666,7 @@ const globals = [...declarations.entries()]
       file: sites[0].file,
       themeAware: sites.some(site => site.value.includes('light-dark('))
     }
+    if (sites[0].stylesheet) entry.stylesheet = sites[0].stylesheet
     const seed = seeds.get(name)
     if (seed) {
       entry.seed = true

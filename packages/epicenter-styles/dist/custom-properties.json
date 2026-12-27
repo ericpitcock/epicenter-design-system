@@ -1715,6 +1715,48 @@
       "themeAware": true
     },
     {
+      "name": "--layer-bg",
+      "default": "",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": false,
+      "stylesheet": "layers.css"
+    },
+    {
+      "name": "--layer-floating-bg",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.97 c h), oklch(from var(--neutral-color) 0.321 c h))",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": true,
+      "stylesheet": "layers.css"
+    },
+    {
+      "name": "--layer-floating-border-color",
+      "default": "light-dark(oklch(from var(--layer-floating-bg) clamp(0, l + -0.11, 1) c h), oklch(from var(--layer-floating-bg) clamp(0, l + 0.08, 1) c h))",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": true,
+      "stylesheet": "layers.css"
+    },
+    {
+      "name": "--layer-muted-bg",
+      "default": "light-dark(oklch(from var(--layer-a) clamp(0, l + -0.02, 1) c h), oklch(from var(--layer-a) clamp(0, l + -0.02, 1) c h))",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": true,
+      "stylesheet": "layers.css"
+    },
+    {
+      "name": "--layer-muted-fill",
+      "default": "light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.1))",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": true,
+      "stylesheet": "layers.css"
+    },
+    {
+      "name": "--layer-page-bg",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.9234 c h), oklch(from var(--neutral-color) 0.2591 c h))",
+      "file": "packages/epicenter-styles/scss/layers.scss",
+      "themeAware": true,
+      "stylesheet": "layers.css"
+    },
+    {
       "name": "--lime-100",
       "default": "oklch(0.967 0.069 122.5)",
       "file": "packages/epicenter-styles/scss/color/_color.scss",
