@@ -213,7 +213,9 @@ $floating-selectors: $floating-boxes;
 
 .ep-command {
   --ep-command-token-bg-color: var(--layer-muted-fill);
-  --ep-command-item-selected-bg-color: var(--layer-muted-fill);
+  // The same tint as a hovered table row, with a stronger edge.
+  --ep-command-item-selected-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--ep-command-bg-color));
+  --ep-command-item-selected-border-color: color-mix(in oklab, var(--primary-color) 50%, var(--ep-command-bg-color));
   --ep-command-chip-selected-bg-color: var(--layer-muted-fill);
   --ep-command-action-hover-bg-color: var(--layer-muted-fill);
 }

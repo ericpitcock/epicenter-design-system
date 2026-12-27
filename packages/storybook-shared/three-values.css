@@ -62,6 +62,12 @@
     --ep-table-row-hover-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--interface-surface));
   }
 
+  /* The same tint as a hovered table row, with a stronger edge. */
+  .ep-command {
+    --ep-command-item-selected-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--ep-command-bg-color));
+    --ep-command-item-selected-border-color: color-mix(in oklab, var(--primary-color) 50%, var(--ep-command-bg-color));
+  }
+
   .ep-key-value-table {
     --ep-key-value-table-row-stripe-bg-color: var(--interface-surface--accent);
   }
