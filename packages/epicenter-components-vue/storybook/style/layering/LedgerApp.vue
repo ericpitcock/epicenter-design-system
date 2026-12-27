@@ -114,6 +114,7 @@
   >
     <aside class="ledger__sidebar ep-layer">
       <ep-manage-menu
+        size="large"
         v-model="workspace"
         label="Workspace"
         :options="WORKSPACES"
@@ -142,7 +143,7 @@
           :is-active="recurring"
           @toggle="recurring = !recurring"
         />
-        <ep-button>Learn more</ep-button>
+        <ep-button size="large">Learn more</ep-button>
       </div>
     </aside>
 
@@ -151,7 +152,7 @@
         <ep-search-typeahead
           results-key="customer"
           :returned-search-results="results"
-          :input-props="{ placeholder: 'Search customers', 'aria-label': 'Search customers' }"
+          :input-props="{ size: 'large', placeholder: 'Search customers', 'aria-label': 'Search customers' }"
           @search="results = searchCustomers($event)"
           @clear="results = []"
         />
@@ -163,6 +164,7 @@
               Find anything
             </template>
             <ep-button
+              size="large"
               aria-label="Command palette"
               @click="paletteOpen = true"
             >
@@ -177,6 +179,7 @@
           >
             <template #trigger="{ attrs, on }">
               <ep-button
+                size="large"
                 v-bind="attrs"
                 aria-label="Notifications"
                 data-open="notifications"
@@ -221,7 +224,7 @@
         </template>
         <template #dismiss="{ dismissBanner }">
           <ep-button
-            size="small"
+            size="large"
             @click="dismissBanner"
           >
             Dismiss
@@ -240,6 +243,7 @@
           >
             <template #trigger="{ attrs, on }">
               <ep-button
+                size="large"
                 v-bind="attrs"
                 data-open="filters"
                 v-on="on"
@@ -255,12 +259,14 @@
                 <div class="ledger__popover ledger__form">
                   <h3>Filters</h3>
                   <ep-input
+                    size="large"
                     v-model="minimum"
                     input-id="ledger-minimum"
                     label="Minimum amount"
                     placeholder="$0"
                   />
                   <ep-select
+                    size="large"
                     v-model="terms"
                     select-id="ledger-filter-terms"
                     label="Terms"
@@ -284,12 +290,16 @@
                   </div>
                   <div class="ledger__row">
                     <ep-button
+                      size="large"
                       class="ep-button-var--primary"
                       @click="close"
                     >
                       Apply
                     </ep-button>
-                    <ep-button @click="close">
+                    <ep-button
+                      size="large"
+                      @click="close"
+                    >
                       Reset
                     </ep-button>
                   </div>
@@ -298,6 +308,7 @@
             </template>
           </ep-dropdown>
           <ep-button
+            size="large"
             class="ep-button-var--primary"
             @click="dialogOpen = true"
           >
@@ -351,6 +362,7 @@
               <ep-dropdown align-right>
                 <template #trigger="{ attrs, on }">
                   <ep-button
+                    size="large"
                     v-bind="attrs"
                     class="ep-button-var--ghost"
                     :aria-label="`Actions for invoice ${row.number}`"
@@ -390,21 +402,26 @@
           />
           <div class="ledger__box ep-layer">
             <h3>Edit</h3>
-            <ep-date-picker :input-props="{ label: 'Due date', placeholder: 'Pick a date' }" />
+            <ep-date-picker :input-props="{ size: 'large', label: 'Due date', placeholder: 'Pick a date' }" />
             <ep-textarea
               id="ledger-note"
               v-model="note"
               label="Note"
+              label-position="outside"
               placeholder="Thanks for your business"
             />
             <div class="ledger__row">
               <ep-button
+                size="large"
                 class="ep-button-var--primary"
                 @click="toastOpen = true"
               >
                 Save
               </ep-button>
-              <ep-button class="ep-button-var--secondary">
+              <ep-button
+                size="large"
+                class="ep-button-var--secondary"
+              >
                 Preview
               </ep-button>
             </div>
@@ -418,7 +435,7 @@
         <p>Ledger</p>
       </template>
       <template #right>
-        <ep-button size="small">
+        <ep-button size="large">
           Give feedback
         </ep-button>
       </template>
@@ -434,7 +451,7 @@
       Atlas Coffee hasn’t been emailed yet.
       <template #actions>
         <ep-button
-          size="small"
+          size="large"
           @click="toastOpen = false"
         >
           Send now
@@ -448,12 +465,14 @@
       </template>
       <div class="ledger__form">
         <ep-input
+          size="large"
           v-model="customer"
           input-id="ledger-customer"
           label="Customer"
           placeholder="Atlas Coffee"
         />
         <ep-select
+          size="large"
           v-model="terms"
           select-id="ledger-terms"
           label="Terms"
@@ -462,6 +481,7 @@
         <div class="ledger__box ep-layer">
           <h3>First item</h3>
           <ep-input
+            size="large"
             v-model="amount"
             input-id="ledger-amount"
             label="Amount"
@@ -475,10 +495,14 @@
         </div>
       </div>
       <template #footer>
-        <ep-button @click="dialogOpen = false">
+        <ep-button
+          size="large"
+          @click="dialogOpen = false"
+        >
           Cancel
         </ep-button>
         <ep-button
+          size="large"
           class="ep-button-var--primary"
           @click="save"
         >

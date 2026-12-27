@@ -78,6 +78,7 @@ const RowActions = ({ number }: { number: string }) => (
   <EpDropdown>
     <EpDropdownTrigger>
       <EpButton
+        size="large"
         className="ep-button-var--ghost"
         aria-label={`Actions for invoice ${number}`}
         iconLeft={<MoreHorizontal />}
@@ -137,6 +138,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
     <div ref={root} className="ledger">
       <aside className="ledger__sidebar ep-layer">
         <EpManageMenu
+          size="large"
           value={workspace}
           onChange={setWorkspace}
           label="Workspace"
@@ -159,7 +161,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <h3>Get paid faster</h3>
           <p>Turn on reminders for late invoices.</p>
           <EpToggle label="Reminders" isActive={recurring} onToggle={toggleRecurring} />
-          <EpButton>Learn more</EpButton>
+          <EpButton size="large">Learn more</EpButton>
         </div>
       </aside>
 
@@ -169,7 +171,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <EpSearchTypeahead
             resultsKey="customer"
             returnedSearchResults={results}
-            inputProps={{ placeholder: 'Search customers', 'aria-label': 'Search customers' }}
+            inputProps={{ size: 'large', placeholder: 'Search customers', 'aria-label': 'Search customers' }}
             onSearch={query => setResults(searchCustomers(query))}
             onClear={() => setResults([])}
           />
@@ -178,6 +180,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <div className="ledger__row">
             <EpTooltip position="bottom center" tooltip="Find anything">
               <EpButton
+                size="large"
                 aria-label="Command palette"
                 iconLeft={<Search01 />}
                 onClick={() => setPaletteOpen(true)}
@@ -186,6 +189,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             <EpDropdown autoFocus={false}>
               <EpDropdownTrigger>
                 <EpButton
+                  size="large"
                   aria-label="Notifications"
                   data-open="notifications"
                   iconLeft={<Notification01 />}
@@ -216,7 +220,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <EpBanner
             message="Two invoices are overdue"
             subtext="Send a reminder from the table below."
-            dismiss={<EpButton size="small" onClick={() => setShowBanner(false)}>Dismiss</EpButton>}
+            dismiss={<EpButton size="large" onClick={() => setShowBanner(false)}>Dismiss</EpButton>}
           />
         )}
 
@@ -227,7 +231,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <div className="ledger__row">
             <EpDropdown autoFocus={false}>
               <EpDropdownTrigger>
-                <EpButton data-open="filters" iconLeft={<FilterHorizontal />}>Filters</EpButton>
+                <EpButton size="large" data-open="filters" iconLeft={<FilterHorizontal />}>Filters</EpButton>
               </EpDropdownTrigger>
               <EpDropdownContent alignRight>
                 {({ close }) => (
@@ -235,6 +239,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
                     <div className="ledger__popover ledger__form">
                       <h3>Filters</h3>
                       <EpInput
+                        size="large"
                         inputId="ledger-minimum"
                         label="Minimum amount"
                         placeholder="$0"
@@ -242,6 +247,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
                         onChange={setMinimum}
                       />
                       <EpSelect
+                        size="large"
                         selectId="ledger-filter-terms"
                         label="Terms"
                         options={TERMS}
@@ -267,8 +273,8 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
                         />
                       </div>
                       <div className="ledger__row">
-                        <EpButton className="ep-button-var--primary" onClick={close}>Apply</EpButton>
-                        <EpButton onClick={close}>Reset</EpButton>
+                        <EpButton size="large" className="ep-button-var--primary" onClick={close}>Apply</EpButton>
+                        <EpButton size="large" onClick={close}>Reset</EpButton>
                       </div>
                     </div>
                   </EpMenu>
@@ -276,6 +282,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
               </EpDropdownContent>
             </EpDropdown>
             <EpButton
+              size="large"
               className="ep-button-var--primary"
               iconLeft={<Add01 />}
               onClick={() => setDialogOpen(true)}
@@ -322,17 +329,18 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             <EpKeyValueTable data={DETAILS} commonKeyWidth />
             <div className="ledger__box ep-layer">
               <h3>Edit</h3>
-              <EpDatePicker inputProps={{ label: 'Due date', placeholder: 'Pick a date' }} />
+              <EpDatePicker inputProps={{ size: 'large', label: 'Due date', placeholder: 'Pick a date' }} />
               <EpTextarea
                 id="ledger-note"
                 label="Note"
+                labelPosition="outside"
                 placeholder="Thanks for your business"
                 value={note}
                 onChange={setNote}
               />
               <div className="ledger__row">
-                <EpButton className="ep-button-var--primary" onClick={() => setToastOpen(true)}>Save</EpButton>
-                <EpButton className="ep-button-var--secondary">Preview</EpButton>
+                <EpButton size="large" className="ep-button-var--primary" onClick={() => setToastOpen(true)}>Save</EpButton>
+                <EpButton size="large" className="ep-button-var--secondary">Preview</EpButton>
               </div>
             </div>
           </section>
@@ -342,7 +350,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
       <EpFooter
         className="ledger__footer"
         left={<p>Ledger</p>}
-        right={<EpButton size="small">Give feedback</EpButton>}
+        right={<EpButton size="large">Give feedback</EpButton>}
       />
 
       <EpToast
@@ -350,7 +358,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
         onClose={() => setToastOpen(false)}
         duration={0}
         header="Invoice saved"
-        actions={<EpButton size="small" onClick={() => setToastOpen(false)}>Send now</EpButton>}
+        actions={<EpButton size="large" onClick={() => setToastOpen(false)}>Send now</EpButton>}
       >
         Atlas Coffee hasn’t been emailed yet.
       </EpToast>
@@ -361,8 +369,9 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
         header={<h2>New invoice</h2>}
         footer={(
           <>
-            <EpButton onClick={() => setDialogOpen(false)}>Cancel</EpButton>
+            <EpButton size="large" onClick={() => setDialogOpen(false)}>Cancel</EpButton>
             <EpButton
+              size="large"
               className="ep-button-var--primary"
               onClick={() => {
                 setDialogOpen(false)
@@ -376,6 +385,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
       >
         <div className="ledger__form">
           <EpInput
+            size="large"
             inputId="ledger-customer"
             label="Customer"
             placeholder="Atlas Coffee"
@@ -383,6 +393,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             onChange={setCustomer}
           />
           <EpSelect
+            size="large"
             selectId="ledger-terms"
             label="Terms"
             options={TERMS}
@@ -392,6 +403,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           <div className="ledger__box ep-layer">
             <h3>First item</h3>
             <EpInput
+              size="large"
               inputId="ledger-amount"
               label="Amount"
               placeholder="$0"

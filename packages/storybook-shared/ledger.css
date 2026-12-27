@@ -2,7 +2,7 @@
   display: grid;
   min-height: 100%;
   background: var(--interface-bg);
-  grid-template-columns: 22rem minmax(0, 1fr);
+  grid-template-columns: 25rem minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
 }
 
@@ -132,6 +132,13 @@
  * one each version sets. */
 .light-theme .ledger .ep-table {
   --ep-table-row-hover-bg-color: inherit;
+}
+
+/* A set height goes on the wrapper as well as the field, which leaves no room
+ * for a label above. */
+.ledger__box .ep-textarea {
+  --ep-textarea-height: auto;
+  --ep-textarea-min-height: 8rem;
 }
 
 .ledger__form {
