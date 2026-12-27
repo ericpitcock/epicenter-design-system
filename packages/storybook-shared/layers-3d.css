@@ -210,10 +210,6 @@
   grid-template-columns: 2.4rem minmax(0, 1fr) auto;
 }
 
-.layers-3d__legend ul li[hidden] {
-  display: none;
-}
-
 .layers-3d__legend ul li > div {
   display: grid;
   gap: 0.2rem;

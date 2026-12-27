@@ -25,7 +25,6 @@ const tokensDir = join(packageDir, 'tokens')
 const distDir = join(packageDir, 'dist')
 const distCSS = join(distDir, 'epicenter-design-system.css')
 const distThemeCSS = join(distDir, 'theme.css')
-const distLayersCSS = join(distDir, 'layers.css')
 const distChartSets = join(distDir, 'chart-sets.json')
 const distRamps = join(distDir, 'ramps.json')
 const chartSetsSCSS = join(packageDir, 'scss/color/_chart-sets.scss')
@@ -497,33 +496,6 @@ async function compileSass(preamble) {
 }
 
 // ---------------------------------------------------------------------------
-// Layering theme (scss/layers.scss → dist/layers.css)
-// ---------------------------------------------------------------------------
-
-/**
- * An optional stylesheet, loaded after the main one. Its layer is not in LAYERS,
- * so the browser puts it last and it outranks every other epicenter layer while
- * still losing to a consumer's unlayered CSS.
- */
-function buildLayeringTheme() {
-  const { css } = sass.compile(join(packageDir, 'scss/layers.scss'), { style: 'compressed' })
-  // Registrations are not cascaded, so they stay outside the layer.
-  const registrations = []
-  const body = css
-    .replace(/^\uFEFF|^@charset\s+"[^"]*";\s*/i, '')
-    .replace(/@property[^{]+\{[^}]*\}/g, rule => {
-      registrations.push(rule)
-      return ''
-    })
-    .trim()
-  const out = `${registrations.join('')}\n@layer epicenter.layering{${body}}\n`
-  assertNoWrappedColors(out)
-  fs.writeFileSync(distLayersCSS, out)
-  if (fs.existsSync(staticDir)) fs.writeFileSync(join(staticDir, 'layers.css'), out)
-  console.log(`✅ Layering theme built: ${distLayersCSS}`)
-}
-
-// ---------------------------------------------------------------------------
 // Copy SCSS mixins
 // ---------------------------------------------------------------------------
 
@@ -569,7 +541,6 @@ async function build() {
     buildRamps()
     buildChartSets()
     await compileSass(preamble)
-    buildLayeringTheme()
     await validateProperties()
     await copyMixins()
     console.log('🎉 Styles build complete!')

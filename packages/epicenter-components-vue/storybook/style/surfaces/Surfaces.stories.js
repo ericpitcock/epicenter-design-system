@@ -1,19 +1,13 @@
-import { LAYERING_DESCRIPTION } from '../../../../storybook-shared/layering.js'
 import { LAYERS_3D_ARGS, LAYERS_3D_DESCRIPTION } from '../../../../storybook-shared/layers-3d.js'
-import { LEDGER_DESCRIPTION, OPEN_OPTIONS, SURFACE_OPTIONS } from '../../../../storybook-shared/ledger.js'
-import LayeringStory from './LayeringStory.vue'
+import { LEDGER_DESCRIPTION, OPEN_OPTIONS } from '../../../../storybook-shared/ledger.js'
+import { SURFACE_OPTIONS } from '../../../../storybook-shared/surfaces.js'
 import Layers3d from './Layers3d.vue'
 import LedgerApp from './LedgerApp.vue'
 import '../../../../storybook-shared/layers-3d.css'
 import '../../../../storybook-shared/ledger.css'
 
 export default {
-  title: 'Style/Layering',
-  component: LayeringStory,
-  parameters: {
-    layering: true,
-    docs: { description: { component: LAYERING_DESCRIPTION } },
-  },
+  title: 'Style/Surfaces',
 }
 
 // Every kind of layer in a made-up app, with a panel open on load.
@@ -28,7 +22,6 @@ ExampleApp.argTypes = {
   surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
 }
 ExampleApp.parameters = {
-  layering: 'story',
   docs: { description: { story: LEDGER_DESCRIPTION } },
 }
 
@@ -47,17 +40,5 @@ LayersIn3D.argTypes = {
   surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
 }
 LayersIn3D.parameters = {
-  layering: 'story',
   docs: { description: { story: LAYERS_3D_DESCRIPTION } },
-}
-
-// The same controls on each layer, with the lightness the browser painted.
-export const Layering = args => ({
-  components: { LayeringStory },
-  setup: () => ({ args }),
-  template: '<layering-story v-bind="args" />',
-})
-Layering.args = { customColor: '#c7d2fe' }
-Layering.argTypes = {
-  customColor: { name: 'Any color', control: { type: 'color' } },
 }

@@ -33,10 +33,8 @@
   import Notification01 from '@ericpitcock/epicenter-icons-vue/Notification01'
   import Search01 from '@ericpitcock/epicenter-icons-vue/Search01'
   import Settings01 from '@ericpitcock/epicenter-icons-vue/Settings01'
-  import { markRaw, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+  import { markRaw, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 
-  import layersCss from '../../../../../static/layers.css?inline'
-  import { setLayeringCss } from '../../../../storybook-shared/layering.js'
   import {
     COLUMNS,
     DETAILS,
@@ -52,6 +50,7 @@
     commandGroups,
     searchCustomers,
   } from '../../../../storybook-shared/ledger.js'
+  import { setSurfacesCss } from '../../../../storybook-shared/surfaces.js'
   import threeValuesCss from '../../../../storybook-shared/three-values.css?inline'
 
   const {
@@ -59,11 +58,12 @@
     surfaces = 'Three values',
   } = defineProps<{ open?: string, surfaces?: string }>()
 
-  const stylesheets: Record<string, string> = {
-    'Three values': threeValuesCss,
-    'Automatic layering': layersCss,
-  }
-  watch(() => surfaces, () => setLayeringCss(stylesheets[surfaces]), { immediate: true })
+  watch(
+    () => surfaces,
+    () => setSurfacesCss(surfaces === 'Three values' ? threeValuesCss : null),
+    { immediate: true },
+  )
+  onUnmounted(() => setSurfacesCss())
 
   const root = useTemplateRef<HTMLDivElement>('root')
 
@@ -112,7 +112,7 @@
     ref="root"
     class="ledger"
   >
-    <aside class="ledger__sidebar ep-layer">
+    <aside class="ledger__sidebar">
       <ep-manage-menu
         size="large"
         v-model="workspace"
@@ -259,7 +259,7 @@
                     label="Terms"
                     :options="TERMS"
                   />
-                  <div class="ledger__box ep-layer">
+                  <div class="ledger__box">
                     <ep-checkbox
                       id="ledger-overdue"
                       v-model="overdue"
@@ -323,7 +323,7 @@
       </div>
 
       <div class="ledger__columns">
-        <section class="ledger__panel ep-layer">
+        <section class="ledger__panel">
           <h2>All invoices</h2>
           <ep-table
             :columns="COLUMNS"
@@ -381,13 +381,13 @@
           </ep-table>
         </section>
 
-        <section class="ledger__panel ledger__panel--side ep-layer">
+        <section class="ledger__panel ledger__panel--side">
           <h2>Invoice 1042</h2>
           <ep-key-value-table
             :data="DETAILS"
             common-key-width
           />
-          <div class="ledger__box ep-layer">
+          <div class="ledger__box">
             <h3>Edit</h3>
             <ep-date-picker :input-props="{ size: 'large', label: 'Due date', placeholder: 'Pick a date' }" />
             <ep-textarea
@@ -465,7 +465,7 @@
           label="Terms"
           :options="TERMS"
         />
-        <div class="ledger__box ep-layer">
+        <div class="ledger__box">
           <h3>First item</h3>
           <ep-input
             size="large"

@@ -1,7 +1,7 @@
 /* An experiment, shown only in the Surfaces stories: the page, one surface color
  * for everything on it, and one control color. Floating panels are the surface
  * color too, and only their border and shadow set them apart. */
-@layer epicenter.layering {
+@layer epicenter.surfaces {
   :root {
     --interface-bg: light-dark(oklch(from var(--neutral-color) 0.945 c h), oklch(from var(--neutral-color) 0.2591 c h));
     --interface-surface: light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.29 c h));

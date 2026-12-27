@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
-  import layersCss from '../../../../../static/layers.css?inline'
-  import { setLayeringCss } from '../../../../storybook-shared/layering.js'
   import { LAYERS_3D_ARGS, mountLayers3d } from '../../../../storybook-shared/layers-3d.js'
+  import { setSurfacesCss } from '../../../../storybook-shared/surfaces.js'
   import threeValuesCss from '../../../../storybook-shared/three-values.css?inline'
 
   const {
@@ -13,11 +12,12 @@
     turn = LAYERS_3D_ARGS.turn,
   } = defineProps<{ spread?: number, surfaces?: string, tilt?: number, turn?: number }>()
 
-  const stylesheets: Record<string, string> = {
-    'Three values': threeValuesCss,
-    'Automatic layering': layersCss,
-  }
-  watch(() => surfaces, () => setLayeringCss(stylesheets[surfaces]), { immediate: true })
+  watch(
+    () => surfaces,
+    () => setSurfacesCss(surfaces === 'Three values' ? threeValuesCss : null),
+    { immediate: true },
+  )
+  onUnmounted(() => setSurfacesCss())
 
   const root = useTemplateRef<HTMLDivElement>('root')
   let view: ReturnType<typeof mountLayers3d> | undefined

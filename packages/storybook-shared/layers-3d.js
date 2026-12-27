@@ -3,11 +3,10 @@
  * is one copy of it: every plane and swatch is painted by the stylesheet, and
  * the numbers beside them are read back from what the browser painted.
  */
-import { watchColors } from './layering.js'
+import { watchColors } from './surfaces.js'
 
 // Each row is read from a drawn element: `reads` is a selector in the stack and
-// `part` is what to read from it. A row marked `ifDifferent` only shows when it
-// doesn't match the row of the same part above it.
+// `part` is what to read from it.
 const LAYERS = [
   {
     id: 'control',
@@ -16,9 +15,7 @@ const LAYERS = [
     note: 'Checkboxes and radio buttons use the stronger border.',
     rows: [
       { label: 'Fill', part: 'fill', token: '--interface-foreground', reads: '[data-plane="floating"] > .ep-input' },
-      { label: 'Fill on a surface', part: 'fill', token: '--interface-foreground', reads: '[data-plane="surface"] > .ep-input', ifDifferent: true },
       { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="floating"] > .ep-input' },
-      { label: 'Border on a surface', part: 'border', token: '--border-color', reads: '[data-plane="surface"] > .ep-input', ifDifferent: true },
     ],
   },
   {
@@ -27,8 +24,8 @@ const LAYERS = [
     use: 'Popovers, menus, dialogs, toasts',
     note: 'The only layer with a shadow. Date pickers and search results use the stronger border, and tooltips have none.',
     rows: [
-      { label: 'Fill', part: 'fill', token: '--interface-surface, inside a panel', reads: '[data-plane="floating"]' },
-      { label: 'Border', part: 'border', token: '--border-color, inside a panel', reads: '[data-plane="floating"]' },
+      { label: 'Fill', part: 'fill', token: '--interface-surface', reads: '[data-plane="floating"]' },
+      { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="floating"]' },
       { label: 'Shadow', part: 'shadow', token: '--shadow--floating' },
       { label: 'Shadow with a backdrop', part: 'shadow', token: '--shadow--modal' },
     ],
@@ -56,27 +53,26 @@ const LAYERS = [
 
 const RAMP = [100, 200, 300, 400, 500, null, 600, 700, 800, 900, 1000]
 
-// `inside` is the classes a color is resolved in, outermost first. Some tokens
-// change with their container, and component properties only exist in theirs.
+// `inside` is the classes a color is resolved in, outermost first. A component's
+// properties only exist inside it.
 const GROUPS = [
   {
     title: 'Borders',
     swatches: [
-      { name: 'Default', token: '--border-color', inside: ['ep-layer'] },
-      { name: 'Stronger', token: '--border-color--lighter', inside: ['ep-layer'] },
-      { name: 'Disabled', token: '--border-color--disabled', inside: ['ep-layer'] },
-      { name: 'On a floating panel', token: '--border-color', inside: ['ep-menu'] },
+      { name: 'Default', token: '--border-color' },
+      { name: 'Stronger', token: '--border-color--lighter' },
+      { name: 'Disabled', token: '--border-color--disabled' },
     ],
   },
   {
     title: 'Fills',
     swatches: [
-      { name: 'Table stripe', token: '--ep-table-row-stripe-bg-color', inside: ['ep-layer', 'ep-table-container'] },
-      { name: 'Hovered row', token: '--ep-table-row-hover-bg-color', inside: ['ep-layer', 'ep-table-container'] },
-      { name: 'Selected row', token: '--ep-table-row-selected-bg-color', inside: ['ep-layer', 'ep-table-container'] },
+      { name: 'Table stripe', token: '--ep-table-row-stripe-bg-color', inside: ['ep-table-container'] },
+      { name: 'Hovered row', token: '--ep-table-row-hover-bg-color', inside: ['ep-table-container'] },
+      { name: 'Selected row', token: '--ep-table-row-selected-bg-color', inside: ['ep-table-container'] },
       { name: 'Palette row', token: '--ep-command-item-selected-bg-color', inside: ['ep-command-dialog', 'ep-command'] },
       { name: 'Palette row border', token: '--ep-command-item-selected-border-color', inside: ['ep-command-dialog', 'ep-command'] },
-      { name: 'Badge', token: '--ep-badge-bg-color', inside: ['ep-layer', 'ep-badge'] },
+      { name: 'Badge', token: '--ep-badge-bg-color', inside: ['ep-badge'] },
       { name: 'Dialog backdrop', token: '--overlay-color' },
     ],
   },
@@ -187,7 +183,7 @@ const buildScene = () => {
     input('Control'),
     button('', 'Control'),
   ])
-  const surface = plane('surface', 'ep-layer', [
+  const surface = plane('surface', '', [
     el('span', 'layers-3d__name', 'Surface'),
     input('Control'),
     el('div', 'layers-3d__rows ep-table-container', Array.from({ length: 5 }, () => el('span'))),
@@ -212,14 +208,13 @@ const buildLegend = stage => {
       el('ul', '', layerRows.map(row => {
         const chip = el('span', `layers-3d__chip layers-3d__chip--${row.part}`)
         const value = el('span', 'layers-3d__value')
-        const node = el('li', '', [
+        if (row.part === 'shadow') chip.style.boxShadow = `var(${row.token})`
+        else rows.push({ ...row, chip, value })
+        return el('li', '', [
           chip,
           el('div', '', [el('span', '', row.label), el('code', '', row.token)]),
           value,
         ])
-        if (row.part === 'shadow') chip.style.boxShadow = `var(${row.token})`
-        else rows.push({ ...row, chip, node, value })
-        return node
       })),
       el('p', '', note),
     ])
@@ -228,16 +223,13 @@ const buildLegend = stage => {
   }))
 
   const write = () => {
-    const last = {}
-    for (const { chip, ifDifferent, node, part, reads, value } of rows) {
+    for (const { chip, part, reads, value } of rows) {
       const styles = getComputedStyle(stage.querySelector(reads))
       const color = part === 'border' ? styles.borderTopColor : styles.backgroundColor
       const { hex, lightness } = describe(color)
       value.textContent = `${lightness}  ${hex}`
       if (part === 'border') chip.style.borderColor = color
       else chip.style.background = color
-      node.hidden = Boolean(ifDifferent) && last[part] === hex
-      last[part] = hex
     }
   }
   return { list, write }
@@ -349,7 +341,7 @@ export const mountLayers3d = root => {
       value.textContent = `${lightness}  ${hex}`
     }
   }
-  const stop = watchColors(null, write)
+  const stop = watchColors(write)
 
   return {
     update: ({ spread, tilt, turn }) => {

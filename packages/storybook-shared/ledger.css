@@ -15,7 +15,6 @@
   grid-row: 1 / -1;
 }
 
-/* What an app would write. With the layering theme, ep-layer paints the same. */
 .ledger__sidebar,
 .ledger__panel {
   background: var(--interface-surface);
@@ -34,11 +33,11 @@
 }
 
 .ledger__nav a:hover {
-  background: var(--layer-muted-bg, var(--interface-surface--accent));
+  background: var(--interface-surface--accent);
 }
 
 .ledger__nav a[aria-current] {
-  background: var(--layer-muted-bg, var(--interface-surface--accent));
+  background: var(--interface-surface--accent);
   color: var(--text-color--loud);
 }
 

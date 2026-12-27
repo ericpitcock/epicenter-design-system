@@ -11,7 +11,7 @@ const centeredBg = () => {
 const centeredSurface = () => {
   return {
     template: `
-      <div class="decorator decorator--centered decorator--surface ep-layer">
+      <div class="decorator decorator--centered decorator--surface">
         <story />
       </div>
     `
@@ -41,7 +41,7 @@ const paddedBg = () => {
 const paddedSurface = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--surface ep-layer">
+      <div class="decorator decorator--padded decorator--surface">
         <story />
       </div>
     `
@@ -51,7 +51,7 @@ const paddedSurface = () => {
 const surfaceOverflow = () => {
   return {
     template: `
-      <div class="decorator decorator--surface ep-layer decorator--overflow">
+      <div class="decorator decorator--surface decorator--overflow">
         <story />
       </div>
     `
@@ -61,7 +61,7 @@ const surfaceOverflow = () => {
 const surface = () => {
   return {
     template: `
-      <div class="decorator--padded decorator--surface ep-layer" style="min-height: 100%;">
+      <div class="decorator--padded decorator--surface" style="min-height: 100%;">
         <story />
       </div>
     `
@@ -71,7 +71,7 @@ const surface = () => {
 const paddedSurfaceOverflow = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--surface ep-layer decorator--overflow">
+      <div class="decorator decorator--padded decorator--surface decorator--overflow">
         <story />
       </div>
     `

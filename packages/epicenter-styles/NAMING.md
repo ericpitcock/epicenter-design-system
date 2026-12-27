@@ -96,17 +96,6 @@ takes; the build detects the shape.
 Pick by layer, not by color: `bg` → `surface` → `foreground` → `overlay`, furthest
 back to closest to the viewer.
 
-### The layering theme
-
-`--layer-<part>` — `--layer-bg`, `--layer-page-bg`, `--layer-floating-bg`, `--layer-muted-bg`
-
-Declared only in the optional `dist/layers.css`, which is built from `scss/layers.scss`.
-That file declares the tokens above again for each container, and points existing `--ep-*`
-properties at them. The validator treats it as a set of overrides: every `--ep-*` name in
-it has to exist in its component. `--layer-a`, `--layer-b`, and `--layer-parity` are how it
-works, not something to set. A new component that paints a background goes in its
-`$raised` or `$floating` list. `npm run check:layers` checks the result in Chrome.
-
 ## Layer 3 — Global scales
 
 `--<scale>--<step>` — every step is suffixed, including the default.

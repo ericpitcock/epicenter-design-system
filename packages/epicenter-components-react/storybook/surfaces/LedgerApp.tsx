@@ -35,8 +35,6 @@ import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx'
 import { Settings01 } from '@ericpitcock/epicenter-icons-react/Settings01.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import layersCss from '../../../epicenter-styles/dist/layers.css?inline'
-import { setLayeringCss } from '../../../storybook-shared/layering.js'
 import {
   COLUMNS,
   DETAILS,
@@ -52,6 +50,7 @@ import {
   commandGroups,
   searchCustomers,
 } from '../../../storybook-shared/ledger.js'
+import { setSurfacesCss } from '../../../storybook-shared/surfaces.js'
 import threeValuesCss from '../../../storybook-shared/three-values.css?inline'
 
 const groups = commandGroups({
@@ -59,11 +58,6 @@ const groups = commandGroups({
   search: <Search01 />,
   settings: <Settings01 />,
 })
-
-const STYLESHEETS: Record<string, string> = {
-  'Three values': threeValuesCss,
-  'Automatic layering': layersCss,
-}
 
 const POPOVERS: Record<string, string> = {
   'Filters popover': 'filters',
@@ -95,7 +89,10 @@ const RowActions = ({ number }: { number: string }) => (
 )
 
 export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }) => {
-  useLayoutEffect(() => setLayeringCss(STYLESHEETS[surfaces]), [surfaces])
+  useLayoutEffect(() => {
+    setSurfacesCss(surfaces === 'Three values' ? threeValuesCss : null)
+    return () => setSurfacesCss()
+  }, [surfaces])
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -132,7 +129,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
 
   return (
     <div ref={root} className="ledger">
-      <aside className="ledger__sidebar ep-layer">
+      <aside className="ledger__sidebar">
         <EpManageMenu
           size="large"
           value={workspace}
@@ -244,7 +241,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
                         value={terms}
                         onChange={setTerms}
                       />
-                      <div className="ledger__box ep-layer">
+                      <div className="ledger__box">
                         <EpCheckbox
                           id="ledger-overdue"
                           name="status"
@@ -298,7 +295,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
         </div>
 
         <div className="ledger__columns">
-          <section className="ledger__panel ep-layer">
+          <section className="ledger__panel">
             <h2>All invoices</h2>
             <EpTable
               columns={COLUMNS}
@@ -314,10 +311,10 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             />
           </section>
 
-          <section className="ledger__panel ledger__panel--side ep-layer">
+          <section className="ledger__panel ledger__panel--side">
             <h2>Invoice 1042</h2>
             <EpKeyValueTable data={DETAILS} commonKeyWidth />
-            <div className="ledger__box ep-layer">
+            <div className="ledger__box">
               <h3>Edit</h3>
               <EpDatePicker inputProps={{ size: 'large', label: 'Due date', placeholder: 'Pick a date' }} />
               <EpTextarea
@@ -390,7 +387,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             value={terms}
             onChange={setTerms}
           />
-          <div className="ledger__box ep-layer">
+          <div className="ledger__box">
             <h3>First item</h3>
             <EpInput
               size="large"

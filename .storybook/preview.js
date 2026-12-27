@@ -4,7 +4,6 @@ import { watch } from 'vue'
 import { createPinia } from 'pinia'
 import { useStorybookStore } from '@sb/store'
 import { registerChartModules, useTheme } from '@ericpitcock/epicenter-components-vue'
-import { LAYERING_TOOLBAR, applyLayering } from '../packages/storybook-shared/layering.js'
 import { PRESETS, applySeeds } from '../packages/storybook-shared/theme-presets.js'
 import { chartModules } from '../packages/epicenter-components-vue/storybook/charts.js'
 
@@ -90,9 +89,6 @@ import '../static/epicenter-design-system.css'
 import '../packages/epicenter-components-vue/storybook/theme.css'
 import '../packages/epicenter-components-vue/storybook/storybook.scss'
 import '../packages/storybook-shared/chart-stories.css'
-import '../packages/storybook-shared/layering.css'
-// Imported as text: the Layering toolbar item puts it in and out of the page.
-import layersCss from '../static/layers.css?inline'
 
 // What an app does once, at startup, to use charts beyond the basics.
 registerChartModules(chartModules)
@@ -130,12 +126,6 @@ const preview = {
         { immediate: true }
       )
 
-      watch(
-        () => context.globals.layering,
-        () => applyLayering(layersCss, context),
-        { immediate: true }
-      )
-
       return {
         template: '<story/>',
         setup() {
@@ -167,7 +157,6 @@ const preview = {
         dynamicTitle: true,
       },
     },
-    layering: LAYERING_TOOLBAR,
   },
   parameters: {
     a11y: {

@@ -54,7 +54,6 @@ packages/
 3. Generated SCSS partials in `scss/color/` (generated, do not edit) →
 4. Each layer group compiled and wrapped in cascade layers into `dist/epicenter-design-system.css` →
 5. Also written to `static/` for the landing site
-6. `scss/layers.scss` → `dist/layers.css`, the optional layering theme (its own file, not part of the main stylesheet). A new component that paints a background belongs in its `$raised` or `$floating` list; `npm run check:layers` verifies it in headless Chrome
 
 Themes use the CSS `light-dark()` function, toggled via `html.light-theme` / `html.dark-theme`. Brand theming is seed-based: consumers set `--primary-color`, `--neutral-color`, `--status-*-color` etc. in plain CSS and every ramp derives at runtime with `oklch(from …)` (see `scss/theme/_primary.scss`). There is no theming mixin. After editing any YAML file, run the styles build.
 

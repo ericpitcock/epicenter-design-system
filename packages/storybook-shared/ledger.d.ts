@@ -21,5 +21,4 @@ export const NOTIFICATIONS: { id: string, message: string }[]
 export const searchCustomers: (query: string) => { customer: string, id: string }[]
 export const commandGroups: (icons: Record<string, unknown>) => any[] // eslint-disable-line @typescript-eslint/no-explicit-any
 export const OPEN_OPTIONS: string[]
-export const SURFACE_OPTIONS: string[]
 export const LEDGER_DESCRIPTION: string
