@@ -79,7 +79,7 @@ const preview = {
     brand: {
       name: 'Brand',
       description: 'Theme seeds applied to every story',
-      defaultValue: 'Indigo (default)',
+      defaultValue: 'Neutral',
       toolbar: {
         icon: 'paintbrush',
         items: Object.keys(PRESETS),

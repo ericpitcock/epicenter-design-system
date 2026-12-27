@@ -40,12 +40,12 @@ export const DERIVED = [
 ]
 
 /**
- * Toolbar presets. `Indigo` is the shipped default; `Magenta` is the
+ * Toolbar presets. `Neutral` is the shipped default; `Magenta` is the
  * payday-worksheet brand, so a regression that only shows off the default hue
  * has a real consumer to show up in.
  */
 export const PRESETS = {
-  'Indigo (default)': {},
+  Neutral: {},
   Magenta: {
     '--primary-color': 'oklch(0.6 0.2 320)',
     '--neutral-color': 'oklch(0.5 0.012 320)',
