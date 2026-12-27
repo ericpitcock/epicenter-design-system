@@ -68,6 +68,14 @@ export const labelLayers = root => {
     }
   }
 
+  return watchColors(root, write)
+}
+
+/**
+ * Runs `write` now and whenever the page's colors change. Pass a root to also
+ * follow classes and styles inside it. Returns a cleanup function.
+ */
+export const watchColors = (root, write) => {
   // Theme, brand, and layering all change <html> or <head>. Colors may be mid
   // transition right after, so it is read again once they have settled.
   let timers = []
@@ -79,7 +87,7 @@ export const labelLayers = root => {
   const observer = new MutationObserver(update)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
   observer.observe(document.head, { childList: true })
-  observer.observe(root, { attributes: true, attributeFilter: ['class', 'style'], subtree: true })
+  if (root) observer.observe(root, { attributes: true, attributeFilter: ['class', 'style'], subtree: true })
   update()
 
   return () => {

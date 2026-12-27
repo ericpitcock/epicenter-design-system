@@ -6,3 +6,4 @@ export const applyLayering: (
 ) => void
 export const setLayeringCss: (css: string | null | undefined) => void
 export const labelLayers: (root: HTMLElement) => () => void
+export const watchColors: (root: HTMLElement | null, write: () => void) => () => void

@@ -1,0 +1,278 @@
+.layers-3d {
+  display: grid;
+  min-height: 100%;
+  align-content: start;
+  padding: 3rem;
+  background: var(--interface-bg);
+  gap: 4rem;
+}
+
+.layers-3d h2 {
+  color: var(--text-color--loud);
+  margin-block-end: 1.6rem;
+}
+
+.layers-3d ol,
+.layers-3d ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.layers-3d strong {
+  color: var(--text-color--loud);
+}
+
+.layers-3d p,
+.layers-3d code,
+.layers-3d__value {
+  color: var(--text-color--subtle);
+  font-size: var(--font-size--small);
+}
+
+.layers-3d code {
+  font-family: var(--font-family--mono);
+  font-size: var(--font-size--xsmall);
+  overflow-wrap: anywhere;
+}
+
+.layers-3d__value {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* The stack ----------------------------------------------------------------- */
+
+.layers-3d__top {
+  display: grid;
+  align-items: start;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(30rem, 36rem);
+}
+
+.layers-3d__scene {
+  display: grid;
+  container-type: inline-size;
+  height: 62rem;
+  cursor: grab;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.layers-3d__scene[data-dragging] {
+  cursor: grabbing;
+}
+
+.layers-3d__stage {
+  --spread: 70px;
+  --tilt: 55deg;
+  --turn: -38deg;
+
+  --scale: 1.1;
+
+  /* Sinks the page as the stack grows, so the stack stays centered. */
+  transform: scale(var(--scale)) rotateX(var(--tilt)) rotateZ(var(--turn)) translateZ(calc(var(--spread) * -1.5));
+  transform-style: preserve-3d;
+  transition: transform var(--duration--default) ease;
+}
+
+/* The page is 66rem across at its widest turn. */
+@container (width < 740px) {
+  .layers-3d__stage {
+    --scale: 0.9;
+  }
+}
+
+@container (width < 600px) {
+  .layers-3d__stage {
+    --scale: 0.7;
+  }
+}
+
+.layers-3d__scene[data-dragging] .layers-3d__stage {
+  transition: none;
+}
+
+.layers-3d__plane,
+.layers-3d__control {
+  transform: translateZ(var(--spread));
+  transform-style: preserve-3d;
+  transition: transform var(--duration--default) ease;
+}
+
+.layers-3d__plane {
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius--large);
+}
+
+.layers-3d__plane[data-active],
+.layers-3d__control[data-active] {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.layers-3d__name {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 1.6rem;
+  color: var(--text-color--loud);
+  font-size: var(--font-size--body);
+}
+
+.layers-3d__plane--page {
+  width: 54rem;
+  height: 38rem;
+  background: var(--interface-bg);
+  transform: none;
+}
+
+.layers-3d__plane--surface {
+  position: absolute;
+  display: grid;
+  align-content: start;
+  padding: 2rem;
+  background: var(--interface-surface);
+  gap: 2rem;
+  inset: 3rem 3rem 5rem;
+}
+
+.layers-3d__plane--surface > .ep-input {
+  width: 20rem;
+}
+
+.layers-3d__rows {
+  --ep-table-container-overflow: visible;
+  display: grid;
+  overflow: visible;
+}
+
+.layers-3d__rows span {
+  height: 3rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.layers-3d__rows span:nth-child(even) {
+  background: var(--ep-table-row-stripe-bg-color);
+}
+
+.layers-3d__plane--floating {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  display: grid;
+  width: 21rem;
+  height: 20rem;
+  align-content: start;
+  padding: 2rem;
+  box-shadow: var(--shadow--floating);
+  gap: 1.6rem;
+  justify-items: start;
+}
+
+/* EpInput gets its height from its wrapper, which these don't have. */
+.layers-3d__plane .ep-input {
+  height: var(--control-height--default);
+}
+
+/* The scene is dragged, so nothing in it takes the pointer for itself. */
+.layers-3d__control {
+  cursor: inherit;
+}
+
+/* The list beside it -------------------------------------------------------- */
+
+.layers-3d__legend {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layers-3d__legend > li {
+  padding: 1.2rem;
+  border-radius: var(--border-radius--default);
+}
+
+.layers-3d__legend > li[data-active] {
+  background: color-mix(in oklab, var(--primary-color) 15%, transparent);
+}
+
+.layers-3d__legend ul {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 0.8rem;
+}
+
+.layers-3d__legend ul li {
+  display: grid;
+  align-items: center;
+  gap: 1.2rem;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+}
+
+.layers-3d__legend ul li[hidden] {
+  display: none;
+}
+
+.layers-3d__legend ul li > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.layers-3d__chip {
+  height: 2.4rem;
+  border: 1px solid var(--border-color--lighter);
+  border-radius: var(--border-radius--default);
+}
+
+.layers-3d__chip--border {
+  border-width: 3px;
+}
+
+.layers-3d__chip--shadow {
+  border-color: transparent;
+  background: var(--interface-surface);
+}
+
+/* The other colors ---------------------------------------------------------- */
+
+.layers-3d__swatches {
+  display: grid;
+  gap: 2rem 1.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.layers-3d__swatch {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.layers-3d__sample {
+  display: grid;
+  height: 6.4rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius--default);
+  font-size: var(--font-size--large);
+  margin-block-end: 0.4rem;
+  place-items: center;
+}
+
+.layers-3d__sample--text,
+.layers-3d__sample--shadow {
+  background: var(--interface-surface);
+}
+
+@media (width < 1000px) {
+  .layers-3d__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layers-3d__stage,
+  .layers-3d__plane,
+  .layers-3d__control {
+    transition: none;
+  }
+}
