@@ -30,6 +30,7 @@ const LAYERS = [
       { label: 'Fill', part: 'fill', token: '--interface-surface, inside a panel', reads: '[data-plane="floating"]' },
       { label: 'Border', part: 'border', token: '--border-color, inside a panel', reads: '[data-plane="floating"]' },
       { label: 'Shadow', part: 'shadow', token: '--shadow--floating' },
+      { label: 'Shadow with a backdrop', part: 'shadow', token: '--shadow--modal' },
     ],
   },
   {
@@ -117,6 +118,7 @@ const GROUPS = [
     kind: 'shadow',
     swatches: [
       { name: 'Floating', token: '--shadow--floating' },
+      { name: 'With a backdrop', token: '--shadow--modal' },
       { name: 'Sticky', token: '--shadow--sticky' },
       { name: 'Overlap', token: '--shadow--overlap' },
     ],

@@ -1,7 +1,6 @@
-/* An experiment, shown only in the Ledger story: the page, one surface color for
- * everything on it, and one control color. No layering, so it needs no ep-layer
- * class and no style queries. In dark mode, where shadows hardly show, floating
- * panels are a step lighter than other surfaces. */
+/* An experiment, shown only in the Surfaces stories: the page, one surface color
+ * for everything on it, and one control color. Floating panels are the surface
+ * color too, and only their border and shadow set them apart. */
 @layer epicenter.layering {
   :root {
     --interface-bg: light-dark(oklch(from var(--neutral-color) 0.945 c h), oklch(from var(--neutral-color) 0.2591 c h));
@@ -14,39 +13,21 @@
     --border-color: light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.37 c h));
     --border-color--lighter: light-dark(oklch(from var(--neutral-color) 0.8 c h), oklch(from var(--neutral-color) 0.44 c h));
     --border-color--disabled: light-dark(oklch(from var(--neutral-color) 0.91 c h), oklch(from var(--neutral-color) 0.34 c h));
-    --floating-bg: light-dark(var(--interface-surface), oklch(from var(--neutral-color) 0.321 c h));
+    /* For anything over live content. --shadow--dropdown and --shadow--tooltip
+     * already point to it. A dialog has a backdrop, so its shadow is tighter. */
+    --shadow--floating: 0 0.8rem 3rem light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5));
+    --shadow--modal: 0 0.5rem 1rem var(--box-shadow-color);
     --muted-fill: light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.12));
-  }
-
-  .ep-app-menu,
-  .ep-dialog,
-  .ep-dropdown__container,
-  .ep-command-dialog,
-  .ep-inline-edit__actions,
-  .ep-manage-menu__panel,
-  .ep-menu,
-  .ep-search-typeahead-dropdown,
-  .ep-toast,
-  .ep-tooltip,
-  .flatpickr-calendar {
-    --interface-surface: light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.321 c h));
-    --interface-surface--accent: light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.3 c h));
-    --interface-foreground: light-dark(oklch(from var(--neutral-color) 1 c h), oklch(from var(--neutral-color) 0.361 c h));
-    --border-color: light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.4 c h));
-    --border-color--lighter: light-dark(oklch(from var(--neutral-color) 0.8 c h), oklch(from var(--neutral-color) 0.47 c h));
-    --interface-foreground--accent: var(--interface-surface--accent);
-    --interface-overlay: var(--interface-foreground);
-    --interface-overlay--accent: var(--interface-foreground);
   }
 
   /* Panels that were painted with the overlay color, which is now for controls. */
   .ep-banner:not([class*='ep-tint--']) { --ep-banner-bg-color: var(--interface-surface); }
   .ep-notification:not([class*='ep-tint--']) { --ep-notification-bg-color: var(--interface-surface); }
-  .flatpickr-calendar { --ep-date-picker-bg-color: var(--floating-bg); }
-  .ep-inline-edit { --ep-inline-edit-actions-bg-color: var(--floating-bg); }
-  .ep-manage-menu { --ep-manage-menu-panel-bg-color: var(--floating-bg); }
-  .ep-search-typeahead { --ep-search-typeahead-bg-color: var(--floating-bg); }
-  .ep-tooltip-wrapper { --ep-tooltip-bg-color: var(--floating-bg); }
+  .flatpickr-calendar { --ep-date-picker-bg-color: var(--interface-surface); }
+  .ep-inline-edit { --ep-inline-edit-actions-bg-color: var(--interface-surface); }
+  .ep-manage-menu { --ep-manage-menu-panel-bg-color: var(--interface-surface); }
+  .ep-search-typeahead { --ep-search-typeahead-bg-color: var(--interface-surface); }
+  .ep-tooltip-wrapper { --ep-tooltip-bg-color: var(--interface-surface); }
 
   .ep-badge:not([class*='ep-tint--']) { --ep-badge-bg-color: var(--muted-fill); }
 
