@@ -7193,6 +7193,14 @@
           "property": "padding"
         },
         {
+          "name": "--ep-inline-edit-actions-shadow",
+          "default": "var(--shadow--dropdown)",
+          "group": "effect",
+          "part": "actions",
+          "state": null,
+          "property": "shadow"
+        },
+        {
           "name": "--ep-inline-edit-content-min-width",
           "default": "4rem",
           "group": "box",
@@ -8089,6 +8097,14 @@
           "property": "padding"
         },
         {
+          "name": "--ep-manage-menu-panel-shadow",
+          "default": "var(--shadow--dropdown)",
+          "group": "effect",
+          "part": "panel",
+          "state": null,
+          "property": "shadow"
+        },
+        {
           "name": "--ep-manage-menu-row-more-hover-bg-color",
           "default": "color-mix(in oklch, var(--primary-color--contrast) 20%, transparent)",
           "group": "surface",
@@ -8301,6 +8317,14 @@
           "part": "section",
           "state": null,
           "property": "padding"
+        },
+        {
+          "name": "--ep-menu-shadow",
+          "default": "none",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "shadow"
         },
         {
           "name": "--ep-menu-sub-menu-offset",
@@ -9245,6 +9269,14 @@
           "part": null,
           "state": null,
           "property": "padding"
+        },
+        {
+          "name": "--ep-search-typeahead-shadow",
+          "default": "var(--shadow--dropdown)",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "shadow"
         },
         {
           "name": "--ep-search-typeahead-z-index",
