@@ -22,10 +22,17 @@ export const LAYERING_TOOLBAR = {
 }
 
 export const applyLayering = (css, context) => {
+  // The story puts in its own stylesheet.
+  if (context.parameters.layering === 'story') return
   const on = context.parameters.layering === true || context.globals.layering === 'Layering on'
+  setLayeringCss(on ? css : null)
+}
+
+/** Swaps the stylesheet on the page for this one, or takes it out. */
+export const setLayeringCss = css => {
   const existing = document.getElementById(STYLE_ID)
 
-  if (!on) {
+  if (!css) {
     existing?.remove()
     return
   }

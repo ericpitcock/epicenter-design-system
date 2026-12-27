@@ -35,6 +35,8 @@
   import Settings01 from '@ericpitcock/epicenter-icons-vue/Settings01'
   import { markRaw, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+  import layersCss from '../../../../../static/layers.css?inline'
+  import { setLayeringCss } from '../../../../storybook-shared/layering.js'
   import {
     COLUMNS,
     DETAILS,
@@ -50,8 +52,18 @@
     commandGroups,
     searchCustomers,
   } from '../../../../storybook-shared/ledger.js'
+  import threeValuesCss from '../../../../storybook-shared/three-values.css?inline'
 
-  const { open = 'Filters popover' } = defineProps<{ open?: string }>()
+  const {
+    open = 'Filters popover',
+    surfaces = 'Three values',
+  } = defineProps<{ open?: string, surfaces?: string }>()
+
+  const stylesheets: Record<string, string> = {
+    'Three values': threeValuesCss,
+    'Automatic layering': layersCss,
+  }
+  watch(() => surfaces, () => setLayeringCss(stylesheets[surfaces]), { immediate: true })
 
   const root = useTemplateRef<HTMLDivElement>('root')
 

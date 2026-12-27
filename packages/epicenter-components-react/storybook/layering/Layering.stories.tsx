@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { LAYERING_DESCRIPTION } from '../../../storybook-shared/layering.js'
-import { LEDGER_DESCRIPTION, OPEN_OPTIONS } from '../../../storybook-shared/ledger.js'
+import { LEDGER_DESCRIPTION, OPEN_OPTIONS, SURFACE_OPTIONS } from '../../../storybook-shared/ledger.js'
 import { LayeringStory } from './LayeringStory'
 import { LedgerApp } from './LedgerApp'
 import '../../../storybook-shared/ledger.css'
@@ -19,11 +19,13 @@ export default meta
 
 // Every kind of layer in a made-up app, with a panel open on load.
 export const ExampleApp: StoryObj<typeof LedgerApp> = {
-  args: { open: 'Filters popover' },
+  args: { open: 'Filters popover', surfaces: 'Three values' },
   argTypes: {
     open: { name: 'Open', options: OPEN_OPTIONS, control: { type: 'select' } },
+    surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
   },
   parameters: {
+    layering: 'story',
     docs: { description: { story: LEDGER_DESCRIPTION } },
   },
   render: args => <LedgerApp {...args} />,

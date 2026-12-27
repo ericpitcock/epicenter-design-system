@@ -33,8 +33,10 @@ import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizonta
 import { Notification01 } from '@ericpitcock/epicenter-icons-react/Notification01.jsx'
 import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx'
 import { Settings01 } from '@ericpitcock/epicenter-icons-react/Settings01.jsx'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import layersCss from '../../../epicenter-styles/dist/layers.css?inline'
+import { setLayeringCss } from '../../../storybook-shared/layering.js'
 import {
   COLUMNS,
   DETAILS,
@@ -50,6 +52,7 @@ import {
   commandGroups,
   searchCustomers,
 } from '../../../storybook-shared/ledger.js'
+import threeValuesCss from '../../../storybook-shared/three-values.css?inline'
 
 const groups = commandGroups({
   add: <Add01 />,
@@ -60,6 +63,11 @@ const groups = commandGroups({
 const promoStyle = {
   '--layer-bg': 'light-dark(oklch(0.9 0.05 270), oklch(0.35 0.07 270))',
 } as CSSProperties
+
+const STYLESHEETS: Record<string, string> = {
+  'Three values': threeValuesCss,
+  'Automatic layering': layersCss,
+}
 
 const POPOVERS: Record<string, string> = {
   'Filters popover': 'filters',
@@ -89,7 +97,9 @@ const RowActions = ({ number }: { number: string }) => (
   </EpDropdown>
 )
 
-export const LedgerApp = ({ open }: { open: string }) => {
+export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }) => {
+  useLayoutEffect(() => setLayeringCss(STYLESHEETS[surfaces]), [surfaces])
+
   const root = useRef<HTMLDivElement>(null)
 
   const [workspace, setWorkspace] = useState<string | number>(1)

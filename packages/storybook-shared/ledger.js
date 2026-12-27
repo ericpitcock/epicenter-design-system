@@ -54,6 +54,7 @@ export const TERMS = ['Due on receipt', 'Net 15', 'Net 30'].map(label => ({ labe
 export const NOTIFICATIONS = [
   { id: 'paid', message: 'Dune Supply paid invoice 1039' },
   { id: 'late', message: 'Invoice 1040 is overdue' },
+  { id: 'viewed', message: 'Birch & Co viewed invoice 1041' },
 ]
 
 export const searchCustomers = query =>
@@ -84,8 +85,12 @@ export const commandGroups = icons => [
 /** What the Open control shows on load. The popover and dialogs can't overlap. */
 export const OPEN_OPTIONS = ['Filters popover', 'Notifications popover', 'New invoice dialog', 'Command palette', 'Nothing']
 
+/** Which colors the app is shown in. */
+export const SURFACE_OPTIONS = ['Three values', 'Automatic layering', 'Current defaults']
+
 export const LEDGER_DESCRIPTION =
   'A made-up invoicing app that uses every layer at once: the page, raised ' +
   'panels and cards, a table, tinted panels, and every kind of floating panel. ' +
   'The Open control picks which panel is showing. Everything on screen works, ' +
-  'so open the menus and tooltips to compare them.'
+  'so open the menus and tooltips to compare them. Surfaces switches between ' +
+  'three fixed values, the automatic layering theme, and the package as it is.'

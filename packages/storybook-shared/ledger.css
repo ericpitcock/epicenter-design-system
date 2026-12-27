@@ -15,6 +15,16 @@
   grid-row: 1 / -1;
 }
 
+/* What an app would write. With the layering theme, ep-layer paints the same. */
+.ledger__sidebar,
+.ledger__panel {
+  background: var(--interface-surface);
+}
+
+.ledger__promo {
+  background: var(--layer-bg);
+}
+
 .ledger__nav {
   display: grid;
   gap: 0.4rem;
@@ -28,11 +38,11 @@
 }
 
 .ledger__nav a:hover {
-  background: var(--layer-muted-bg);
+  background: var(--layer-muted-bg, var(--interface-surface--accent));
 }
 
 .ledger__nav a[aria-current] {
-  background: var(--layer-muted-bg);
+  background: var(--layer-muted-bg, var(--interface-surface--accent));
   color: var(--text-color--loud);
 }
 
@@ -84,10 +94,13 @@
   justify-content: space-between;
 }
 
-.ledger__stats {
+/* The cards and the panels below share three equal columns. */
+.ledger__stats,
+.ledger__columns {
   display: grid;
-  gap: 1.6rem;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  align-items: start;
+  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .ledger__stat-title {
@@ -96,30 +109,29 @@
   gap: 0.8rem;
 }
 
-.ledger__columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 2rem;
-}
-
 .ledger__panel {
   display: grid;
   min-width: 0;
-  flex: 2 1 52rem;
   align-content: start;
   padding: 2rem;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius--large);
   gap: 1.6rem;
+  grid-column: span 2;
 }
 
 .ledger__panel--side {
-  flex: 1 1 28rem;
+  grid-column: span 1;
 }
 
 .ledger__panel .ep-table {
   width: 100%;
+}
+
+/* Storybook gives light tables a gray hover of its own. This story shows the
+ * one each version sets. */
+.light-theme .ledger .ep-table {
+  --ep-table-row-hover-bg-color: inherit;
 }
 
 .ledger__form {
@@ -142,6 +154,12 @@
 
 .ledger__footer {
   --ep-footer-padding: 0 2.4rem;
+}
+
+@media (width < 1200px) {
+  .ledger__panel {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (width < 800px) {

@@ -1,5 +1,5 @@
 import { LAYERING_DESCRIPTION } from '../../../../storybook-shared/layering.js'
-import { LEDGER_DESCRIPTION, OPEN_OPTIONS } from '../../../../storybook-shared/ledger.js'
+import { LEDGER_DESCRIPTION, OPEN_OPTIONS, SURFACE_OPTIONS } from '../../../../storybook-shared/ledger.js'
 import LayeringStory from './LayeringStory.vue'
 import LedgerApp from './LedgerApp.vue'
 import '../../../../storybook-shared/ledger.css'
@@ -19,11 +19,13 @@ export const ExampleApp = args => ({
   setup: () => ({ args }),
   template: '<ledger-app v-bind="args" />',
 })
-ExampleApp.args = { open: 'Filters popover' }
+ExampleApp.args = { open: 'Filters popover', surfaces: 'Three values' }
 ExampleApp.argTypes = {
   open: { name: 'Open', options: OPEN_OPTIONS, control: { type: 'select' } },
+  surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
 }
 ExampleApp.parameters = {
+  layering: 'story',
   docs: { description: { story: LEDGER_DESCRIPTION } },
 }
 

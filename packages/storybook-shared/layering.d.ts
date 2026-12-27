@@ -4,4 +4,5 @@ export const applyLayering: (
   css: string,
   context: { globals: Record<string, unknown>, parameters: Record<string, unknown> },
 ) => void
+export const setLayeringCss: (css: string | null | undefined) => void
 export const labelLayers: (root: HTMLElement) => () => void
