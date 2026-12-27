@@ -33,7 +33,7 @@ import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizonta
 import { Notification01 } from '@ericpitcock/epicenter-icons-react/Notification01.jsx'
 import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx'
 import { Settings01 } from '@ericpitcock/epicenter-icons-react/Settings01.jsx'
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import layersCss from '../../../epicenter-styles/dist/layers.css?inline'
 import { setLayeringCss } from '../../../storybook-shared/layering.js'
@@ -59,10 +59,6 @@ const groups = commandGroups({
   search: <Search01 />,
   settings: <Settings01 />,
 })
-
-const promoStyle = {
-  '--layer-bg': 'light-dark(oklch(0.9 0.05 270), oklch(0.35 0.07 270))',
-} as CSSProperties
 
 const STYLESHEETS: Record<string, string> = {
   'Three values': threeValuesCss,
@@ -157,12 +153,6 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             </a>
           ))}
         </nav>
-        <div className="ledger__promo ep-layer" style={promoStyle}>
-          <h3>Get paid faster</h3>
-          <p>Turn on reminders for late invoices.</p>
-          <EpToggle label="Reminders" isActive={recurring} onToggle={toggleRecurring} />
-          <EpButton size="large">Learn more</EpButton>
-        </div>
       </aside>
 
       <EpHeader

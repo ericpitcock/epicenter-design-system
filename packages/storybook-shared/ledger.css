@@ -21,10 +21,6 @@
   background: var(--interface-surface);
 }
 
-.ledger__promo {
-  background: var(--layer-bg);
-}
-
 .ledger__nav {
   display: grid;
   gap: 0.4rem;
@@ -44,15 +40,6 @@
 .ledger__nav a[aria-current] {
   background: var(--layer-muted-bg, var(--interface-surface--accent));
   color: var(--text-color--loud);
-}
-
-.ledger__promo {
-  display: grid;
-  padding: 1.6rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius--large);
-  margin-top: auto;
-  gap: 1.2rem;
 }
 
 .ledger__bar {

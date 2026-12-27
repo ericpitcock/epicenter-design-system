@@ -132,19 +132,6 @@
           @click.prevent
         >{{ item }}</a>
       </nav>
-      <div
-        class="ledger__promo ep-layer"
-        style="--layer-bg: light-dark(oklch(0.9 0.05 270), oklch(0.35 0.07 270))"
-      >
-        <h3>Get paid faster</h3>
-        <p>Turn on reminders for late invoices.</p>
-        <ep-toggle
-          label="Reminders"
-          :is-active="recurring"
-          @toggle="recurring = !recurring"
-        />
-        <ep-button size="large">Learn more</ep-button>
-      </div>
     </aside>
 
     <ep-header class="ledger__bar">

@@ -90,7 +90,7 @@ export const SURFACE_OPTIONS = ['Three values', 'Automatic layering', 'Current d
 
 export const LEDGER_DESCRIPTION =
   'A made-up invoicing app that uses every layer at once: the page, raised ' +
-  'panels and cards, a table, tinted panels, and every kind of floating panel. ' +
+  'panels and cards, a table, and every kind of floating panel. ' +
   'The Open control picks which panel is showing. Everything on screen works, ' +
   'so open the menus and tooltips to compare them. Surfaces switches between ' +
   'three fixed values, the automatic layering theme, and the package as it is.'
