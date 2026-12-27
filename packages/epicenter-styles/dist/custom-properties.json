@@ -2252,13 +2252,19 @@
     },
     {
       "name": "--shadow--dropdown",
+      "default": "var(--shadow--floating)",
+      "file": "packages/epicenter-styles/scss/utilities/_shadow.scss",
+      "themeAware": false
+    },
+    {
+      "name": "--shadow--floating",
       "default": "0 0.5rem 1rem var(--box-shadow-color)",
       "file": "packages/epicenter-styles/scss/utilities/_shadow.scss",
       "themeAware": false
     },
     {
       "name": "--shadow--modal",
-      "default": "0 1rem 1rem var(--box-shadow-color)",
+      "default": "var(--shadow--floating)",
       "file": "packages/epicenter-styles/scss/utilities/_shadow.scss",
       "themeAware": false
     },
@@ -2276,7 +2282,7 @@
     },
     {
       "name": "--shadow--tooltip",
-      "default": "0 0.5rem 1rem var(--box-shadow-color)",
+      "default": "var(--shadow--floating)",
       "file": "packages/epicenter-styles/scss/utilities/_shadow.scss",
       "themeAware": false
     },

@@ -123,11 +123,13 @@ works, not something to set. A new component that paints a background goes in it
 | `--control-padding-inline--*`, `--control-icon-width--*` | same four steps |
 | `--duration--*` | fast, default, slow |
 | `--ease--*` | out, in-out |
-| `--shadow--*` | overlap, sticky, dropdown, tooltip, modal |
+| `--shadow--*` | overlap, sticky, floating, dropdown, tooltip, modal |
 | `--z-index--*` | negative, default, overlap, sticky, fixed, dropdown, tooltip, modal |
 
 `--shadow--*` and `--z-index--*` share their step names on purpose: a component
-sitting at `--z-index--dropdown` casts `--shadow--dropdown`.
+sitting at `--z-index--dropdown` casts `--shadow--dropdown`. `dropdown`, `tooltip`, and
+`modal` all default to `--shadow--floating`, so that one value changes every floating
+panel.
 
 ## Layer 4 — Component properties
 
