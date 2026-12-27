@@ -40,7 +40,7 @@
     bulkSelect = false,
     creatable = true,
     disabled = false,
-    indicator = true,
+    indicator = false,
     label = 'Workspace',
     options,
     size = 'default',

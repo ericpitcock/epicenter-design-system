@@ -94,7 +94,7 @@ export function EpManageMenu({
   bulkSelect = false,
   creatable = true,
   disabled = false,
-  indicator = true,
+  indicator = false,
   label = 'Workspace',
   onAction,
   onChange,
