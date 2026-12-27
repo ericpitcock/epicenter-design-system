@@ -44,9 +44,11 @@ export const EpDialog: React.FC<EpDialogProps> = ({
   header,
   footer,
   children,
+  onPointerDown,
   ...rest
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const pressedOnBackdrop = useRef(false)
   // A header names the dialog for assistive tech, so a titled dialog is
   // announced by its title without the consumer wiring aria-labelledby.
   const headerId = `ep-dialog-header-${useId()}`
@@ -67,9 +69,27 @@ export const EpDialog: React.FC<EpDialogProps> = ({
     }
   }, [visible, type])
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    // Only close if clicking directly on the dialog (backdrop)
-    if (e.target === dialogRef.current && backdropClose) {
+  // The backdrop and the dialog's own box (its padding, border and gaps) are the
+  // same event target, so only the pointer's position tells them apart.
+  const isOnBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current
+    if (!dialog || e.target !== dialog) return false
+
+    const { top, right, bottom, left } = dialog.getBoundingClientRect()
+
+    return e.clientX < left || e.clientX > right
+      || e.clientY < top || e.clientY > bottom
+  }
+
+  // A drag from inside the dialog to the backdrop, e.g. selecting text, also
+  // ends in a click on the dialog. The press has to start on the backdrop too.
+  const handlePointerDown = (e: React.PointerEvent<HTMLDialogElement>) => {
+    pressedOnBackdrop.current = isOnBackdrop(e)
+    onPointerDown?.(e)
+  }
+
+  const handleClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if (backdropClose && pressedOnBackdrop.current && isOnBackdrop(e)) {
       dialogRef.current?.close()
     }
   }
@@ -93,7 +113,8 @@ export const EpDialog: React.FC<EpDialogProps> = ({
       aria-modal={type === 'modal' ? 'true' : undefined}
       aria-labelledby={header != null ? headerId : undefined}
       {...rest}
-      onClick={handleBackdropClick}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
       onClose={handleClose}
     >
       {header != null && <header id={headerId} className="ep-dialog__header">{header}</header>}
