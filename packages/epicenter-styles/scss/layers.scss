@@ -206,7 +206,8 @@ $floating-selectors: $floating-boxes;
 // table sits on.
 .ep-table-container {
   --ep-table-row-stripe-bg-color: var(--layer-muted-bg);
-  --ep-table-row-hover-bg-color: var(--layer-muted-bg);
+  // Tinted, so a striped row still shows it is hovered. Opaque, for sticky cells.
+  --ep-table-row-hover-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--interface-bg));
   --ep-table-sticky-column-bg-color: var(--interface-bg);
 }
 

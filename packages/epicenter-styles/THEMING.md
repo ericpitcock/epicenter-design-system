@@ -272,8 +272,9 @@ The numbers are OKLCH lightness; hue and chroma come from the container, so
 
 - **White is for controls.** No layer goes past 0.970, so inputs and buttons always have
   room above it. Containers nested deeper stay there and are told apart by their border.
-- **Muted fills go the other way.** Neutral badges, table stripes, and row hovers are a
-  little darker than their container.
+- **Muted fills go the other way.** Neutral badges and table stripes are a little darker
+  than their container. A hovered table row is tinted with `--primary-color`, so it shows
+  on a stripe too.
 - **Floating panels don’t depend on where they open.** They are always the top layer.
 - A default or secondary button answers the pointer with its border, not its fill.
 
