@@ -38,7 +38,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-notification-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-notification-bg-color` | `var(--interface-surface)` | — |
 | `--ep-notification-strip-bg-color` | `var(--primary-color)` | — |
 
 ### Spacing
@@ -53,7 +53,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-notification-border-color` | `var(--border-color--lighter)` | — |
+| `--ep-notification-border-color` | `var(--border-color)` | — |
 | `--ep-notification-border-radius` | `var(--border-radius--large)` | — |
 | `--ep-notification-border-style` | `solid` | — |
 | `--ep-notification-border-width` | `var(--border-width--hairline)` | — |
@@ -143,10 +143,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   --ep-notification-body-padding: 1.2rem 0.5rem 1.2rem 2rem;
   --ep-notification-body-gap: 1rem;
-  --ep-notification-bg-color: var(--interface-overlay);
+  --ep-notification-bg-color: var(--interface-surface);
   --ep-notification-border-width: var(--border-width--hairline);
   --ep-notification-border-style: solid;
-  --ep-notification-border-color: var(--border-color--lighter);
+  --ep-notification-border-color: var(--border-color);
 
   --ep-notification-message-gap: 0.5rem;
   --ep-notification-text-color: var(--text-color--loud);

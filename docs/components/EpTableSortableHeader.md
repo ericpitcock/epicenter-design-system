@@ -54,9 +54,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 <script setup lang="ts">
   import ArrowDown01 from '@ericpitcock/epicenter-icons-vue/ArrowDown01'
   import ArrowUp01 from '@ericpitcock/epicenter-icons-vue/ArrowUp01'
-  import { computed } from 'vue'
+  import { computed, inject } from 'vue'
 
   import type { TableColumn, SortOrder } from '../../types'
+
+  import { noStickyColumns, stickyColumnsKey } from './useStickyColumns'
 
   interface Props {
     cellWidths?: Record<string, string>[]
@@ -79,6 +81,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   defineOptions({ name: 'EpTableSortableHeader' })
 
+  const { stickyCell } = inject(stickyColumnsKey, noStickyColumns)
+
   const headerClass = computed(() => {
     return [
       'ep-table-sortable-header',
@@ -93,7 +97,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 <template>
   <th
-    :style="columnIndex != null ? cellWidths[columnIndex] : undefined"
+    :class="stickyCell(column).class"
+    :style="[
+      columnIndex != null ? cellWidths[columnIndex] : undefined,
+      stickyCell(column).style,
+    ]"
     @click="emit('sort', column.key)"
   >
     <div :class="headerClass">

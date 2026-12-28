@@ -155,7 +155,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-chart-tooltip-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-chart-tooltip-bg-color` | `var(--interface-surface)` | — |
 
 ## Component Code
 

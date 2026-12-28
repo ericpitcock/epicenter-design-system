@@ -13,6 +13,7 @@
 | `label` | What one option is, e.g. "Workspace". Names the control for assistive tech and words its buttons and dialogs. | `string` | `-` |
 | `options` | The options, in order. | `Array` | `-` |
 | `size` | The size of every control, as on EpButton. Select and the select-mode controls beside it are always small. | `Size` | `-` |
+| `variant` | The button variant of the bar: the picker and the actions button beside it. | `union` | `-` |
 
 ## Events
 | Name    | Description                 | Payload    |
@@ -49,6 +50,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-manage-menu-option-button-padding-inline-start` | `var(--space--1)` | — |
 | `--ep-manage-menu-option-padding-inline-start` | `var(--space--1)` | — |
 | `--ep-manage-menu-panel-gap` | `var(--space--1)` | — |
+| `--ep-manage-menu-panel-margin` | `var(--space--2)` | — |
 | `--ep-manage-menu-panel-padding` | `var(--space--2)` | — |
 | `--ep-manage-menu-row-padding-inline-end` | `var(--space--1)` | — |
 
@@ -74,6 +76,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-manage-menu-check-size` | `calc(var(--ep-manage-menu-check-slot-size) * 7 / 9)` | — |
 | `--ep-manage-menu-check-slot-size` | `calc(var(--font-size--small) * 1.5)` | — |
 | `--ep-manage-menu-indicator-size` | `0.8rem` | — |
+| `--ep-manage-menu-panel-min-height` | `min(32rem, 40dvh)` | — |
 
 ### Surface
 
@@ -91,6 +94,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 |---|---|---|
 | `--ep-manage-menu-panel-border-color` | `var(--border-color)` | — |
 | `--ep-manage-menu-panel-border-radius` | `var(--border-radius--large)` | — |
+
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-manage-menu-panel-shadow` | `var(--shadow--dropdown)` | — |
 
 ## Component Code
 
@@ -130,6 +139,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
     options: ManageMenuOption[]
     /** The size of every control, as on EpButton. Select and the select-mode controls beside it are always small. */
     size?: Size
+    /** The button variant of the bar: the picker and the actions button beside it. */
+    variant?: 'primary' | 'secondary'
   }
 
   const {
@@ -137,10 +148,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
     bulkSelect = false,
     creatable = true,
     disabled = false,
-    indicator = true,
+    indicator = false,
     label = 'Workspace',
     options,
     size = 'default',
+    variant = 'primary',
   } = defineProps<Props>()
 
   // The component owns picking and creating; the consumer owns the list and
@@ -282,6 +294,18 @@ defaults on its root class, and a declaration on the element beats an inherited 
     checked.value = allChecked.value ? [] : checkable.value.map(option => option.value)
   }
 
+  // The list opens with the selected option in the middle of it, or as near as
+  // the list's ends allow. Only the list is scrolled, never the page.
+  const scrollToSelected = (): void => {
+    const rows = panel.value?.querySelector('.ep-manage-menu__rows')
+    const row = rows?.querySelector('[aria-current]')?.closest('.ep-manage-menu__row')
+    if (!rows || !row) return
+
+    const list = rows.getBoundingClientRect()
+    const target = row.getBoundingClientRect()
+    rows.scrollTop += target.top + target.height / 2 - (list.top + list.height / 2)
+  }
+
   const focusIn = (selector: string): void => {
     void nextTick(() => panel.value?.querySelector<HTMLElement>(selector)?.focus())
   }
@@ -355,11 +379,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
           :disabled="disabled"
           :auto-focus="false"
           @close="stopSelecting"
+          @open="scrollToSelected"
         >
           <template #trigger="{ attrs, on }">
             <ep-button
               v-bind="attrs"
-              class="ep-button-var--primary"
+              :class="`ep-button-var--${variant}`"
               :size="size"
               :disabled="disabled"
               v-on="on"
@@ -590,7 +615,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
           <template #trigger="{ attrs, on }">
             <ep-button
               v-bind="attrs"
-              class="ep-button-var--primary"
+              :class="`ep-button-var--${variant}`"
               :size="size"
               :disabled="disabled"
               :aria-label="`Actions for ${selected?.label}`"
@@ -691,7 +716,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-manage-menu-panel-gap: var(--space--1);
   --ep-manage-menu-panel-bg-color: var(--interface-surface);
   --ep-manage-menu-panel-border-color: var(--border-color);
+  --ep-manage-menu-panel-shadow: var(--shadow--dropdown);
   --ep-manage-menu-panel-border-radius: var(--border-radius--large);
+  // Room left between a panel that fills the viewport and the viewport's edge.
+  --ep-manage-menu-panel-margin: var(--space--2);
+  // With less room than this below the trigger, the panel scrolls above it.
+  --ep-manage-menu-panel-min-height: min(32rem, 40dvh);
   // Rows and the panel's buttons hover like EpMenu's items.
   --ep-manage-menu-panel-hover-bg-color: var(--primary-color);
   --ep-manage-menu-panel-hover-text-color: var(--primary-color--contrast);
@@ -754,27 +784,74 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 }
 
+// A panel taller than the room beside its trigger takes the room there is, and
+// its options scroll between the header and New…. The percentage is of that
+// side's room.
+@position-try --ep-manage-menu-scroll {
+  max-height: calc(100% - var(--ep-dropdown-offset) - var(--ep-manage-menu-panel-margin));
+}
+
+// The same, but only on a side with a useful amount of room.
+@position-try --ep-manage-menu-scroll-roomy {
+  min-height: var(--ep-manage-menu-panel-min-height);
+  max-height: calc(100% - var(--ep-dropdown-offset) - var(--ep-manage-menu-panel-margin));
+}
+
+.ep-dropdown__container:has(> .ep-dropdown__content > .ep-manage-menu__panel) {
+  // In order: whole above, scrolling below, scrolling above, then the last two
+  // again aligned to the trigger's other edge. Chrome tries only the first five
+  // fallbacks and leaves the panel uncapped if none fits, so don't add a sixth.
+  --ep-dropdown-position-try-fallbacks:
+    flip-block,
+    --ep-manage-menu-scroll-roomy,
+    --ep-manage-menu-scroll flip-block,
+    --ep-manage-menu-scroll-roomy flip-inline,
+    --ep-manage-menu-scroll flip-block flip-inline;
+
+  // Only while open: a closed popover is display: none.
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > .ep-dropdown__content {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+}
+
 .ep-manage-menu__panel {
   display: flex;
+  min-height: 0;
   flex-direction: column;
   padding: var(--ep-manage-menu-panel-padding);
   border: var(--border-width--hairline) solid var(--ep-manage-menu-panel-border-color);
   border-radius: var(--ep-manage-menu-panel-border-radius);
   background: var(--ep-manage-menu-panel-bg-color);
+  box-shadow: var(--ep-manage-menu-panel-shadow);
   gap: var(--ep-manage-menu-panel-gap);
 }
 
 .ep-manage-menu__rows {
   display: flex;
+  // Only the options give way when the panel is short of room.
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
-  padding: 0;
-  margin: 0;
+  // The list reaches the panel's edges and the dividers, so its scrollbar sits
+  // at the edge and focus rings aren't clipped.
+  padding: var(--ep-manage-menu-panel-gap) var(--ep-manage-menu-panel-padding);
+  margin: calc(var(--ep-manage-menu-panel-gap) * -1) calc(var(--ep-manage-menu-panel-padding) * -1);
   gap: var(--ep-manage-menu-panel-gap);
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ep-manage-menu__row {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   border-radius: var(--border-radius--default);
@@ -883,6 +960,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // whichever is showing.
 .ep-manage-menu__header {
   display: grid;
+  flex: none;
 }
 
 .ep-manage-menu__header-group {
@@ -918,6 +996,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // New…, or in select mode the bulk actions, sharing one cell.
 .ep-manage-menu__footer {
   display: grid;
+  flex: none;
 
   > * {
     grid-area: 1 / 1;

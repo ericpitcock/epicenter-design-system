@@ -39,7 +39,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-banner-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-banner-bg-color` | `var(--interface-surface)` | — |
 | `--ep-banner-dismiss-button-active-bg-color` | `transparent` | active |
 | `--ep-banner-dismiss-button-bg-color` | `transparent` | — |
 | `--ep-banner-dismiss-button-hover-bg-color` | `transparent` | hover |
@@ -57,7 +57,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-banner-border-color` | `var(--border-color--lighter)` | — |
+| `--ep-banner-border-color` | `var(--border-color)` | — |
 | `--ep-banner-border-radius` | `var(--border-radius--default)` | — |
 | `--ep-banner-border-style` | `solid` | — |
 | `--ep-banner-border-width` | `var(--border-width--hairline)` | — |
@@ -148,10 +148,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   --ep-banner-body-padding: 1.2rem 2rem;
   --ep-banner-body-gap: 1.5rem;
-  --ep-banner-bg-color: var(--interface-overlay);
+  --ep-banner-bg-color: var(--interface-surface);
   --ep-banner-border-width: var(--border-width--hairline);
   --ep-banner-border-style: solid;
-  --ep-banner-border-color: var(--border-color--lighter);
+  --ep-banner-border-color: var(--border-color);
 
   --ep-banner-message-gap: 0.25rem;
   --ep-banner-text-color: var(--text-color--loud);

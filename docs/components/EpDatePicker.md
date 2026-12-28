@@ -89,7 +89,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-date-picker-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-date-picker-bg-color` | `var(--interface-surface)` | — |
 | `--ep-date-picker-day-hover-bg-color` | `var(--interface-foreground--accent)` | hover |
 | `--ep-date-picker-day-selected-bg-color` | `var(--primary-color)` | selected |
 
@@ -314,7 +314,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 .flatpickr-calendar {
   --ep-date-picker-padding: 1rem;
-  --ep-date-picker-bg-color: var(--interface-overlay);
+  --ep-date-picker-bg-color: var(--interface-surface);
   --ep-date-picker-border-width: var(--border-width--hairline);
   --ep-date-picker-border-style: solid;
   --ep-date-picker-border-color: var(--border-color--lighter);

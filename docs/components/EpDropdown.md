@@ -140,6 +140,7 @@ attached to the trigger.
 |---------|-----------------------------|------------|
 | `click` | - | - |
 | `close` | - | - |
+| `open` | The panel is open and laid out, so its content can be measured or scrolled. | - |
 
 ## Slots
 | Name | Description |
@@ -206,6 +207,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   const emit = defineEmits<{
     click: []
     close: []
+    /** The panel is open and laid out, so its content can be measured or scrolled. */
+    open: []
   }>()
 
   defineOptions({ name: 'EpDropdown' })
@@ -278,6 +281,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     cancelHoverClose()
     dropdownVisible.value = true
     showPanel()
+    emit('open')
     if (autoFocus) void focusFirstMenuItem()
   }
 
@@ -313,6 +317,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
       emit('close')
     } else if (event.newState === 'open' && !dropdownVisible.value) {
       dropdownVisible.value = true
+      // The panel only shows once this event is over.
+      void nextTick(() => emit('open'))
     }
   }
 

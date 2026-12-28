@@ -89,6 +89,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-menu-item-selected-text-color` | `var(--primary-color--contrast)` | selected |
 | `--ep-menu-text-align` | `left` | — |
 
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-menu-shadow` | `none` | — |
+
 ## Component Code
 
 ```vue
@@ -251,6 +257,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-menu-border-style: solid;
   --ep-menu-border-color: var(--border-color);
   --ep-menu-border-radius: var(--border-radius--large);
+  // None, because a menu can sit in the page. One that floats gets a shadow below.
+  --ep-menu-shadow: none;
   --ep-menu-text-align: left;
 
   --ep-menu-section-padding: 0.8rem 2.2rem;
@@ -279,7 +287,13 @@ defaults on its root class, and a declaration on the element beats an inherited 
   border-color: var(--ep-menu-border-color);
   border-radius: var(--ep-menu-border-radius);
   background: var(--ep-menu-bg-color);
+  box-shadow: var(--ep-menu-shadow);
   text-align: var(--ep-menu-text-align);
+}
+
+.ep-dropdown__container .ep-menu,
+.ep-menu__item__sub-menu .ep-menu {
+  --ep-menu-shadow: var(--shadow--dropdown);
 }
 
 .ep-menu__items {

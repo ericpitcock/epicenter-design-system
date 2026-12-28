@@ -143,8 +143,28 @@ defaults on its root class, and a declaration on the element beats an inherited 
   onMounted(syncDialogState)
   onUpdated(syncDialogState)
 
-  const onBackdropClick = (): void => {
-    if (!backdropClose) return
+  // The backdrop and the dialog's own box (its padding, border and gaps) are the
+  // same event target, so only the pointer's position tells them apart.
+  const isOnBackdrop = (event: MouseEvent): boolean => {
+    const el = dialog.value
+    if (!el || event.target !== el) return false
+
+    const { top, right, bottom, left } = el.getBoundingClientRect()
+
+    return event.clientX < left || event.clientX > right
+      || event.clientY < top || event.clientY > bottom
+  }
+
+  // A drag from inside the dialog to the backdrop, e.g. selecting text, also
+  // ends in a click on the dialog. The press has to start on the backdrop too.
+  let pressedOnBackdrop = false
+
+  const onPointerDown = (event: PointerEvent): void => {
+    pressedOnBackdrop = isOnBackdrop(event)
+  }
+
+  const onClick = (event: MouseEvent): void => {
+    if (!backdropClose || !pressedOnBackdrop || !isOnBackdrop(event)) return
 
     dialog.value?.close()
   }
@@ -190,7 +210,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
       :aria-modal="type === 'modal' ? 'true' : undefined"
       :aria-labelledby="$slots.header ? headerId : undefined"
       v-bind="$attrs"
-      @click.self="onBackdropClick"
+      @pointerdown="onPointerDown"
+      @click="onClick"
       @close="onClose"
     >
       <header
