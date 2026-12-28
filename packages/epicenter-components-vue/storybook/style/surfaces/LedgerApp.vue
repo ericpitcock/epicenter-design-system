@@ -33,7 +33,7 @@
   import Notification01 from '@ericpitcock/epicenter-icons-vue/Notification01'
   import Search01 from '@ericpitcock/epicenter-icons-vue/Search01'
   import Settings01 from '@ericpitcock/epicenter-icons-vue/Settings01'
-  import { markRaw, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+  import { markRaw, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
   import {
     COLUMNS,
@@ -50,20 +50,21 @@
     commandGroups,
     searchCustomers,
   } from '../../../../storybook-shared/ledger.js'
-  import { setSurfacesCss } from '../../../../storybook-shared/surfaces.js'
-  import threeValuesCss from '../../../../storybook-shared/three-values.css?inline'
+  import { addSurfacesCss } from '../../../../storybook-shared/surfaces.js'
+  import levelsCss from '../../../../storybook-shared/levels.css?inline'
 
   const {
     open = 'Filters popover',
-    surfaces = 'Three values',
+    surfaces = 'Levels',
   } = defineProps<{ open?: string, surfaces?: string }>()
 
   watch(
     () => surfaces,
-    () => setSurfacesCss(surfaces === 'Three values' ? threeValuesCss : null),
+    (value, _, onCleanup) => {
+      onCleanup(addSurfacesCss(value === 'Levels' ? levelsCss : null))
+    },
     { immediate: true },
   )
-  onUnmounted(() => setSurfacesCss())
 
   const root = useTemplateRef<HTMLDivElement>('root')
 
@@ -112,13 +113,14 @@
     ref="root"
     class="ledger"
   >
-    <aside class="ledger__sidebar">
+    <aside class="ledger__sidebar ep-level-1">
       <ep-manage-menu
         size="large"
         v-model="workspace"
         label="Workspace"
         :options="WORKSPACES"
         :actions="WORKSPACE_ACTIONS"
+        variant="secondary"
       />
       <nav
         class="ledger__nav"
@@ -134,7 +136,7 @@
       </nav>
     </aside>
 
-    <ep-header class="ledger__bar">
+    <ep-header class="ledger__bar ep-level-0">
       <template #left>
         <ep-search-typeahead
           results-key="customer"
@@ -142,7 +144,11 @@
           :input-props="{ size: 'large', placeholder: 'Search customers', 'aria-label': 'Search customers' }"
           @search="results = searchCustomers($event)"
           @clear="results = []"
-        />
+        >
+          <template #icon-left>
+            <search01 />
+          </template>
+        </ep-search-typeahead>
       </template>
       <template #right>
         <div class="ledger__row">
@@ -152,6 +158,7 @@
             </template>
             <ep-button
               size="large"
+              class="ep-button-var--ghost"
               aria-label="Command palette"
               @click="paletteOpen = true"
             >
@@ -168,6 +175,7 @@
               <ep-button
                 size="large"
                 v-bind="attrs"
+                class="ep-button-var--ghost"
                 aria-label="Notifications"
                 data-open="notifications"
                 v-on="on"
@@ -198,9 +206,10 @@
       </template>
     </ep-header>
 
-    <main class="ledger__main">
+    <main class="ledger__main ep-level-0">
       <ep-banner
         v-if="showBanner"
+        class="ep-tint--soft"
         @dismissed="showBanner = false"
       >
         <template #message>
@@ -323,7 +332,7 @@
       </div>
 
       <div class="ledger__columns">
-        <section class="ledger__panel">
+        <section class="ledger__panel ep-level-1">
           <h2>All invoices</h2>
           <ep-table
             :columns="COLUMNS"
@@ -381,7 +390,7 @@
           </ep-table>
         </section>
 
-        <section class="ledger__panel ledger__panel--side">
+        <section class="ledger__panel ledger__panel--side ep-level-1">
           <h2>Invoice 1042</h2>
           <ep-key-value-table
             :data="DETAILS"

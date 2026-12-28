@@ -50,8 +50,8 @@ import {
   commandGroups,
   searchCustomers,
 } from '../../../storybook-shared/ledger.js'
-import { setSurfacesCss } from '../../../storybook-shared/surfaces.js'
-import threeValuesCss from '../../../storybook-shared/three-values.css?inline'
+import { addSurfacesCss } from '../../../storybook-shared/surfaces.js'
+import levelsCss from '../../../storybook-shared/levels.css?inline'
 
 const groups = commandGroups({
   add: <Add01 />,
@@ -89,10 +89,10 @@ const RowActions = ({ number }: { number: string }) => (
 )
 
 export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }) => {
-  useLayoutEffect(() => {
-    setSurfacesCss(surfaces === 'Three values' ? threeValuesCss : null)
-    return () => setSurfacesCss()
-  }, [surfaces])
+  useLayoutEffect(
+    () => addSurfacesCss(surfaces === 'Levels' ? levelsCss : null),
+    [surfaces],
+  )
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -129,7 +129,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
 
   return (
     <div ref={root} className="ledger">
-      <aside className="ledger__sidebar">
+      <aside className="ledger__sidebar ep-level-1">
         <EpManageMenu
           size="large"
           value={workspace}
@@ -137,6 +137,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
           label="Workspace"
           options={WORKSPACES}
           actions={WORKSPACE_ACTIONS}
+          variant="secondary"
         />
         <nav className="ledger__nav" aria-label="Main">
           {NAV.map(item => (
@@ -153,10 +154,11 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
       </aside>
 
       <EpHeader
-        className="ledger__bar"
+        className="ledger__bar ep-level-0"
         left={(
           <EpSearchTypeahead
             resultsKey="customer"
+            iconLeft={<Search01 />}
             returnedSearchResults={results}
             inputProps={{ size: 'large', placeholder: 'Search customers', 'aria-label': 'Search customers' }}
             onSearch={query => setResults(searchCustomers(query))}
@@ -168,6 +170,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             <EpTooltip position="bottom center" tooltip="Find anything">
               <EpButton
                 size="large"
+                className="ep-button-var--ghost"
                 aria-label="Command palette"
                 iconLeft={<Search01 />}
                 onClick={() => setPaletteOpen(true)}
@@ -177,6 +180,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
               <EpDropdownTrigger>
                 <EpButton
                   size="large"
+                  className="ep-button-var--ghost"
                   aria-label="Notifications"
                   data-open="notifications"
                   iconLeft={<Notification01 />}
@@ -202,9 +206,10 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
         )}
       />
 
-      <main className="ledger__main">
+      <main className="ledger__main ep-level-0">
         {showBanner && (
           <EpBanner
+            className="ep-tint--soft"
             message="Two invoices are overdue"
             subtext="Send a reminder from the table below."
             dismiss={<EpButton size="large" onClick={() => setShowBanner(false)}>Dismiss</EpButton>}
@@ -295,7 +300,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
         </div>
 
         <div className="ledger__columns">
-          <section className="ledger__panel">
+          <section className="ledger__panel ep-level-1">
             <h2>All invoices</h2>
             <EpTable
               columns={COLUMNS}
@@ -311,7 +316,7 @@ export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }
             />
           </section>
 
-          <section className="ledger__panel ledger__panel--side">
+          <section className="ledger__panel ledger__panel--side ep-level-1">
             <h2>Invoice 1042</h2>
             <EpKeyValueTable data={DETAILS} commonKeyWidth />
             <div className="ledger__box">

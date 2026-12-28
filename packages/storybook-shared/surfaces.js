@@ -1,22 +1,21 @@
 /** Shared by the Surfaces stories in both Storybooks. */
 
-const STYLE_ID = 'epicenter-surfaces'
-
 /** Which colors the stories are shown in. */
-export const SURFACE_OPTIONS = ['Three values', 'Current defaults']
+export const SURFACE_OPTIONS = ['Levels', 'Current defaults']
 
 /**
- * Puts a stylesheet on the page for as long as a story is showing. Call it with
- * nothing to take the stylesheet out.
+ * Puts a stylesheet on the page and returns a function that takes it out. Each
+ * call has a <style> of its own: when Vue reloads a story, the new copy is set up
+ * before the old one is cleaned up, and must not lose its colors to it.
  */
-export const setSurfacesCss = css => {
-  document.getElementById(STYLE_ID)?.remove()
-  if (!css) return
+export const addSurfacesCss = css => {
+  if (!css) return () => {}
 
   const style = document.createElement('style')
-  style.id = STYLE_ID
+  style.dataset.surfaces = ''
   style.textContent = css
   document.head.append(style)
+  return () => style.remove()
 }
 
 /**

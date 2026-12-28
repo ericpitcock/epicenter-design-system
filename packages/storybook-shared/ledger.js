@@ -90,4 +90,4 @@ export const LEDGER_DESCRIPTION =
   'panels and cards, a table, and every kind of floating panel. ' +
   'The Open control picks which panel is showing. Everything on screen works, ' +
   'so open the menus and tooltips to compare them. Surfaces switches between ' +
-  'three fixed values and the package as it is.'
+  'colors set by level and the package as it is.'

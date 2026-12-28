@@ -16,7 +16,7 @@ export const ExampleApp = args => ({
   setup: () => ({ args }),
   template: '<ledger-app v-bind="args" />',
 })
-ExampleApp.args = { open: 'Filters popover', surfaces: 'Three values' }
+ExampleApp.args = { open: 'Filters popover', surfaces: 'Levels' }
 ExampleApp.argTypes = {
   open: { name: 'Open', options: OPEN_OPTIONS, control: { type: 'select' } },
   surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
@@ -32,7 +32,7 @@ export const LayersIn3D = args => ({
   template: '<layers3d v-bind="args" />',
 })
 LayersIn3D.storyName = 'Layers in 3D'
-LayersIn3D.args = { ...LAYERS_3D_ARGS, surfaces: 'Three values' }
+LayersIn3D.args = { ...LAYERS_3D_ARGS, surfaces: 'Levels' }
 LayersIn3D.argTypes = {
   spread: { name: 'Spread', control: { type: 'range', min: 0, max: 140, step: 5 } },
   tilt: { name: 'Tilt', control: { type: 'range', min: 0, max: 80, step: 1 } },

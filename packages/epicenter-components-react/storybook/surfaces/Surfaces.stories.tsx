@@ -16,7 +16,7 @@ export default meta
 
 // Every kind of layer in a made-up app, with a panel open on load.
 export const ExampleApp: StoryObj<typeof LedgerApp> = {
-  args: { open: 'Filters popover', surfaces: 'Three values' },
+  args: { open: 'Filters popover', surfaces: 'Levels' },
   argTypes: {
     open: { name: 'Open', options: OPEN_OPTIONS, control: { type: 'select' } },
     surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
@@ -30,7 +30,7 @@ export const ExampleApp: StoryObj<typeof LedgerApp> = {
 // The layers pulled apart, and every other color in the system.
 export const LayersIn3D: StoryObj<typeof Layers3d> = {
   name: 'Layers in 3D',
-  args: { ...LAYERS_3D_ARGS, surfaces: 'Three values' },
+  args: { ...LAYERS_3D_ARGS, surfaces: 'Levels' },
   argTypes: {
     spread: { name: 'Spread', control: { type: 'range', min: 0, max: 140, step: 5 } },
     tilt: { name: 'Tilt', control: { type: 'range', min: 0, max: 80, step: 1 } },

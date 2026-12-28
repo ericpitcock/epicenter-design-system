@@ -10,21 +10,21 @@ import { watchColors } from './surfaces.js'
 const LAYERS = [
   {
     id: 'control',
-    name: 'Control',
-    use: 'Inputs, buttons, checkboxes, toggles',
+    name: 'Level 2',
+    use: 'Inputs, buttons, checkboxes, and toggles on a surface',
     note: 'Checkboxes and radio buttons use the stronger border.',
     rows: [
-      { label: 'Fill', part: 'fill', token: '--interface-foreground', reads: '[data-plane="floating"] > .ep-input' },
-      { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="floating"] > .ep-input' },
+      { label: 'Fill', part: 'fill', token: '--interface-level-2', reads: '[data-plane="surface"] > .ep-input' },
+      { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="surface"] > .ep-input' },
     ],
   },
   {
     id: 'floating',
-    name: 'Floating',
+    name: 'Level 1, floating',
     use: 'Popovers, menus, dialogs, toasts',
-    note: 'The only layer with a shadow. Date pickers and search results use the stronger border, and tooltips have none.',
+    note: 'The same color as any surface, and the only one with a shadow. Date pickers and search results use the stronger border, and tooltips have none.',
     rows: [
-      { label: 'Fill', part: 'fill', token: '--interface-surface', reads: '[data-plane="floating"]' },
+      { label: 'Fill', part: 'fill', token: '--interface-level-1', reads: '[data-plane="floating"]' },
       { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="floating"]' },
       { label: 'Shadow', part: 'shadow', token: '--shadow--floating' },
       { label: 'Shadow with a backdrop', part: 'shadow', token: '--shadow--modal' },
@@ -32,21 +32,21 @@ const LAYERS = [
   },
   {
     id: 'surface',
-    name: 'Surface',
-    use: 'Cards, tables, the sidebar, banners',
-    note: 'Banners and notifications use the stronger border.',
+    name: 'Level 1',
+    use: 'Cards, tables, the sidebar, banners, and any control directly on the page',
     rows: [
-      { label: 'Fill', part: 'fill', token: '--interface-surface', reads: '[data-plane="surface"]' },
-      { label: 'Border', part: 'border', token: '--border-color', reads: '[data-plane="surface"]' },
+      { label: 'Fill', part: 'fill', token: '--interface-level-1', reads: '.layers-3d__plane--surface' },
+      { label: 'Border', part: 'border', token: '--border-color', reads: '.layers-3d__plane--surface' },
+      { label: 'Control on the page', part: 'fill', token: '--interface-level-1', reads: '[data-plane="page"] > .ep-input' },
     ],
   },
   {
     id: 'page',
-    name: 'Page',
-    use: 'Behind everything',
+    name: 'Level 0',
+    use: 'The page, behind everything',
     note: 'No border. The outline in the stack only shows where the page ends.',
     rows: [
-      { label: 'Fill', part: 'fill', token: '--interface-bg', reads: '[data-plane="page"]' },
+      { label: 'Fill', part: 'fill', token: '--interface-level-0', reads: '[data-plane="page"]' },
     ],
   },
 ]
@@ -179,21 +179,24 @@ const buildScene = () => {
     control('button', `ep-button ${className}`, el('span', 'ep-button__label', text))
 
   const floating = plane('floating', 'ep-menu', [
-    el('span', 'layers-3d__name', 'Floating'),
-    input('Control'),
-    button('', 'Control'),
+    el('span', 'layers-3d__name', 'Level 1'),
+    input('Level 2'),
+    button('', 'Level 2'),
   ])
-  const surface = plane('surface', '', [
-    el('span', 'layers-3d__name', 'Surface'),
-    input('Control'),
+  const surface = plane('surface', 'ep-level-1', [
+    el('span', 'layers-3d__name', 'Level 1'),
+    input('Level 2'),
     el('div', 'layers-3d__rows ep-table-container', Array.from({ length: 5 }, () => el('span'))),
     floating,
   ])
-  const page = plane('page', '', [el('span', 'layers-3d__name', 'Page'), surface])
+  // A control on the page is on the same level as a surface.
+  const onPage = input('Level 1')
+  onPage.dataset.plane = 'surface'
+  const page = plane('page', 'ep-level-0', [el('span', 'layers-3d__name', 'Level 0'), surface, onPage])
   const stage = el('div', 'layers-3d__stage', page)
   const scene = el('div', 'layers-3d__scene', stage)
   scene.setAttribute('role', 'img')
-  scene.setAttribute('aria-label', 'The page, a surface, a floating panel, and controls, stacked in that order')
+  scene.setAttribute('aria-label', 'The page, a surface with a control on it, and a floating panel with controls on it, stacked by level')
   return { scene, stage }
 }
 
@@ -216,7 +219,7 @@ const buildLegend = stage => {
           value,
         ])
       })),
-      el('p', '', note),
+      note ? el('p', '', note) : [],
     ])
     item.dataset.layer = id
     return item

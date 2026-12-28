@@ -46,6 +46,11 @@
   --ep-header-z-index: var(--z-index--sticky);
 }
 
+.ledger__bar .ep-search-typeahead {
+  width: 41rem;
+  max-width: 100%;
+}
+
 .ledger__main {
   display: grid;
   min-width: 0;
@@ -55,7 +60,14 @@
 }
 
 .ledger__main > .ep-banner {
-  --ep-banner-max-width: none;
+  --ep-banner-min-width: 0;
+  width: min(600px, 100%);
+}
+
+/* The button has no fill or border here, so its label is what lines up. */
+.ledger__main > .ep-banner .ep-button {
+  --ep-button-label-padding-inline: 0;
+  margin-inline-start: auto;
 }
 
 .ledger h1,

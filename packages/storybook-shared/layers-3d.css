@@ -72,7 +72,7 @@
   --scale: 1.1;
 
   /* Sinks the page as the stack grows, so the stack stays centered. */
-  transform: scale(var(--scale)) rotateX(var(--tilt)) rotateZ(var(--turn)) translateZ(calc(var(--spread) * -1.5));
+  transform: scale(var(--scale)) rotateX(var(--tilt)) rotateZ(var(--turn)) translateZ(calc(var(--spread) * -1));
   transform-style: preserve-3d;
   transition: transform var(--duration--default) ease;
 }
@@ -94,14 +94,11 @@
   transition: none;
 }
 
-.layers-3d__plane,
-.layers-3d__control {
+/* Only the planes lift. Whatever sits on one stays flat against it. */
+.layers-3d__plane {
   transform: translateZ(var(--spread));
   transform-style: preserve-3d;
   transition: transform var(--duration--default) ease;
-}
-
-.layers-3d__plane {
   position: relative;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius--large);
@@ -136,6 +133,13 @@
   background: var(--interface-surface);
   gap: 2rem;
   inset: 3rem 3rem 5rem;
+}
+
+.layers-3d__plane--page > .ep-input {
+  position: absolute;
+  right: 3rem;
+  bottom: 1rem;
+  width: 20rem;
 }
 
 .layers-3d__plane--surface > .ep-input {
@@ -267,8 +271,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layers-3d__stage,
-  .layers-3d__plane,
-  .layers-3d__control {
+  .layers-3d__plane {
     transition: none;
   }
 }
