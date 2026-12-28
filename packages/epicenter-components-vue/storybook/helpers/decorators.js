@@ -1,7 +1,7 @@
 const centeredBg = () => {
   return {
     template: `
-      <div class="decorator decorator--centered decorator--bg">
+      <div class="decorator decorator--centered decorator--bg ep-level-0">
         <story />
       </div>
     `
@@ -11,7 +11,7 @@ const centeredBg = () => {
 const centeredSurface = () => {
   return {
     template: `
-      <div class="decorator decorator--centered decorator--surface">
+      <div class="decorator decorator--centered decorator--surface ep-level-1">
         <story />
       </div>
     `
@@ -31,7 +31,7 @@ const centeredCyanBlueGradient = () => {
 const paddedBg = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--bg">
+      <div class="decorator decorator--padded decorator--bg ep-level-0">
         <story />
       </div>
     `
@@ -41,7 +41,7 @@ const paddedBg = () => {
 const paddedSurface = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--surface">
+      <div class="decorator decorator--padded decorator--surface ep-level-1">
         <story />
       </div>
     `
@@ -51,7 +51,7 @@ const paddedSurface = () => {
 const surfaceOverflow = () => {
   return {
     template: `
-      <div class="decorator decorator--surface decorator--overflow">
+      <div class="decorator decorator--surface ep-level-1 decorator--overflow">
         <story />
       </div>
     `
@@ -61,7 +61,7 @@ const surfaceOverflow = () => {
 const surface = () => {
   return {
     template: `
-      <div class="decorator--padded decorator--surface" style="min-height: 100%;">
+      <div class="decorator--padded decorator--surface ep-level-1" style="min-height: 100%;">
         <story />
       </div>
     `
@@ -71,7 +71,7 @@ const surface = () => {
 const paddedSurfaceOverflow = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--surface decorator--overflow">
+      <div class="decorator decorator--padded decorator--surface ep-level-1 decorator--overflow">
         <story />
       </div>
     `
@@ -81,7 +81,7 @@ const paddedSurfaceOverflow = () => {
 const paddedBgOverflow = () => {
   return {
     template: `
-      <div class="decorator decorator--padded decorator--bg decorator--overflow">
+      <div class="decorator decorator--padded decorator--bg ep-level-0 decorator--overflow">
         <story />
       </div>
     `

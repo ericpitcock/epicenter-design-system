@@ -105,14 +105,14 @@ h6 {
 }
 
 .ep-menu-default {
-  --ep-menu-bg-color: var(--interface-overlay);
+  --ep-menu-bg-color: var(--interface-surface);
   --ep-menu-border-color: var(--border-color--lighter);
   --ep-menu-border-radius: var(--border-radius--default);
   --ep-menu-divider-border-color: var(--border-color--lighter);
 }
 
 .ep-menu-subtle {
-  --ep-menu-bg-color: var(--interface-foreground);
+  --ep-menu-bg-color: var(--interface-surface);
   --ep-menu-border-color: var(--border-color);
   --ep-menu-border-radius: var(--border-radius--default);
   --ep-menu-divider-border-color: var(--border-color);

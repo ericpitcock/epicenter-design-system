@@ -6,48 +6,61 @@
 # it resolves to exactly the gray the ramp holds; give the seed some chroma and
 # every surface, border and text color below tints together.
 
-# Interface
+# Levels
+# A color belongs to a level, not to a kind of element. Level 0 is the page,
+# level 1 is what sits on it, and level 2 is a control on that. What a component
+# reads depends on where it is: see scss/utilities/_levels.scss.
+interface-level-0:
+  dark: oklch(from var(--neutral-color) 0.2591 c h)
+  light: oklch(from var(--neutral-color) 0.945 c h)
+interface-level-1:
+  dark: oklch(from var(--neutral-color) 0.29 c h)
+  light: oklch(from var(--neutral-color) 0.975 c h)
+interface-level-2:
+  dark: oklch(from var(--neutral-color) 0.32 c h)
+  light: oklch(from var(--neutral-color) 1 c h)
+# An accent is 0.02 darker than its level: stripes and hovers.
+interface-level-0--accent:
+  dark: oklch(from var(--neutral-color) 0.239 c h)
+  light: oklch(from var(--neutral-color) 0.925 c h)
+interface-level-1--accent:
+  dark: oklch(from var(--neutral-color) 0.27 c h)
+  light: oklch(from var(--neutral-color) 0.955 c h)
+
+# The page and the surfaces on it, by name. --interface-foreground and
+# --interface-overlay follow the area they are in, so _levels.scss declares them.
 interface-bg:
-  dark: neutral(430)
-  light: neutral(50)
+  dark: var(--interface-level-0)
+  light: var(--interface-level-0)
 interface-bg--accent:
-  dark: neutral(420)
-  light: neutral(40)
+  dark: var(--interface-level-0--accent)
+  light: var(--interface-level-0--accent)
 interface-surface:
-  dark: neutral(440)
-  light: neutral(30)
+  dark: var(--interface-level-1)
+  light: var(--interface-level-1)
 interface-surface--accent:
-  dark: neutral(420)
-  light: neutral(50)
+  dark: var(--interface-level-1--accent)
+  light: var(--interface-level-1--accent)
 interface-surface--inverse:
   dark: neutral(30)
   light: neutral(440)
-interface-foreground:
-  dark: neutral(430)
-  light: neutral(20)
-interface-foreground--accent:
-  dark: neutral(420)
-  light: neutral(10)
-interface-overlay:
-  dark: neutral(390)
-  light: neutral(10)
-interface-overlay--accent:
-  dark: neutral(380)
-  light: neutral(0)
 
 # Borders
 border-color:
-  dark: neutral(390)
-  light: neutral(100)
-# TODO: in the light theme this resolves to --border-color, so it is not actually
-# lighter — the name only holds in dark. Left as-is deliberately: changing it
-# shifts every component that uses it. Revisit as a design decision, not a fix.
+  dark: oklch(from var(--neutral-color) 0.37 c h)
+  light: oklch(from var(--neutral-color) 0.86 c h)
+# Stronger than --border-color: lighter in dark, darker in light.
 border-color--lighter:
-  dark: neutral(350)
-  light: var(--border-color)
+  dark: oklch(from var(--neutral-color) 0.44 c h)
+  light: oklch(from var(--neutral-color) 0.8 c h)
 border-color--disabled:
-  dark: neutral(400)
-  light: neutral(70)
+  dark: oklch(from var(--neutral-color) 0.34 c h)
+  light: oklch(from var(--neutral-color) 0.91 c h)
+
+# A quiet fill that works on any level, such as a badge's.
+muted-fill:
+  dark: rgba(0, 0, 0, 0.12)
+  light: rgba(0, 0, 0, 0.04)
 
 # Overlay
 overlay-color:
@@ -59,6 +72,10 @@ overlay-color:
 box-shadow-color:
   dark: rgba(0, 0, 0, 0.3)
   light: rgba(0, 0, 0, 0.1)
+# Under anything that floats over live content.
+box-shadow-color--floating:
+  dark: rgba(0, 0, 0, 0.5)
+  light: rgba(0, 0, 0, 0.18)
 # light-dark() only takes colors, so a whole shadow keeps its offsets in `geometry`
 # and pairs just the color.
 drop-shadow:

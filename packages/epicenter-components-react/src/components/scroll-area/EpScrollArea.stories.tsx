@@ -25,7 +25,7 @@ const meta: Meta<EpScrollAreaProps> = {
   component: EpScrollArea,
   decorators: [
     Story => (
-      <div className="decorator decorator--padded decorator--bg">
+      <div className="decorator decorator--padded decorator--bg ep-level-0">
         <Story />
       </div>
     ),

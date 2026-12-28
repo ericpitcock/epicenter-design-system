@@ -48,9 +48,12 @@ Grayscale is HSL triplets with no `hsl()` wrapper, `gray-0` (white) through `gra
 `tokens/color/themes.yaml` defines light/dark pairs:
 
 ```yaml
-interface-bg:
-  dark: neutral(430)
-  light: neutral(50)
+interface-level-0:
+  dark: oklch(from var(--neutral-color) 0.2591 c h)
+  light: oklch(from var(--neutral-color) 0.945 c h)
+interface-surface--inverse:
+  dark: neutral(30)
+  light: neutral(440)
 status-danger-text-color:
   dark: oklch(from var(--status-danger-color) calc(l + 0.08) calc(c * 0.85) h)
   light: oklch(from var(--status-danger-color) calc(l - 0.08) c h)
@@ -62,18 +65,21 @@ build converts pairs to `light-dark()`:
 
 ```css
 :root { color-scheme: light dark; }
-:root { --interface-bg: light-dark(oklch(from var(--neutral-color) 0.9234 c h), oklch(from var(--neutral-color) 0.2591 c h)); }
+:root { --interface-level-0: light-dark(oklch(from var(--neutral-color) 0.945 c h), oklch(from var(--neutral-color) 0.2591 c h)); }
 ```
 
 Theme is activated via `html.light-theme` or `html.dark-theme` classes.
 
 ## Interface custom properties
 
-Semantic layers for surfaces — see [interface-custom-properties-guide.md](../../interface-custom-properties-guide.md):
-- `--interface-bg` — page background
-- `--interface-surface` — cards, panels
-- `--interface-foreground` — inputs, interactive elements
-- `--interface-overlay` — modals, tooltips
+Colors belong to a level: 0 is the page, 1 is what sits on it, 2 is a control on that. See
+[THEMING.md](../../packages/epicenter-styles/THEMING.md) and `scss/utilities/_levels.scss`:
+- `--interface-bg` — the page, level 0
+- `--interface-surface` — cards, menus, dialogs, and other panels, level 1
+- `--interface-foreground`, `--interface-overlay` — controls, one level above the area they are in
+- `--interface-level`, `--interface-level--accent` — the area itself, and its stripes and hovers
+
+`ep-level-0` marks an area of the page and `ep-level-1` a surface. Unmarked areas count as level 1.
 
 ## Component SCSS conventions
 

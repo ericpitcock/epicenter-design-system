@@ -86,6 +86,18 @@ say. Light and dark are not separate themes — one set of seeds covers both. Th
 guide, with recipes, ships in the package as
 [THEMING.md](https://github.com/ericpitcock/epicenter-design-system/blob/main/packages/epicenter-styles/THEMING.md).
 
+## The page and its surfaces
+
+Add `ep-level-0` to any area that is the page itself, such as `<main>`, and `ep-level-1` to
+your own panels inside it. Controls then stand out from whatever they are on. Cards, menus,
+and dialogs don't need a class.
+
+```html
+<main class="ep-level-0">
+  <section class="ep-level-1">…</section>
+</main>
+```
+
 ## Your app's global styles
 
 Put your global stylesheet in a cascade layer of its own, and load it after the package

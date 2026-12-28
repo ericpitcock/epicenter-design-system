@@ -366,4 +366,4 @@ export const LAYERS_3D_DESCRIPTION =
   'Drag the stack to turn it, or use the controls. Set the spread and both ' +
   'angles to 0 to see it flat. Everything is painted by the stylesheet, and the ' +
   'numbers are what the browser painted: OKLCH lightness, then hex. The colors ' +
-  'follow the theme, the brand, and the Surfaces control.'
+  'follow the theme and the brand.'

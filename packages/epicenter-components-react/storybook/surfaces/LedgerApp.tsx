@@ -33,7 +33,7 @@ import { MoreHorizontal } from '@ericpitcock/epicenter-icons-react/MoreHorizonta
 import { Notification01 } from '@ericpitcock/epicenter-icons-react/Notification01.jsx'
 import { Search01 } from '@ericpitcock/epicenter-icons-react/Search01.jsx'
 import { Settings01 } from '@ericpitcock/epicenter-icons-react/Settings01.jsx'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   COLUMNS,
@@ -50,8 +50,6 @@ import {
   commandGroups,
   searchCustomers,
 } from '../../../storybook-shared/ledger.js'
-import { addSurfacesCss } from '../../../storybook-shared/surfaces.js'
-import levelsCss from '../../../storybook-shared/levels.css?inline'
 
 const groups = commandGroups({
   add: <Add01 />,
@@ -88,12 +86,7 @@ const RowActions = ({ number }: { number: string }) => (
   </EpDropdown>
 )
 
-export const LedgerApp = ({ open, surfaces }: { open: string, surfaces: string }) => {
-  useLayoutEffect(
-    () => addSurfacesCss(surfaces === 'Levels' ? levelsCss : null),
-    [surfaces],
-  )
-
+export const LedgerApp = ({ open }: { open: string }) => {
   const root = useRef<HTMLDivElement>(null)
 
   const [workspace, setWorkspace] = useState<string | number>(1)

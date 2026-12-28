@@ -1,6 +1,5 @@
 import { LAYERS_3D_ARGS, LAYERS_3D_DESCRIPTION } from '../../../../storybook-shared/layers-3d.js'
 import { LEDGER_DESCRIPTION, OPEN_OPTIONS } from '../../../../storybook-shared/ledger.js'
-import { SURFACE_OPTIONS } from '../../../../storybook-shared/surfaces.js'
 import Layers3d from './Layers3d.vue'
 import LedgerApp from './LedgerApp.vue'
 import '../../../../storybook-shared/layers-3d.css'
@@ -16,10 +15,9 @@ export const ExampleApp = args => ({
   setup: () => ({ args }),
   template: '<ledger-app v-bind="args" />',
 })
-ExampleApp.args = { open: 'Filters popover', surfaces: 'Levels' }
+ExampleApp.args = { open: 'Filters popover' }
 ExampleApp.argTypes = {
   open: { name: 'Open', options: OPEN_OPTIONS, control: { type: 'select' } },
-  surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
 }
 ExampleApp.parameters = {
   docs: { description: { story: LEDGER_DESCRIPTION } },
@@ -32,12 +30,11 @@ export const LayersIn3D = args => ({
   template: '<layers3d v-bind="args" />',
 })
 LayersIn3D.storyName = 'Layers in 3D'
-LayersIn3D.args = { ...LAYERS_3D_ARGS, surfaces: 'Levels' }
+LayersIn3D.args = { ...LAYERS_3D_ARGS }
 LayersIn3D.argTypes = {
   spread: { name: 'Spread', control: { type: 'range', min: 0, max: 140, step: 5 } },
   tilt: { name: 'Tilt', control: { type: 'range', min: 0, max: 80, step: 1 } },
   turn: { name: 'Turn', control: { type: 'range', min: -180, max: 180, step: 1 } },
-  surfaces: { name: 'Surfaces', options: SURFACE_OPTIONS, control: { type: 'inline-radio' } },
 }
 LayersIn3D.parameters = {
   docs: { description: { story: LAYERS_3D_DESCRIPTION } },

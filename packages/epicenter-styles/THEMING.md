@@ -233,10 +233,49 @@ cascade-layer reason:
 
 ```css
 :root {
-  --interface-overlay: light-dark(#ffffff, #1a1a1a);
+  --interface-level-1: light-dark(#fafafa, #1a1a1a);
   --primary-color--300: oklch(0.8 0.12 257);
 }
 ```
+
+### Levels: the page, surfaces, and controls
+
+Interface colors belong to a level, not to a kind of element:
+
+| Token | Level | What is on it |
+|---|---|---|
+| `--interface-level-0` | The page | The background behind everything |
+| `--interface-level-1` | A surface | Cards, menus, dialogs, toasts, and anything else on the page |
+| `--interface-level-2` | A control on a surface | Inputs, buttons, checkboxes, toggles |
+
+A control is painted one level above wherever it is. Everything is assumed to be on a
+surface, so mark the areas that are the page itself, and any surface of your own inside one:
+
+```html
+<main class="ep-level-0">
+  <ep-input />                    <!-- level 1 -->
+  <section class="ep-level-1">
+    <ep-input />                  <!-- level 2 -->
+  </section>
+</main>
+```
+
+Both classes also paint the background. Cards, menus, dialogs, and the other panels in the
+package are level 1 without a class.
+
+To change the colors, set the three level tokens and the two accents
+(`--interface-level-0--accent`, `--interface-level-1--accent`) on `:root`. In your own CSS,
+these follow the area an element is in:
+
+| Token | Value |
+|---|---|
+| `--interface-level` | The level of the area |
+| `--interface-level--accent` | Slightly darker: stripes and hovers |
+| `--interface-level-up` | The level of a control there |
+
+`--interface-bg` is level 0 and `--interface-surface` is level 1. `--interface-foreground`
+and `--interface-overlay` are the level of a control in the current area, so setting them on
+`:root` doesn't reach inside cards, menus, or dialogs. Set the level tokens instead.
 
 ### Scope a theme to part of a page
 

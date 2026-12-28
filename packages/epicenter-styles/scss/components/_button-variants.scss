@@ -59,13 +59,13 @@ $solid-variants: (
 // The remaining variants sit on interface surfaces, so their states come from the
 // theme rather than from a darkening step.
 .ep-button-var--secondary {
-  --ep-button-bg-color: var(--interface-surface);
+  --ep-button-bg-color: var(--interface-foreground);
   --ep-button-border-color: var(--border-color);
   --ep-button-text-color: var(--text-color--loud);
-  --ep-button-hover-bg-color: var(--interface-surface--accent);
+  --ep-button-hover-bg-color: var(--interface-foreground);
   --ep-button-hover-border-color: var(--border-color--lighter);
   --ep-button-hover-text-color: var(--text-color--loud);
-  --ep-button-active-bg-color: var(--interface-surface);
+  --ep-button-active-bg-color: var(--interface-foreground);
   --ep-button-active-border-color: var(--border-color);
   --ep-button-active-text-color: var(--text-color);
 }

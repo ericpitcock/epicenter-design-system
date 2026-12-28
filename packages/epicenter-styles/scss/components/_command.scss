@@ -62,8 +62,9 @@
   --ep-command-item-bg-color: transparent;
   --ep-command-item-text-color: inherit;
   --ep-command-item-font-size: var(--font-size--default);
-  --ep-command-item-selected-bg-color: var(--interface-foreground--accent);
-  --ep-command-item-selected-border-color: var(--border-color);
+  // The same tint as a hovered table row, with a stronger edge.
+  --ep-command-item-selected-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--ep-command-bg-color));
+  --ep-command-item-selected-border-color: color-mix(in oklab, var(--primary-color) 50%, var(--ep-command-bg-color));
   --ep-command-item-selected-text-color: var(--text-color--loud);
   --ep-command-item-disabled-text-color: var(--text-color--disabled);
   --ep-command-item-icon-size: 1.6rem;

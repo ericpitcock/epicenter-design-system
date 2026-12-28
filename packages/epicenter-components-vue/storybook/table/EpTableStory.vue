@@ -144,7 +144,7 @@
             </ep-button>
           </template>
           <template #content>
-            <ep-container class="column-filter-container">
+            <ep-container class="column-filter-container ep-level-1">
               <ep-flex class="flex-col gap-10">
                 <ep-checkbox
                   v-for="filter in columnFilters"
@@ -277,7 +277,7 @@
 
   .column-filter-container {
     --ep-container-min-width: max-content;
-    --ep-container-bg-color: var(--interface-overlay);
+    --ep-container-bg-color: var(--interface-surface);
     --ep-container-border-radius: var(--border-radius--default);
     --ep-container-border-width: 0.1rem;
     --ep-container-border-color: var(--border-color--lighter);

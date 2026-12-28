@@ -125,7 +125,7 @@ const columns = [
 </template>
 ```
 
-Sticky cells need an opaque background. It defaults to `--interface-surface`; on any other surface, set `--ep-table-sticky-column-bg-color`.
+Sticky cells need an opaque background. It takes the color of the level the table is on, so mark an area directly on the page with `ep-level-0`. On any other background, set `--ep-table-sticky-column-bg-color`.
 
 `.ep-table-container` has to be the element that scrolls sideways. If an ancestor scrolls instead, the columns still stick, but the edge line never shows: set `--ep-table-sticky-column-rest-border-color` to keep it on, and give that ancestor its own `scroll-padding`.
 

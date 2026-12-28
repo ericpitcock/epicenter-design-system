@@ -50,21 +50,8 @@
     commandGroups,
     searchCustomers,
   } from '../../../../storybook-shared/ledger.js'
-  import { addSurfacesCss } from '../../../../storybook-shared/surfaces.js'
-  import levelsCss from '../../../../storybook-shared/levels.css?inline'
 
-  const {
-    open = 'Filters popover',
-    surfaces = 'Levels',
-  } = defineProps<{ open?: string, surfaces?: string }>()
-
-  watch(
-    () => surfaces,
-    (value, _, onCleanup) => {
-      onCleanup(addSurfacesCss(value === 'Levels' ? levelsCss : null))
-    },
-    { immediate: true },
-  )
+  const { open = 'Filters popover' } = defineProps<{ open?: string }>()
 
   const root = useTemplateRef<HTMLDivElement>('root')
 

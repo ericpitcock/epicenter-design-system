@@ -89,5 +89,4 @@ export const LEDGER_DESCRIPTION =
   'A made-up invoicing app that uses every layer at once: the page, raised ' +
   'panels and cards, a table, and every kind of floating panel. ' +
   'The Open control picks which panel is showing. Everything on screen works, ' +
-  'so open the menus and tooltips to compare them. Surfaces switches between ' +
-  'colors set by level and the package as it is.'
+  'so open the menus and tooltips to compare them.'
