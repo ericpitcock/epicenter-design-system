@@ -57,6 +57,8 @@ export interface EpManageMenuProps {
   options: ManageMenuOption[]
   /** The size of every control, as on EpButton. Select and the select-mode controls beside it are always small. */
   size?: EpButtonProps['size']
+  /** The button variant of the bar: the picker and the actions button beside it. */
+  variant?: 'primary' | 'secondary'
   /** The selected option's value. */
   value: string | number
 }
@@ -101,6 +103,7 @@ export function EpManageMenu({
   onCreate,
   options,
   size = 'default',
+  variant = 'primary',
   value,
 }: EpManageMenuProps) {
   const [draft, setDraft] = useState('')
@@ -373,7 +376,7 @@ export function EpManageMenu({
               {({ props }) => (
                 <EpButton
                   {...props}
-                  className="ep-button-var--primary"
+                  className={`ep-button-var--${variant}`}
                   size={size}
                   disabled={disabled}
                   iconLeft={indicator ? <span className="ep-manage-menu__indicator" aria-hidden="true" /> : undefined}
@@ -544,7 +547,7 @@ export function EpManageMenu({
                 {({ props }) => (
                   <EpButton
                     {...props}
-                    className="ep-button-var--primary"
+                    className={`ep-button-var--${variant}`}
                     size={size}
                     disabled={disabled}
                     ariaLabel={`Actions for ${selected?.label}`}

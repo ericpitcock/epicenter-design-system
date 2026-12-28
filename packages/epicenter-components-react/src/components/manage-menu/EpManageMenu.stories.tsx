@@ -12,6 +12,7 @@ const meta: Meta<typeof EpManageMenu> = {
   argTypes: {
     label: { name: 'Label', control: 'text' },
     size: { name: 'Size', control: 'radio', options: ['small', 'default', 'large', 'xlarge'] },
+    variant: { name: 'Variant', control: 'radio', options: ['primary', 'secondary'] },
     indicator: { name: 'Indicator', control: 'boolean' },
     disabled: { name: 'Disabled', control: 'boolean' },
     creatable: { name: 'Creatable', control: 'boolean' },
@@ -23,6 +24,7 @@ const meta: Meta<typeof EpManageMenu> = {
   args: {
     label: 'Workspace',
     size: 'large',
+    variant: 'primary',
     indicator: false,
     disabled: false,
     creatable: true,

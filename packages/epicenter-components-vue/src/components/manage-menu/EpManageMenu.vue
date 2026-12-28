@@ -33,6 +33,8 @@
     options: ManageMenuOption[]
     /** The size of every control, as on EpButton. Select and the select-mode controls beside it are always small. */
     size?: Size
+    /** The button variant of the bar: the picker and the actions button beside it. */
+    variant?: 'primary' | 'secondary'
   }
 
   const {
@@ -44,6 +46,7 @@
     label = 'Workspace',
     options,
     size = 'default',
+    variant = 'primary',
   } = defineProps<Props>()
 
   // The component owns picking and creating; the consumer owns the list and
@@ -275,7 +278,7 @@
           <template #trigger="{ attrs, on }">
             <ep-button
               v-bind="attrs"
-              class="ep-button-var--primary"
+              :class="`ep-button-var--${variant}`"
               :size="size"
               :disabled="disabled"
               v-on="on"
@@ -506,7 +509,7 @@
           <template #trigger="{ attrs, on }">
             <ep-button
               v-bind="attrs"
-              class="ep-button-var--primary"
+              :class="`ep-button-var--${variant}`"
               :size="size"
               :disabled="disabled"
               :aria-label="`Actions for ${selected?.label}`"

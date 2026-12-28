@@ -17,6 +17,11 @@ export default {
       options: ['small', 'default', 'large', 'xlarge'],
       control: { type: 'radio' },
     },
+    variant: {
+      name: 'Variant',
+      options: ['primary', 'secondary'],
+      control: { type: 'radio' },
+    },
     indicator: {
       name: 'Indicator',
       control: { type: 'boolean' },
@@ -44,6 +49,7 @@ export default {
   args: {
     label: 'Workspace',
     size: 'large',
+    variant: 'primary',
     indicator: false,
     disabled: false,
     creatable: true,
