@@ -1,5 +1,7 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, provide, ref, useSlots, useTemplateRef } from 'vue'
+  import { computed, inject, nextTick, onBeforeUnmount, provide, ref, useSlots, useTemplateRef } from 'vue'
+
+  import { createSubmenuAim } from '../../utils/submenu-aim'
 
   type MenuItemType = 'item' | 'divider' | 'section'
 
@@ -22,6 +24,7 @@
 
   const showSubmenu = ref(false)
   const menuItemRef = useTemplateRef<HTMLDivElement>('menuItemRef')
+  const submenuRef = useTemplateRef<HTMLDivElement>('submenuRef')
   const hasSubmenu = computed(() => !!slots.submenu)
 
   provide('closeParentSubmenu', () => {
@@ -137,17 +140,32 @@
     }
   }
 
-  const onMouseover = (): void => {
-    if (hasSubmenu.value) {
+  // Keeps the submenu open while the pointer moves diagonally toward it
+  const submenuAim = createSubmenuAim({
+    getItem: () => menuItemRef.value,
+    getSubmenu: () => submenuRef.value,
+    open: () => {
       showSubmenu.value = true
+    },
+    close: () => {
+      // Hiding the submenu would drop focus to the body
+      if (submenuRef.value?.contains(document.activeElement)) {
+        menuItemRef.value?.focus({ preventScroll: true })
+      }
+      showSubmenu.value = false
+    },
+    leave: () => {
+      if (!menuItemRef.value?.contains(document.activeElement)) {
+        showSubmenu.value = false
+      }
     }
+  })
+
+  const onMouseover = (): void => {
+    if (hasSubmenu.value) submenuAim.onMouseover()
   }
 
-  const onMouseleave = (): void => {
-    if (!menuItemRef.value?.contains(document.activeElement)) {
-      showSubmenu.value = false
-    }
-  }
+  onBeforeUnmount(submenuAim.destroy)
 </script>
 
 <template>
@@ -176,7 +194,8 @@
     @click="onClick"
     @keydown="onKeydown"
     @mouseover="onMouseover"
-    @mouseleave="onMouseleave"
+    @mousemove="submenuAim.onMousemove"
+    @mouseleave="submenuAim.onMouseleave"
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
@@ -185,6 +204,7 @@
     <div
       v-if="$slots.submenu"
       v-show="showSubmenu"
+      ref="submenuRef"
       class="ep-menu__item__sub-menu"
       role="menu"
     >

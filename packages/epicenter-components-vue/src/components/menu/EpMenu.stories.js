@@ -235,3 +235,52 @@ Menu.args = {
   showHeader: false,
   showFooter: false,
 }
+
+/**
+ * Two neighbouring items with submenus. Move diagonally from Export to PDF and
+ * its submenu stays open; pause on Move along the way and Move's opens instead.
+ */
+export const Submenus = args => ({
+  components: { EpButton, EpMenu, EpMenuItem, ArrowRight01 },
+  setup() {
+    const items = [
+      { label: 'Export', submenu: ['JPG', 'PNG', 'SVG', 'PDF'] },
+      { label: 'Move', submenu: ['Projects', 'Archive', 'Shared'] },
+      { label: 'Rename' },
+      { label: 'Duplicate' },
+      { label: 'Delete' }
+    ]
+
+    return { args, items }
+  },
+  template: `
+    <ep-menu style="width: 18rem;">
+      <ep-menu-item v-for="item in items" :key="item.label">
+        <ep-button class="ep-button--menu-item" :size="args.size" tabindex="-1">
+          {{ item.label }}
+          <template v-if="item.submenu" #icon-right>
+            <arrow-right01 />
+          </template>
+        </ep-button>
+        <template v-if="item.submenu" #submenu>
+          <ep-menu style="width: 14rem;">
+            <ep-menu-item v-for="label in item.submenu" :key="label">
+              <ep-button class="ep-button--menu-item" :size="args.size" tabindex="-1">
+                {{ label }}
+              </ep-button>
+            </ep-menu-item>
+          </ep-menu>
+        </template>
+      </ep-menu-item>
+    </ep-menu>
+  `
+})
+
+Submenus.args = {
+  size: 'default',
+}
+
+Submenus.argTypes = {
+  showHeader: { table: { disable: true } },
+  showFooter: { table: { disable: true } },
+}

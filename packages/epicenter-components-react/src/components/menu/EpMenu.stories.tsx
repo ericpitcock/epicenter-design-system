@@ -244,3 +244,41 @@ export const Menu: Story = {
     )
   }
 }
+
+const submenuItems: MenuItem[] = [
+  {
+    type: 'item',
+    label: 'Export',
+    iconRight: ArrowRight01,
+    submenu: ['JPG', 'PNG', 'SVG', 'PDF'].map(label => ({ type: 'item', label }))
+  },
+  {
+    type: 'item',
+    label: 'Move',
+    iconRight: ArrowRight01,
+    submenu: ['Projects', 'Archive', 'Shared'].map(label => ({ type: 'item', label }))
+  },
+  { type: 'item', label: 'Rename' },
+  { type: 'item', label: 'Duplicate' },
+  { type: 'item', label: 'Delete' }
+]
+
+/**
+ * Two neighbouring items with submenus. Move diagonally from Export to PDF and
+ * its submenu stays open; pause on Move along the way and Move's opens instead.
+ */
+export const Submenus: Story = {
+  argTypes: {
+    showHeader: { table: { disable: true } },
+    showFooter: { table: { disable: true } },
+  },
+  render: () => (
+    <div style={{ width: '18rem' }}>
+      <EpMenu>
+        {submenuItems.map((item, index) =>
+          renderMenuItem(item, index, label => console.log('clicked:', label))
+        )}
+      </EpMenu>
+    </div>
+  )
+}
