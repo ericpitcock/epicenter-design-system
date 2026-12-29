@@ -99,6 +99,9 @@
 
   &__sub-menu {
     position: absolute;
+    // Above the items after this one, which would otherwise cover the strip
+    // where the submenu overlaps the menu and take the pointer there.
+    z-index: 1;
     top: var(--ep-menu-sub-menu-top);
     left: calc(100% - var(--ep-menu-sub-menu-offset));
     // Own compositing layer: Safari clips repaints of a popover's descendants

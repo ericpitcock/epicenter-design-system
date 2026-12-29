@@ -1,4 +1,6 @@
-import React, { useRef, useState, useCallback, createContext, useContext, KeyboardEvent } from 'react'
+import React, { useRef, useState, useCallback, useEffect, createContext, useContext, KeyboardEvent } from 'react'
+
+import { createSubmenuAim } from '../../utils/submenu-aim'
 
 export type MenuItemType = 'item' | 'divider' | 'section'
 
@@ -46,6 +48,7 @@ export const EpMenuItem = React.forwardRef<HTMLDivElement, EpMenuItemProps>(
   ) => {
     const [showSubmenu, setShowSubmenu] = useState(false)
     const menuItemRef = useRef<HTMLDivElement>(null)
+    const submenuRef = useRef<HTMLDivElement>(null)
     const hasSubmenu = Boolean(submenu)
 
     // Inject parent's close function (if this item is in a submenu)
@@ -186,19 +189,32 @@ export const EpMenuItem = React.forwardRef<HTMLDivElement, EpMenuItemProps>(
       }
     }
 
-    const handleMouseover = (event: React.MouseEvent<HTMLDivElement>) => {
-      if (hasSubmenu) {
-        setShowSubmenu(true)
-      }
-      onMouseOver?.(event)
-    }
-
-    const handleMouseleave = () => {
-      // Only hide submenu on mouse leave if no element within this menu item has focus
-      // This prevents submenu from hiding when using keyboard navigation
-      if (!menuItemRef.current?.contains(document.activeElement)) {
+    // Keeps the submenu open while the pointer moves diagonally toward it
+    const [submenuAim] = useState(() => createSubmenuAim({
+      getItem: () => menuItemRef.current,
+      getSubmenu: () => submenuRef.current,
+      open: () => setShowSubmenu(true),
+      close: () => {
+        // Hiding the submenu would drop focus to the body
+        if (submenuRef.current?.contains(document.activeElement)) {
+          menuItemRef.current?.focus({ preventScroll: true })
+        }
         setShowSubmenu(false)
+      },
+      leave: () => {
+        // Only hide submenu on mouse leave if no element within this menu item has focus
+        // This prevents submenu from hiding when using keyboard navigation
+        if (!menuItemRef.current?.contains(document.activeElement)) {
+          setShowSubmenu(false)
+        }
       }
+    }))
+
+    useEffect(() => submenuAim.destroy, [submenuAim])
+
+    const handleMouseover = (event: React.MouseEvent<HTMLDivElement>) => {
+      if (hasSubmenu) submenuAim.onMouseover()
+      onMouseOver?.(event)
     }
 
     // Render divider
@@ -239,7 +255,8 @@ export const EpMenuItem = React.forwardRef<HTMLDivElement, EpMenuItemProps>(
           onClick={handleClick}
           onKeyDown={handleKeydown}
           onMouseOver={handleMouseover}
-          onMouseLeave={handleMouseleave}
+          onMouseMove={submenuAim.onMousemove}
+          onMouseLeave={submenuAim.onMouseleave}
           onFocus={onFocus}
           onFocusCapture={handleFocusIn}
           onBlur={handleFocusOut}
@@ -247,6 +264,7 @@ export const EpMenuItem = React.forwardRef<HTMLDivElement, EpMenuItemProps>(
           {children}
           {submenu && (
             <div
+              ref={submenuRef}
               className="ep-menu__item__sub-menu"
               role="menu"
               style={{ display: showSubmenu ? undefined : 'none' }}
