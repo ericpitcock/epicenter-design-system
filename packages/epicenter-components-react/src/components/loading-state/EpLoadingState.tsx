@@ -7,13 +7,27 @@ interface LoadingMessage {
   message?: string;
 }
 
+export type EpLoadingSurface =
+  | 'aurora'
+  | 'sheen'
+  | 'horizon'
+  | 'halo'
+  | 'grain'
+  | 'dither'
+  | 'ripple'
+  | 'scan'
+  | 'moire'
+  | 'mosaic';
+
 export interface EpLoadingStateProps {
   /** Additional CSS classes */
   className?: string;
-  /** Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring */
+  /** Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring, or to nothing when `surface` is set */
   loader?: React.ReactNode;
   /** Message object containing icon and message text to display while loading */
   message?: LoadingMessage;
+  /** Animated full-bleed background shown instead of the default loader */
+  surface?: EpLoadingSurface;
 }
 
 // Static markup, built once at module load rather than on every render
@@ -51,7 +65,8 @@ const NO_MESSAGE: LoadingMessage = { icon: '', message: '' };
  */
 export const EpLoadingState: React.FC<EpLoadingStateProps> = ({
   message = NO_MESSAGE,
-  loader = spinner,
+  surface,
+  loader = surface ? undefined : spinner,
   className = '',
 }) => {
   const iconContainer = useRef<HTMLDivElement>(null);
@@ -65,9 +80,17 @@ export const EpLoadingState: React.FC<EpLoadingStateProps> = ({
 
   return (
     <div className={`ep-loading${className ? ` ${className}` : ''}`}>
-      <div ref={iconContainer} className="ep-loading__icon-container">
-        {loader}
-      </div>
+      {surface && (
+        <div
+          className={`ep-loading-surface ep-loading-surface--${surface}`}
+          aria-hidden="true"
+        />
+      )}
+      {(!surface || loader) && (
+        <div ref={iconContainer} className="ep-loading__icon-container">
+          {loader}
+        </div>
+      )}
       <div className="ep-loading__message-container">
         <p>{message.message}</p>
       </div>

@@ -7803,6 +7803,109 @@
       ]
     },
     {
+      "block": "loading-surface",
+      "class": ".ep-loading-surface",
+      "file": "packages/epicenter-styles/scss/components/_loading-surface.scss",
+      "properties": [
+        {
+          "name": "--ep-loading-surface-accent-bg-image",
+          "default": "none",
+          "group": "surface",
+          "part": "accent",
+          "state": null,
+          "property": "bg-image"
+        },
+        {
+          "name": "--ep-loading-surface-accent-tone-color",
+          "default": "color-mix(in oklab, var(--text-color) 40%, transparent)",
+          "group": "surface",
+          "part": "accent",
+          "state": null,
+          "property": "tone-color"
+        },
+        {
+          "name": "--ep-loading-surface-bg-color",
+          "default": "transparent",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-color"
+        },
+        {
+          "name": "--ep-loading-surface-bg-image",
+          "default": "none",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "bg-image"
+        },
+        {
+          "name": "--ep-loading-surface-duration",
+          "default": "8s",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "duration"
+        },
+        {
+          "name": "--ep-loading-surface-inset",
+          "default": "0",
+          "group": "layout",
+          "part": null,
+          "state": null,
+          "property": "inset"
+        },
+        {
+          "name": "--ep-loading-surface-low-opacity",
+          "default": "0",
+          "group": "effect",
+          "part": "low",
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-loading-surface-opacity",
+          "default": "0.16",
+          "group": "effect",
+          "part": null,
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-loading-surface-rest-opacity",
+          "default": "1",
+          "group": "effect",
+          "part": "rest",
+          "state": null,
+          "property": "opacity"
+        },
+        {
+          "name": "--ep-loading-surface-size",
+          "default": "1.2rem",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "size"
+        },
+        {
+          "name": "--ep-loading-surface-tone-color",
+          "default": "color-mix(in oklab, var(--text-color) 60%, transparent)",
+          "group": "surface",
+          "part": null,
+          "state": null,
+          "property": "tone-color"
+        },
+        {
+          "name": "--ep-loading-surface-width",
+          "default": "150cqmax",
+          "group": "box",
+          "part": null,
+          "state": null,
+          "property": "width"
+        }
+      ]
+    },
+    {
       "block": "logo",
       "class": ".ep-logo",
       "file": "packages/epicenter-styles/scss/components/_logo.scss",

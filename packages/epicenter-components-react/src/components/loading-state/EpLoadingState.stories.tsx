@@ -16,6 +16,7 @@ import {
   EpLoaderSpin,
   EpLoaderSquares,
   EpLoadingState,
+  type EpLoadingSurface,
   EpMenu,
   EpMenuItem,
   EpTable,
@@ -43,6 +44,19 @@ const loaderComponents: Record<string, ComponentType> = {
   Orbit: EpLoaderOrbit,
   Squares: EpLoaderSquares,
 };
+
+const surfaces: EpLoadingSurface[] = [
+  'aurora',
+  'sheen',
+  'horizon',
+  'halo',
+  'grain',
+  'dither',
+  'ripple',
+  'scan',
+  'moire',
+  'mosaic',
+];
 
 const visibleColumns = columns.filter(column => column.key !== 'id');
 
@@ -86,6 +100,7 @@ const pageStyles = `
 
 type LoadingStateStoryProps = {
   loading: boolean;
+  surface: EpLoadingSurface | 'none';
   loader: string;
   loaderColor: 'Default' | 'Primary';
   message: string;
@@ -95,7 +110,7 @@ type LoadingStateDemoProps = LoadingStateStoryProps & {
   onLoadingChange: (loading: boolean) => void;
 };
 
-const LoadingStateDemo = ({ loading, loader, loaderColor, message, onLoadingChange }: LoadingStateDemoProps) => {
+const LoadingStateDemo = ({ loading, surface, loader, loaderColor, message, onLoadingChange }: LoadingStateDemoProps) => {
   const Loader = loaderComponents[loader];
   const [tableData, setTableData] = useState(() => fakeTableData(30));
   // The message of a running refresh; the Message control shows otherwise
@@ -198,7 +213,8 @@ const LoadingStateDemo = ({ loading, loader, loaderColor, message, onLoadingChan
                 <EpLoadingState
                   className={loaderColor === 'Primary' ? 'ep-loading--primary' : ''}
                   message={{ message: refreshMessage ?? message }}
-                  loader={<Loader />}
+                  surface={surface === 'none' ? undefined : surface}
+                  loader={surface === 'none' ? <Loader /> : undefined}
                 />
               )
               : (
@@ -226,13 +242,19 @@ const meta: Meta<LoadingStateStoryProps & { className?: string }> = {
       name: 'Loading',
       control: { type: 'boolean' },
     },
+    surface: {
+      name: 'Surface',
+      options: ['none', ...surfaces],
+      control: { type: 'select' },
+    },
     loader: {
       name: 'Loader',
       options: Object.keys(loaderComponents),
       control: { type: 'radio' },
+      if: { arg: 'surface', eq: 'none' },
     },
     loaderColor: {
-      name: 'Loader Color',
+      name: 'Color',
       options: ['Default', 'Primary'],
       control: { type: 'radio' },
     },
@@ -262,8 +284,34 @@ export const LoadingState: StoryObj<LoadingStateStoryProps> = {
   },
   args: {
     loading: true,
+    surface: 'none',
     loader: 'Dots',
     loaderColor: 'Default',
     message: 'Loading data…',
+  },
+};
+
+export const Surfaces: StoryObj<LoadingStateStoryProps> = {
+  render: ({ loaderColor, message }) => (
+    <div style={{ display: 'grid', width: '100%', gap: '2rem', gridTemplateColumns: 'repeat(auto-fill, minmax(36rem, 1fr))' }}>
+      {surfaces.map(surface => (
+        <div key={surface} style={{ position: 'relative', height: '26rem' }}>
+          <EpLoadingState
+            className={loaderColor === 'Primary' ? 'ep-loading--primary' : ''}
+            message={{ message: message || surface }}
+            surface={surface}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  args: {
+    loaderColor: 'Primary',
+    message: '',
+  },
+  argTypes: {
+    loading: { table: { disable: true } },
+    surface: { table: { disable: true } },
+    loader: { table: { disable: true } },
   },
 };

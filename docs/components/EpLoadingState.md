@@ -6,11 +6,12 @@
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
 | `message` | Message object containing icon and message text to display while loading. | `LoadingMessage` | `-` |
+| `surface` | Animated full-bleed background shown instead of the default loader. | `LoadingSurface` | `-` |
 
 ## Slots
 | Name | Description |
 |------|-------------|
-| `loader` | Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring. |
+| `loader` | Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring, or to nothing when `surface` is set. |
 
 
 ::: info
@@ -30,9 +31,23 @@ This component does not use events.
     message: string
   }
 
+  type LoadingSurface =
+    | 'aurora'
+    | 'sheen'
+    | 'horizon'
+    | 'halo'
+    | 'grain'
+    | 'dither'
+    | 'ripple'
+    | 'scan'
+    | 'moire'
+    | 'mosaic'
+
   interface Props {
     /** Message object containing icon and message text to display while loading. */
     message?: LoadingMessage
+    /** Animated full-bleed background shown instead of the default loader. */
+    surface?: LoadingSurface
   }
 
   const {
@@ -40,6 +55,7 @@ This component does not use events.
       icon: '',
       message: '',
     },
+    surface,
   } = defineProps<Props>()
 
   defineOptions({ name: 'EpLoadingState' })
@@ -60,10 +76,17 @@ This component does not use events.
 <template>
   <div class="ep-loading">
     <div
+      v-if="surface"
+      class="ep-loading-surface"
+      :class="`ep-loading-surface--${surface}`"
+      aria-hidden="true"
+    />
+    <div
+      v-if="!surface || $slots.loader"
       ref="iconContainer"
       class="ep-loading__icon-container"
     >
-      <!-- @slot Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring. -->
+      <!-- @slot Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring, or to nothing when `surface` is set. -->
       <slot name="loader">
         <svg
           width="38"
@@ -144,9 +167,16 @@ This component does not use events.
   background: var(--ep-loading-bg-color);
   gap: var(--ep-loading-gap);
 
-  // The loader in the brand color; the message keeps the text color.
+  // The loader in the brand color; the message keeps the text color. A surface
+  // follows this modifier too, in _loading-surface.scss.
   &--primary {
     --ep-loading-icon-text-color: var(--primary-color);
+  }
+
+  // The background is opaque, so the blur does not show, but under a moving
+  // surface it is redrawn every frame and halves the frame rate.
+  &:has(> .ep-loading-surface) {
+    --ep-loading-backdrop-filter: none;
   }
 
   &__icon-container {
@@ -175,6 +205,10 @@ This component does not use events.
     flex: 1;
     align-items: flex-start;
     justify-content: center;
+  }
+  // A surface takes the loader's place, so the message has the center to itself.
+  .ep-loading-surface + &__message-container {
+    align-items: center;
   }
 }
 

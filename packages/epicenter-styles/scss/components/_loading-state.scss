@@ -30,9 +30,16 @@
   background: var(--ep-loading-bg-color);
   gap: var(--ep-loading-gap);
 
-  // The loader in the brand color; the message keeps the text color.
+  // The loader in the brand color; the message keeps the text color. A surface
+  // follows this modifier too, in _loading-surface.scss.
   &--primary {
     --ep-loading-icon-text-color: var(--primary-color);
+  }
+
+  // The background is opaque, so the blur does not show, but under a moving
+  // surface it is redrawn every frame and halves the frame rate.
+  &:has(> .ep-loading-surface) {
+    --ep-loading-backdrop-filter: none;
   }
 
   &__icon-container {
@@ -61,5 +68,9 @@
     flex: 1;
     align-items: flex-start;
     justify-content: center;
+  }
+  // A surface takes the loader's place, so the message has the center to itself.
+  .ep-loading-surface + &__message-container {
+    align-items: center;
   }
 }

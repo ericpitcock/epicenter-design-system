@@ -1,0 +1,418 @@
+// Full-bleed loading treatments: one element that fills EpLoadingState, painted
+// by its two pseudo-elements. Everything is CSS, so Vue and React share it.
+// Three rules hold for every variant:
+//   - only transform, translate, rotate, scale and opacity animate, so the work
+//     stays on the compositor however large the surface is
+//   - the resting state, with no animation, is a finished picture: that is what
+//     a user who prefers reduced motion sees
+//   - color comes from the two tone properties, never from the variant
+@use 'sass:list';
+@use 'sass:math';
+
+// Eased stops. A straight fade to transparent shows its edge on a large area.
+@function soft-stops($color, $reach: 100%) {
+  @return #{$color} 0%,
+    color-mix(in oklab, #{$color} 74%, transparent) #{$reach * 0.25},
+    color-mix(in oklab, #{$color} 36%, transparent) #{$reach * 0.5},
+    color-mix(in oklab, #{$color} 10%, transparent) #{$reach * 0.75},
+    transparent #{$reach};
+}
+
+@function svg-image($width, $height, $content) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='#{$width}' height='#{$height}' viewBox='0 0 #{$width} #{$height}' preserveAspectRatio='none' shape-rendering='crispEdges'%3E#{$content}%3C/svg%3E");
+}
+
+// One period of a gradient, ordered-dithered with a 4×4 Bayer matrix. The matrix
+// repeats every 4 cells, so moving the tile in steps of 4 leaves the matrix in
+// place and only the gradient appears to travel.
+$dither-period: 128;
+
+@function dither-tile($rows, $peak) {
+  $matrix: (0 8 2 10) (12 4 14 6) (3 11 1 9) (15 7 13 5);
+  $path: '';
+
+  @for $y from 0 to $rows {
+    $level: $peak * (0.5 - 0.5 * math.cos(math.div($y, $rows) * 360deg));
+
+    @for $x from 0 to 4 {
+      $threshold: math.div(list.nth(list.nth($matrix, $y % 4 + 1), $x + 1) + 0.5, 16);
+
+      @if $level > $threshold {
+        $path: '#{$path}M#{$x} #{$y}h1v1h-1z';
+      }
+    }
+  }
+
+  @return svg-image(4, $rows, "%3Cpath d='#{$path}'/%3E");
+}
+
+// A block of cells at mixed strengths. The seed changes which cells are strong.
+$mosaic-cells: 12;
+
+@function mosaic-tile($seed) {
+  $paths: ('', '', '', '');
+  $random: $seed;
+
+  @for $y from 0 to $mosaic-cells {
+    @for $x from 0 to $mosaic-cells {
+      // A Lehmer generator rather than math.random(), so every build is the same.
+      $random: ($random * 16807) % 2147483647;
+      $level: $random % 9 + 1;
+
+      @if $level <= 4 {
+        $paths: list.set-nth($paths, $level, '#{list.nth($paths, $level)}M#{$x} #{$y}h1v1h-1z');
+      }
+    }
+  }
+
+  $content: '';
+
+  @for $level from 1 through 4 {
+    $content: "#{$content}%3Cpath fill-opacity='#{$level * 0.25}' d='#{list.nth($paths, $level)}'/%3E";
+  }
+
+  @return svg-image($mosaic-cells, $mosaic-cells, $content);
+}
+
+$grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 -2.2'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+
+// A square that still covers the surface when turned.
+@mixin centered-square {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: var(--ep-loading-surface-width);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.ep-loading-surface {
+  --ep-loading-surface-tone-color: color-mix(in oklab, var(--text-color) 60%, transparent);
+  --ep-loading-surface-accent-tone-color: color-mix(in oklab, var(--text-color) 40%, transparent);
+  --ep-loading-surface-opacity: 0.16;
+  --ep-loading-surface-duration: 8s;
+  --ep-loading-surface-size: 1.2rem;
+  --ep-loading-surface-inset: 0;
+  --ep-loading-surface-width: 150cqmax;
+  // Where a fading layer rests, and how far down it fades.
+  --ep-loading-surface-rest-opacity: 1;
+  --ep-loading-surface-low-opacity: 0;
+  --ep-loading-surface-bg-color: transparent;
+  --ep-loading-surface-bg-image: none;
+  --ep-loading-surface-accent-bg-image: none;
+
+  position: absolute;
+  z-index: var(--z-index--negative);
+  overflow: hidden;
+  // The pseudo-elements size against the surface with cqmax, so a rotating or
+  // growing square covers it at any aspect ratio.
+  border-radius: inherit;
+  background-color: var(--ep-loading-surface-bg-color);
+  container-type: size;
+  inset: 0;
+  opacity: var(--ep-loading-surface-opacity);
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    position: absolute;
+    animation-duration: var(--ep-loading-surface-duration);
+    animation-iteration-count: infinite;
+    background-image: var(--ep-loading-surface-bg-image);
+    content: '';
+    inset: var(--ep-loading-surface-inset);
+    opacity: var(--ep-loading-surface-rest-opacity);
+  }
+
+  &::after {
+    background-image: var(--ep-loading-surface-accent-bg-image);
+  }
+
+  // The brand color and its rotated hue, for the surface as for a loader.
+  .ep-loading--primary & {
+    --ep-loading-surface-tone-color: var(--primary-color);
+    --ep-loading-surface-accent-tone-color: var(--accent-color);
+  }
+
+  // Two fields of color drifting past each other.
+  &--aurora {
+    --ep-loading-surface-opacity: 0.28;
+    --ep-loading-surface-duration: 9s;
+    --ep-loading-surface-inset: -30%;
+    --ep-loading-surface-bg-image: radial-gradient(45% 50% at 34% 36%, #{soft-stops(var(--ep-loading-surface-tone-color))});
+    --ep-loading-surface-accent-bg-image: radial-gradient(42% 48% at 68% 64%, #{soft-stops(var(--ep-loading-surface-accent-tone-color))});
+
+    &::before,
+    &::after {
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-drift;
+      animation-timing-function: ease-in-out;
+    }
+
+    &::after {
+      animation-delay: calc(var(--ep-loading-surface-duration) * -0.4);
+      animation-direction: alternate-reverse;
+    }
+  }
+
+  // One wide band of light crossing at an angle.
+  &--sheen {
+    --ep-loading-surface-opacity: 0.18;
+    --ep-loading-surface-duration: 3.2s;
+    --ep-loading-surface-bg-image: linear-gradient(105deg, transparent 15%, color-mix(in oklab, var(--ep-loading-surface-tone-color) 30%, transparent) 35%, var(--ep-loading-surface-tone-color) 50%, color-mix(in oklab, var(--ep-loading-surface-accent-tone-color) 30%, transparent) 65%, transparent 85%);
+
+    &::before {
+      animation-name: ep-loading-surface-cross;
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  // Light coming up from the bottom edge and settling again.
+  &--horizon {
+    --ep-loading-surface-opacity: 0.3;
+    --ep-loading-surface-duration: 5s;
+    --ep-loading-surface-low-opacity: 0.35;
+    --ep-loading-surface-bg-image: radial-gradient(90% 85% at 40% 100%, #{soft-stops(var(--ep-loading-surface-tone-color))});
+    --ep-loading-surface-accent-bg-image: radial-gradient(75% 60% at 75% 100%, #{soft-stops(var(--ep-loading-surface-accent-tone-color))});
+
+    &::before,
+    &::after {
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-rise;
+      animation-timing-function: ease-in-out;
+      transform-origin: bottom;
+    }
+
+    &::after {
+      animation-delay: calc(var(--ep-loading-surface-duration) * -0.6);
+    }
+  }
+
+  // A glow running around the inside edge; the middle stays clear.
+  &--halo {
+    --ep-loading-surface-opacity: 0.5;
+    --ep-loading-surface-duration: 6s;
+    --ep-loading-surface-size: 5.6rem;
+    --ep-loading-surface-bg-image: conic-gradient(transparent 0%, var(--ep-loading-surface-tone-color) 22%, transparent 48%, var(--ep-loading-surface-accent-tone-color) 74%, transparent 100%);
+
+    mask-image:
+      linear-gradient(to right, #{soft-stops(black, 50%)}),
+      linear-gradient(to left, #{soft-stops(black, 50%)}),
+      linear-gradient(to bottom, #{soft-stops(black, 50%)}),
+      linear-gradient(to top, #{soft-stops(black, 50%)});
+    mask-position: left, right, top, bottom;
+    mask-repeat: no-repeat;
+    mask-size:
+      calc(var(--ep-loading-surface-size) * 2) 100%,
+      calc(var(--ep-loading-surface-size) * 2) 100%,
+      100% calc(var(--ep-loading-surface-size) * 2),
+      100% calc(var(--ep-loading-surface-size) * 2);
+
+    &::before {
+      @include centered-square;
+
+      animation-name: ep-loading-surface-turn;
+      animation-timing-function: linear;
+    }
+  }
+
+  // Film grain over a slow swell of color.
+  &--grain {
+    --ep-loading-surface-opacity: 0.3;
+    --ep-loading-surface-duration: 6s;
+    --ep-loading-surface-size: 25.6rem;
+    --ep-loading-surface-low-opacity: 0.2;
+    --ep-loading-surface-bg-image: linear-gradient(120deg, var(--ep-loading-surface-tone-color), var(--ep-loading-surface-accent-tone-color));
+    --ep-loading-surface-accent-bg-image: radial-gradient(70% 80% at 50% 50%, #{soft-stops(var(--ep-loading-surface-tone-color))});
+
+    &::before {
+      animation-duration: calc(var(--ep-loading-surface-duration) / 6);
+      animation-name: ep-loading-surface-jitter;
+      animation-timing-function: step-end;
+      inset: calc(var(--ep-loading-surface-size) * -1);
+      mask-image: $grain-tile;
+      mask-size: var(--ep-loading-surface-size);
+    }
+
+    &::after {
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-swell;
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  // A gradient in 1-bit ordered dither, rolling down through a fixed matrix.
+  &--dither {
+    --ep-loading-surface-opacity: 0.24;
+    --ep-loading-surface-duration: 7s;
+    --ep-loading-surface-size: 0.3rem;
+    --ep-loading-surface-bg-image: linear-gradient(90deg, var(--ep-loading-surface-tone-color), var(--ep-loading-surface-accent-tone-color));
+
+    &::before {
+      top: calc(var(--ep-loading-surface-size) * #{-$dither-period});
+      animation-name: ep-loading-surface-roll;
+      animation-timing-function: steps(math.div($dither-period, 4));
+      mask-image: dither-tile($dither-period, 0.7);
+      mask-size: calc(var(--ep-loading-surface-size) * 4) calc(var(--ep-loading-surface-size) * #{$dither-period});
+    }
+  }
+
+  // Rings spreading from the center through a grid of dots.
+  &--ripple {
+    --ep-loading-surface-opacity: 0.45;
+    --ep-loading-surface-duration: 5s;
+    --ep-loading-surface-bg-color: color-mix(in oklab, var(--ep-loading-surface-tone-color) 22%, transparent);
+    --ep-loading-surface-bg-image: radial-gradient(closest-side, transparent 45%, var(--ep-loading-surface-tone-color) 75%, transparent 100%);
+    --ep-loading-surface-accent-bg-image: radial-gradient(closest-side, transparent 45%, var(--ep-loading-surface-accent-tone-color) 75%, transparent 100%);
+
+    mask-image: radial-gradient(circle, black 0.1rem, transparent 0.15rem);
+    mask-position: center;
+    mask-size: var(--ep-loading-surface-size) var(--ep-loading-surface-size);
+
+    &::before,
+    &::after {
+      @include centered-square;
+
+      animation-name: ep-loading-surface-spread;
+      animation-timing-function: linear;
+      scale: 0.5;
+    }
+
+    &::after {
+      animation-delay: calc(var(--ep-loading-surface-duration) * -0.5);
+      scale: 1;
+    }
+  }
+
+  // Fine horizontal lines, lit by a beam passing down them.
+  &--scan {
+    --ep-loading-surface-opacity: 0.32;
+    --ep-loading-surface-duration: 4s;
+    --ep-loading-surface-size: 0.4rem;
+    --ep-loading-surface-bg-color: color-mix(in oklab, var(--ep-loading-surface-tone-color) 18%, transparent);
+    --ep-loading-surface-bg-image: linear-gradient(to bottom, transparent 10%, color-mix(in oklab, var(--ep-loading-surface-accent-tone-color) 35%, transparent) 50%, var(--ep-loading-surface-tone-color) 80%, transparent 90%);
+
+    mask-image: linear-gradient(to bottom, black 0.1rem, transparent 0.1rem);
+    mask-size: 100% var(--ep-loading-surface-size);
+
+    &::before {
+      animation-name: ep-loading-surface-fall;
+      animation-timing-function: linear;
+    }
+  }
+
+  // Two sets of fine rings sliding over each other; the interference moves.
+  &--moire {
+    --ep-loading-surface-opacity: 0.2;
+    --ep-loading-surface-duration: 14s;
+    --ep-loading-surface-size: 1rem;
+    --ep-loading-surface-bg-image: repeating-radial-gradient(circle, transparent 0, var(--ep-loading-surface-tone-color) calc(var(--ep-loading-surface-size) * 0.25), transparent calc(var(--ep-loading-surface-size) * 0.5), transparent var(--ep-loading-surface-size));
+    --ep-loading-surface-accent-bg-image: repeating-radial-gradient(circle, transparent 0, var(--ep-loading-surface-accent-tone-color) calc(var(--ep-loading-surface-size) * 0.25), transparent calc(var(--ep-loading-surface-size) * 0.5), transparent var(--ep-loading-surface-size));
+
+    // Fades out toward the center, where the message is.
+    mask-image: radial-gradient(farthest-corner, transparent 12%, black 90%);
+
+    &::before,
+    &::after {
+      @include centered-square;
+
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-slide;
+      animation-timing-function: ease-in-out;
+      transform: translateX(-3%);
+    }
+
+    &::after {
+      animation-direction: alternate-reverse;
+      transform: translateX(3%);
+    }
+  }
+
+  // A field of square cells trading places in strength.
+  &--mosaic {
+    --ep-loading-surface-opacity: 0.16;
+    --ep-loading-surface-duration: 2.4s;
+    --ep-loading-surface-size: 2.4rem;
+    --ep-loading-surface-rest-opacity: 0.5;
+    --ep-loading-surface-low-opacity: 0.05;
+    --ep-loading-surface-bg-image: linear-gradient(120deg, var(--ep-loading-surface-tone-color), var(--ep-loading-surface-accent-tone-color));
+    --ep-loading-surface-accent-bg-image: linear-gradient(120deg, var(--ep-loading-surface-tone-color), var(--ep-loading-surface-accent-tone-color));
+
+    &::before,
+    &::after {
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-trade;
+      animation-timing-function: ease-in-out;
+      mask-image: mosaic-tile(4099);
+      mask-size: calc(var(--ep-loading-surface-size) * #{$mosaic-cells}) calc(var(--ep-loading-surface-size) * #{$mosaic-cells});
+    }
+
+    &::after {
+      animation-direction: alternate-reverse;
+      mask-image: mosaic-tile(7919);
+    }
+  }
+}
+
+@keyframes ep-loading-surface-drift {
+  from { transform: translate(-12%, -8%) scale(0.9); }
+  50% { transform: translate(8%, -4%) scale(1.15); }
+  to { transform: translate(14%, 12%) scale(1); }
+}
+
+@keyframes ep-loading-surface-cross {
+  from { transform: translateX(-90%); }
+  to { transform: translateX(90%); }
+}
+
+@keyframes ep-loading-surface-rise {
+  from { opacity: var(--ep-loading-surface-low-opacity); transform: scaleY(0.55); }
+  to { opacity: 1; transform: scale(1.15, 1.05); }
+}
+
+@keyframes ep-loading-surface-turn {
+  to { rotate: 1turn; }
+}
+
+// Whole-tile-safe offsets: the tile repeats, so any jump lands on more grain.
+@keyframes ep-loading-surface-jitter {
+  0% { transform: translate(0, 0); }
+  12.5% { transform: translate(-6rem, 4rem); }
+  25% { transform: translate(5rem, -9rem); }
+  37.5% { transform: translate(-11rem, -3rem); }
+  50% { transform: translate(8rem, 7rem); }
+  62.5% { transform: translate(-3rem, 12rem); }
+  75% { transform: translate(12rem, -5rem); }
+  87.5% { transform: translate(-8rem, -11rem); }
+}
+
+@keyframes ep-loading-surface-swell {
+  from { opacity: var(--ep-loading-surface-low-opacity); transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes ep-loading-surface-roll {
+  to { transform: translateY(calc(var(--ep-loading-surface-size) * #{$dither-period})); }
+}
+
+@keyframes ep-loading-surface-spread {
+  from { opacity: 0; scale: 0; }
+  25% { opacity: 1; }
+  to { opacity: 0; scale: 1.2; }
+}
+
+@keyframes ep-loading-surface-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes ep-loading-surface-slide {
+  from { transform: translate(-3%, -1%); }
+  to { transform: translate(3%, 1%); }
+}
+
+@keyframes ep-loading-surface-trade {
+  from { opacity: var(--ep-loading-surface-low-opacity); }
+  to { opacity: 1; }
+}
