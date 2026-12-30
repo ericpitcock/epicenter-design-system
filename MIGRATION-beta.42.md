@@ -141,6 +141,13 @@ used to be darker.
   keep the tighter `--shadow--modal`. `EpMenu` in a dropdown, `EpManageMenu`,
   `EpSearchTypeahead`, and the `EpInlineEdit` actions now have one too, so remove any you
   added to them.
+- If you put `EpMenu` inside a dropdown panel of your own, each menu now casts a shadow inside
+  that panel. Turn it off on the menus and put the shadow on the panel:
+
+  ```css
+  .my-panel { box-shadow: var(--shadow--dropdown); }
+  .my-panel .ep-menu { --ep-menu-shadow: none; }
+  ```
 
 `--border-color--lighter` is darker than `--border-color` in light and lighter in dark. It used
 to be the same color in light.
