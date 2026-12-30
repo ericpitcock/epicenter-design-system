@@ -1,0 +1,55 @@
+// Levels: where something is decides its color.
+// Level 0 is the page, level 1 is what sits on it, and level 2 is a control on
+// that. A control is painted one level above its area, so an input on a card is
+// level 2 and the same input directly on the page is level 1.
+// Everything assumes it is on a surface. .ep-level-0 marks an area of the page
+// itself, and .ep-level-1 marks a surface of your own inside one. Cards, menus,
+// dialogs, and other panels are level 1 without being told.
+// Each area sets the level it is, that level's accent, and the level a control
+// in it is painted. Components read their fill from foreground and overlay, so
+// those follow the area too.
+// Last layer on purpose: a mark's background beats the component it is put on.
+:root,
+.ep-level-1,
+.ep-app-menu,
+.ep-banner,
+.ep-browser-frame,
+.ep-card,
+.ep-command,
+.ep-dialog,
+.ep-dropdown__container,
+.enrichment-preview,
+.ep-footer,
+.ep-inline-edit__actions,
+.ep-manage-menu__panel,
+.ep-menu,
+.ep-notification,
+.ep-search-typeahead-dropdown,
+.ep-sign-in,
+.ep-toast,
+.ep-tooltip,
+.ep-zoom-control,
+.flatpickr-calendar {
+  --interface-level: var(--interface-level-1);
+  --interface-level--accent: var(--interface-level-1--accent);
+  --interface-level-up: var(--interface-level-2);
+  --interface-foreground: var(--interface-level-up);
+  --interface-foreground--accent: var(--interface-level--accent);
+  --interface-overlay: var(--interface-level-up);
+  --interface-overlay--accent: var(--interface-level-up);
+}
+
+.ep-level-0 {
+  --interface-level: var(--interface-level-0);
+  --interface-level--accent: var(--interface-level-0--accent);
+  --interface-level-up: var(--interface-level-1);
+  --interface-foreground: var(--interface-level-up);
+  --interface-foreground--accent: var(--interface-level--accent);
+  --interface-overlay: var(--interface-level-up);
+  --interface-overlay--accent: var(--interface-level-up);
+}
+
+.ep-level-0,
+.ep-level-1 {
+  background-color: var(--interface-level);
+}

@@ -16,10 +16,11 @@
   --ep-inline-edit-actions-offset: 0.4rem;
   --ep-inline-edit-actions-padding: 0.25rem 0.5rem 0.25rem 0.75rem;
   --ep-inline-edit-actions-gap: 0.25rem;
-  --ep-inline-edit-actions-bg-color: var(--interface-overlay);
+  --ep-inline-edit-actions-bg-color: var(--interface-surface);
   --ep-inline-edit-actions-border-width: var(--border-width--hairline);
   --ep-inline-edit-actions-border-style: solid;
   --ep-inline-edit-actions-border-color: var(--border-color--lighter);
+  --ep-inline-edit-actions-shadow: var(--shadow--dropdown);
   --ep-inline-edit-actions-border-radius: var(--border-radius--default);
   --ep-inline-edit-actions-font-size: var(--font-size--tiny);
 
@@ -78,6 +79,7 @@
     border-color: var(--ep-inline-edit-actions-border-color);
     border-radius: var(--ep-inline-edit-actions-border-radius);
     background-color: var(--ep-inline-edit-actions-bg-color);
+    box-shadow: var(--ep-inline-edit-actions-shadow);
     font-size: var(--ep-inline-edit-actions-font-size);
     gap: var(--ep-inline-edit-actions-gap);
   }

@@ -65,7 +65,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-contextual-lookup-preview-bg-color` | `var(--interface-foreground)` | — |
+| `--ep-contextual-lookup-preview-bg-color` | `var(--interface-surface)` | — |
 
 ### Border
 
@@ -282,7 +282,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-contextual-lookup-preview-offset: 0.5rem;
   --ep-contextual-lookup-preview-min-width: 40rem;
   --ep-contextual-lookup-preview-padding: var(--space--5);
-  --ep-contextual-lookup-preview-bg-color: var(--interface-foreground);
+  --ep-contextual-lookup-preview-bg-color: var(--interface-surface);
   --ep-contextual-lookup-preview-border-width: var(--border-width--hairline);
   --ep-contextual-lookup-preview-border-style: solid;
   --ep-contextual-lookup-preview-border-color: var(--border-color);

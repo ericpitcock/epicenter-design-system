@@ -24,7 +24,11 @@ This component does not use events.
 
 ```vue
 <script setup lang="ts">
+  import { inject } from 'vue'
+
   import type { TableColumn } from '../../types'
+
+  import { noStickyColumns, stickyColumnsKey } from './useStickyColumns'
 
   interface Props {
     cellWidths?: Record<string, string>[]
@@ -34,12 +38,17 @@ This component does not use events.
   }
 
   const {
+    columns,
     cellWidths = [],
     showActionsMenu = false,
   } = defineProps<Props>()
 
   defineOptions({ name: 'EpTableHead' })
 
+  const {
+    stickyCell,
+    stickyActionsCell,
+  } = inject(stickyColumnsKey, noStickyColumns)
 </script>
 
 <template>
@@ -57,7 +66,8 @@ This component does not use events.
         />
         <th
           v-else
-          :style="cellWidths[columnIndex]"
+          :class="stickyCell(column).class"
+          :style="[cellWidths[columnIndex], stickyCell(column).style]"
         >
           <div>
             <span class="label">{{ column.label }}</span>
@@ -66,7 +76,8 @@ This component does not use events.
       </template>
       <th
         v-if="showActionsMenu"
-        class="ep-table__actions-menu"
+        :class="['ep-table__actions-menu', stickyActionsCell().class]"
+        :style="[cellWidths[columns.length], stickyActionsCell().style]"
       >
         <div>
           <span class="label">

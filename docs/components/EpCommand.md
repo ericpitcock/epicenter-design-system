@@ -66,7 +66,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-command-chip-selected-border-color` | `var(--border-color--lighter)` | selected |
 | `--ep-command-item-border-color` | `transparent` | — |
 | `--ep-command-item-border-radius` | `var(--border-radius--default)` | — |
-| `--ep-command-item-selected-border-color` | `var(--border-color)` | selected |
+| `--ep-command-item-selected-border-color` | `color-mix(in oklab, var(--primary-color) 50%, var(--ep-command-bg-color))` | selected |
 | `--ep-command-token-border-radius` | `var(--border-radius--full)` | — |
 
 ### Text
@@ -114,7 +114,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-command-chip-selected-bg-color` | `var(--interface-surface--accent)` | selected |
 | `--ep-command-group-label-bg-color` | `var(--ep-command-bg-color)` | — |
 | `--ep-command-item-bg-color` | `transparent` | — |
-| `--ep-command-item-selected-bg-color` | `var(--interface-foreground--accent)` | selected |
+| `--ep-command-item-selected-bg-color` | `color-mix(in oklab, var(--primary-color) 15%, var(--ep-command-bg-color))` | selected |
 | `--ep-command-token-bg-color` | `var(--interface-surface--accent)` | — |
 
 ### Spacing
@@ -1115,8 +1115,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-command-item-bg-color: transparent;
   --ep-command-item-text-color: inherit;
   --ep-command-item-font-size: var(--font-size--default);
-  --ep-command-item-selected-bg-color: var(--interface-foreground--accent);
-  --ep-command-item-selected-border-color: var(--border-color);
+  // The same tint as a hovered table row, with a stronger edge.
+  --ep-command-item-selected-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--ep-command-bg-color));
+  --ep-command-item-selected-border-color: color-mix(in oklab, var(--primary-color) 50%, var(--ep-command-bg-color));
   --ep-command-item-selected-text-color: var(--text-color--loud);
   --ep-command-item-disabled-text-color: var(--text-color--disabled);
   --ep-command-item-icon-size: 1.6rem;

@@ -17,13 +17,11 @@
   --ep-table-body-width: auto;
 
   // Surface
-  --ep-table-header-bg-color: var(--interface-surface);
+  --ep-table-header-bg-color: var(--interface-level);
 
-  // These were previously declared under .dark-theme / .light-theme, which meant
-  // they did not exist at all unless a theme class was applied. As light-dark()
-  // pairs they work off the OS preference too, like every other themed value.
-  --ep-table-row-stripe-bg-color: var(--interface-foreground);
-  --ep-table-row-hover-bg-color: light-dark(hsl(var(--gray-10)), hsl(var(--gray-450)));
+  --ep-table-row-stripe-bg-color: var(--interface-level--accent);
+  // Tinted, so a striped row still shows it is hovered. Opaque, for sticky cells.
+  --ep-table-row-hover-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--interface-level));
   --ep-table-row-selected-bg-color: var(--primary-color);
   // Was var(--white), which nothing declares — selected rows had no text color.
   --ep-table-row-selected-text-color: var(--text--white);
@@ -69,7 +67,7 @@
   // Sticky columns. Their cells need an opaque background, or the columns
   // passing beneath show through; a striped row hands its own color down by
   // reassigning this one.
-  --ep-table-sticky-column-bg-color: var(--interface-surface);
+  --ep-table-sticky-column-bg-color: var(--interface-level);
   --ep-table-sticky-column-z-index: 1;
   --ep-table-sticky-column-border-width: var(--border-width--hairline);
   --ep-table-sticky-column-border-color: var(--border-color);

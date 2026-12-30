@@ -1,0 +1,181 @@
+.ledger {
+  display: grid;
+  min-height: 100%;
+  background: var(--interface-bg);
+  grid-template-columns: 25rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+
+.ledger__sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem;
+  border-right: 1px solid var(--border-color);
+  gap: 2rem;
+  grid-row: 1 / -1;
+}
+
+.ledger__sidebar,
+.ledger__panel {
+  background: var(--interface-surface);
+}
+
+.ledger__nav {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ledger__nav a {
+  padding: 0.8rem 1.2rem;
+  border-radius: var(--border-radius--default);
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.ledger__nav a:hover {
+  background: var(--interface-surface--accent);
+}
+
+.ledger__nav a[aria-current] {
+  background: var(--interface-surface--accent);
+  color: var(--text-color--loud);
+}
+
+.ledger__bar {
+  --ep-header-padding: 0 2.4rem;
+  --ep-header-z-index: var(--z-index--sticky);
+}
+
+.ledger__bar .ep-search-typeahead {
+  width: 41rem;
+  max-width: 100%;
+}
+
+.ledger__main {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  padding: 2.4rem;
+  gap: 2rem;
+}
+
+.ledger__main > .ep-banner {
+  --ep-banner-min-width: 0;
+  width: min(600px, 100%);
+}
+
+/* The button has no fill or border here, so its label is what lines up. */
+.ledger__main > .ep-banner .ep-button {
+  --ep-button-label-padding-inline: 0;
+  margin-inline-start: auto;
+}
+
+.ledger h1,
+.ledger h2,
+.ledger h3,
+.ledger__form h3 {
+  color: var(--text-color--loud);
+}
+
+.ledger h1 {
+  font-size: var(--font-size--large);
+}
+
+.ledger__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.ledger__row--spread {
+  justify-content: space-between;
+}
+
+/* The cards and the panels below share three equal columns. */
+.ledger__stats,
+.ledger__columns {
+  display: grid;
+  align-items: start;
+  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ledger__stat-title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.ledger__panel {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  padding: 2rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius--large);
+  gap: 1.6rem;
+  grid-column: span 2;
+}
+
+.ledger__panel--side {
+  grid-column: span 1;
+}
+
+.ledger__panel .ep-table {
+  width: 100%;
+}
+
+/* Storybook gives light tables a gray hover of its own. This story shows the
+ * one each version sets. */
+.light-theme .ledger .ep-table {
+  --ep-table-row-hover-bg-color: inherit;
+}
+
+/* A set height goes on the wrapper as well as the field, which leaves no room
+ * for a label above. */
+.ledger__box .ep-textarea {
+  --ep-textarea-height: auto;
+  --ep-textarea-min-height: 8rem;
+}
+
+.ledger__form {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.ledger__popover {
+  width: 34rem;
+  padding: 2rem;
+}
+
+.ledger__box {
+  display: grid;
+  padding: 1.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius--default);
+  gap: 1.2rem;
+}
+
+.ledger__footer {
+  --ep-footer-padding: 0 2.4rem;
+}
+
+@media (width < 1200px) {
+  .ledger__panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 800px) {
+  .ledger {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .ledger__sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-color);
+    grid-row: auto;
+  }
+}

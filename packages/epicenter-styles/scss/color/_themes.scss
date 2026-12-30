@@ -1,22 +1,25 @@
 /* stylelint-disable no-duplicate-selectors */
 /* DO NOT EDIT DIRECTLY */
-$names: ('interface-bg', 'interface-bg--accent', 'interface-surface', 'interface-surface--accent', 'interface-surface--inverse', 'interface-foreground', 'interface-foreground--accent', 'interface-overlay', 'interface-overlay--accent', 'border-color', 'border-color--lighter', 'border-color--disabled', 'overlay-color', 'box-shadow-color', 'drop-shadow', 'drop-shadow--large', 'drop-shadow--large--north', 'text-color', 'text-color--disabled', 'text-color--subtle', 'text-color--loud', 'text-color--inverse', 'text-color--primary', 'text-color--link', 'text-color--danger', 'text-color--warning', 'text-color--success', 'text-selection-bg-color', 'text-selection-text-color', 'status-danger-bg-color', 'status-danger-border-color', 'status-danger-text-color', 'status-warning-bg-color', 'status-warning-border-color', 'status-warning-text-color', 'status-success-bg-color', 'status-success-border-color', 'status-success-text-color', 'status-info-bg-color', 'status-info-border-color', 'status-info-text-color', 'bg-color--alert-low', 'bg-color--alert-medium', 'bg-color--alert-high', 'bg-color--alert-critical');
+$names: ('interface-level-0', 'interface-level-1', 'interface-level-2', 'interface-level-0--accent', 'interface-level-1--accent', 'interface-bg', 'interface-bg--accent', 'interface-surface', 'interface-surface--accent', 'interface-surface--inverse', 'border-color', 'border-color--lighter', 'border-color--disabled', 'muted-fill', 'overlay-color', 'box-shadow-color', 'box-shadow-color--floating', 'drop-shadow', 'drop-shadow--large', 'drop-shadow--large--north', 'text-color', 'text-color--disabled', 'text-color--subtle', 'text-color--loud', 'text-color--inverse', 'text-color--primary', 'text-color--link', 'text-color--danger', 'text-color--warning', 'text-color--success', 'text-selection-bg-color', 'text-selection-text-color', 'status-danger-bg-color', 'status-danger-border-color', 'status-danger-text-color', 'status-warning-bg-color', 'status-warning-border-color', 'status-warning-text-color', 'status-success-bg-color', 'status-success-border-color', 'status-success-text-color', 'status-info-bg-color', 'status-info-border-color', 'status-info-text-color', 'bg-color--alert-low', 'bg-color--alert-medium', 'bg-color--alert-high', 'bg-color--alert-critical');
 
 :root {
-  --interface-bg: light-dark(oklch(from var(--neutral-color) 0.9234 c h), oklch(from var(--neutral-color) 0.2591 c h));
-  --interface-bg--accent: light-dark(oklch(from var(--neutral-color) 0.9389 c h), oklch(from var(--neutral-color) 0.2801 c h));
-  --interface-surface: light-dark(oklch(from var(--neutral-color) 0.9542 c h), oklch(from var(--neutral-color) 0.2376 c h));
-  --interface-surface--accent: light-dark(oklch(from var(--neutral-color) 0.9234 c h), oklch(from var(--neutral-color) 0.2801 c h));
+  --interface-level-0: light-dark(oklch(from var(--neutral-color) 0.945 c h), oklch(from var(--neutral-color) 0.2591 c h));
+  --interface-level-1: light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.29 c h));
+  --interface-level-2: light-dark(oklch(from var(--neutral-color) 1 c h), oklch(from var(--neutral-color) 0.32 c h));
+  --interface-level-0--accent: light-dark(oklch(from var(--neutral-color) 0.925 c h), oklch(from var(--neutral-color) 0.239 c h));
+  --interface-level-1--accent: light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.27 c h));
+  --interface-bg: light-dark(var(--interface-level-0), var(--interface-level-0));
+  --interface-bg--accent: light-dark(var(--interface-level-0--accent), var(--interface-level-0--accent));
+  --interface-surface: light-dark(var(--interface-level-1), var(--interface-level-1));
+  --interface-surface--accent: light-dark(var(--interface-level-1--accent), var(--interface-level-1--accent));
   --interface-surface--inverse: light-dark(oklch(from var(--neutral-color) 0.2376 c h), oklch(from var(--neutral-color) 0.9542 c h));
-  --interface-foreground: light-dark(oklch(from var(--neutral-color) 0.9696 c h), oklch(from var(--neutral-color) 0.2591 c h));
-  --interface-foreground--accent: light-dark(oklch(from var(--neutral-color) 0.9848 c h), oklch(from var(--neutral-color) 0.2801 c h));
-  --interface-overlay: light-dark(oklch(from var(--neutral-color) 0.9848 c h), oklch(from var(--neutral-color) 0.3411 c h));
-  --interface-overlay--accent: light-dark(oklch(from var(--neutral-color) 1 c h), oklch(from var(--neutral-color) 0.3608 c h));
-  --border-color: light-dark(oklch(from var(--neutral-color) 0.8452 c h), oklch(from var(--neutral-color) 0.3411 c h));
-  --border-color--lighter: light-dark(var(--border-color), oklch(from var(--neutral-color) 0.4184 c h));
-  --border-color--disabled: light-dark(oklch(from var(--neutral-color) 0.8923 c h), oklch(from var(--neutral-color) 0.3211 c h));
+  --border-color: light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.37 c h));
+  --border-color--lighter: light-dark(oklch(from var(--neutral-color) 0.8 c h), oklch(from var(--neutral-color) 0.44 c h));
+  --border-color--disabled: light-dark(oklch(from var(--neutral-color) 0.91 c h), oklch(from var(--neutral-color) 0.34 c h));
+  --muted-fill: light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12));
   --overlay-color: light-dark(oklch(from var(--neutral-color) 1 c h / 0.85), oklch(from var(--neutral-color) 0.2591 c h / 0.85));
   --box-shadow-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));
+  --box-shadow-color--floating: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5));
   --drop-shadow: 0 5px 8px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.2));
   --drop-shadow--large: 0 2px 20px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
   --drop-shadow--large--north: 0 -10px 10px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.25));

@@ -46,6 +46,7 @@ export const EmptyState = args => ({
   },
   template: `
     <ep-container
+      class="ep-level-1"
       :style="{
         '--ep-container-width': '100%',
         '--ep-container-bg-color': 'var(--interface-surface)',

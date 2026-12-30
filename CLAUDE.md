@@ -11,7 +11,7 @@ Additional conventions are already documented in repo files — read these when 
 - [.github/prompts/vue-component.prompt.md](.github/prompts/vue-component.prompt.md) — Vue 3 component anatomy and rules
 - [.github/prompts/react-component.prompt.md](.github/prompts/react-component.prompt.md) — React component anatomy, polymorphic `as` pattern, story template
 - [packages/epicenter-styles/THEMING.md](packages/epicenter-styles/THEMING.md) — consumer theming guide: seeds, `theme.css`, recipes
-- [interface-custom-properties-guide.md](interface-custom-properties-guide.md) — semantic surface layering (`--interface-bg`, `--interface-surface`, etc.)
+- [packages/epicenter-styles/THEMING.md](packages/epicenter-styles/THEMING.md#levels-the-page-surfaces-and-controls) — levels: what `--interface-level-0/1/2`, `ep-level-0`, and `ep-level-1` are for
 
 ## Commands
 

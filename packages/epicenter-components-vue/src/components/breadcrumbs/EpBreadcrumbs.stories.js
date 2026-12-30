@@ -74,6 +74,7 @@ export const Breadcrumbs = (args) => ({
           </ep-button>
         </nav>
         <ep-container
+          class="ep-level-1"
           :style="{
             '--ep-container-height': 'calc(100vh - 60px)',
             '--ep-container-content-padding': '1.4rem 3rem',

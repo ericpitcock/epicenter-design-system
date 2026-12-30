@@ -36,7 +36,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-inline-edit-actions-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-inline-edit-actions-bg-color` | `var(--interface-surface)` | — |
 
 ### Border
 
@@ -70,18 +70,19 @@ defaults on its root class, and a declaration on the element beats an inherited 
 |---|---|---|
 | `--ep-inline-edit-actions-offset` | `0.4rem` | — |
 
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-inline-edit-actions-shadow` | `var(--shadow--dropdown)` | — |
+| `--ep-inline-edit-disabled-opacity` | `0.5` | disabled |
+| `--ep-inline-edit-transition` | `var(--duration--fast)` | — |
+
 ### Box
 
 | Property | Default | State |
 |---|---|---|
 | `--ep-inline-edit-content-min-width` | `4rem` | — |
-
-### Effect
-
-| Property | Default | State |
-|---|---|---|
-| `--ep-inline-edit-disabled-opacity` | `0.5` | disabled |
-| `--ep-inline-edit-transition` | `var(--duration--fast)` | — |
 
 ## Component Code
 
@@ -310,10 +311,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-inline-edit-actions-offset: 0.4rem;
   --ep-inline-edit-actions-padding: 0.25rem 0.5rem 0.25rem 0.75rem;
   --ep-inline-edit-actions-gap: 0.25rem;
-  --ep-inline-edit-actions-bg-color: var(--interface-overlay);
+  --ep-inline-edit-actions-bg-color: var(--interface-surface);
   --ep-inline-edit-actions-border-width: var(--border-width--hairline);
   --ep-inline-edit-actions-border-style: solid;
   --ep-inline-edit-actions-border-color: var(--border-color--lighter);
+  --ep-inline-edit-actions-shadow: var(--shadow--dropdown);
   --ep-inline-edit-actions-border-radius: var(--border-radius--default);
   --ep-inline-edit-actions-font-size: var(--font-size--tiny);
 
@@ -372,6 +374,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     border-color: var(--ep-inline-edit-actions-border-color);
     border-radius: var(--ep-inline-edit-actions-border-radius);
     background-color: var(--ep-inline-edit-actions-bg-color);
+    box-shadow: var(--ep-inline-edit-actions-shadow);
     font-size: var(--ep-inline-edit-actions-font-size);
     gap: var(--ep-inline-edit-actions-gap);
   }

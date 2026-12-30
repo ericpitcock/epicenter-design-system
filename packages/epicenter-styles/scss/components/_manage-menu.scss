@@ -16,6 +16,7 @@
   --ep-manage-menu-panel-gap: var(--space--1);
   --ep-manage-menu-panel-bg-color: var(--interface-surface);
   --ep-manage-menu-panel-border-color: var(--border-color);
+  --ep-manage-menu-panel-shadow: var(--shadow--dropdown);
   --ep-manage-menu-panel-border-radius: var(--border-radius--large);
   // Room left between a panel that fills the viewport and the viewport's edge.
   --ep-manage-menu-panel-margin: var(--space--2);
@@ -128,6 +129,7 @@
   border: var(--border-width--hairline) solid var(--ep-manage-menu-panel-border-color);
   border-radius: var(--ep-manage-menu-panel-border-radius);
   background: var(--ep-manage-menu-panel-bg-color);
+  box-shadow: var(--ep-manage-menu-panel-shadow);
   gap: var(--ep-manage-menu-panel-gap);
 }
 

@@ -39,7 +39,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-badge-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-badge-bg-color` | `var(--muted-fill)` | — |
 
 ### Border
 
@@ -134,7 +134,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // An icon sits closer to its edge than a label does.
   --ep-badge-icon-padding-inline: var(--space--1);
   --ep-badge-gap: var(--space--1);
-  --ep-badge-bg-color: var(--interface-overlay);
+  --ep-badge-bg-color: var(--muted-fill);
   --ep-badge-border-width: var(--border-width--hairline);
   --ep-badge-border-style: solid;
   --ep-badge-border-color: var(--border-color--lighter);

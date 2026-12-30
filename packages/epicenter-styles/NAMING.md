@@ -77,8 +77,9 @@ The build fails if the styles wrap a color or a themed token leaves a gray bare.
 
 The `--gray-*` ramp still ships for direct use, but the `--interface-*`,
 `--border-color*` and `--text-color*` tokens no longer point at it: they derive from
-`--neutral-color` with the lightness of the gray step they used to reference, written
-in `themes.yaml` as `neutral(430)`. With the default seed the result is the same gray.
+`--neutral-color` with a fixed lightness, written in `themes.yaml` as an
+`oklch(from var(--neutral-color) …)` color, or as `neutral(430)` for the lightness of a
+gray step.
 
 > **Known wart:** the grayscale ramp runs 0–500 in steps of 10 while the color
 > ramps run 50–1000. So `--gray-500` is black but `--red-500` is a mid-tone. The two
@@ -93,8 +94,14 @@ Theme-aware, declared on `:root` as `light-dark()` pairs, generated from
 `tokens/color/themes.yaml`. Adding a `{ light, dark }` pair to that file is all it
 takes; the build detects the shape.
 
-Pick by layer, not by color: `bg` → `surface` → `foreground` → `overlay`, furthest
-back to closest to the viewer.
+Pick by level, not by color. `--interface-level-0` is the page, `-1` is what sits on it,
+and `-2` is a control on that. In a component, a panel's fill is `--interface-surface`
+(always level 1) and a control's is `--interface-foreground` (one level above the area it is
+in). For something that matches its area, such as a sticky cell, use `--interface-level`, and
+for a stripe or hover, `--interface-level--accent`.
+
+`scss/utilities/_levels.scss` sets the area tokens. A new component that is a panel with
+controls inside goes in its list of level 1 classes.
 
 ## Layer 3 — Global scales
 
@@ -112,11 +119,13 @@ back to closest to the viewer.
 | `--control-padding-inline--*`, `--control-icon-width--*` | same four steps |
 | `--duration--*` | fast, default, slow |
 | `--ease--*` | out, in-out |
-| `--shadow--*` | overlap, sticky, dropdown, tooltip, modal |
+| `--shadow--*` | overlap, sticky, floating, dropdown, tooltip, modal |
 | `--z-index--*` | negative, default, overlap, sticky, fixed, dropdown, tooltip, modal |
 
 `--shadow--*` and `--z-index--*` share their step names on purpose: a component
-sitting at `--z-index--dropdown` casts `--shadow--dropdown`.
+sitting at `--z-index--dropdown` casts `--shadow--dropdown`. `dropdown`, `tooltip`, and
+`modal` all default to `--shadow--floating`, so that one value changes every floating
+panel.
 
 ## Layer 4 — Component properties
 

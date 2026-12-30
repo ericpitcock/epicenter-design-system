@@ -60,7 +60,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-key-value-table-row-stripe-bg-color` | `var(--interface-foreground)` | — |
+| `--ep-key-value-table-row-stripe-bg-color` | `var(--interface-level--accent)` | — |
 
 ## Component Code
 
@@ -166,7 +166,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-key-value-table-key-padding-inline-end: var(--space--5);
   --ep-key-value-table-line-height: var(--text-line-height--normal);
   --ep-key-value-table-heading-margin-block-start: 1.5rem;
-  --ep-key-value-table-row-stripe-bg-color: var(--interface-foreground);
+  --ep-key-value-table-row-stripe-bg-color: var(--interface-level--accent);
 
   td {
     border-bottom: var(--ep-key-value-table-border-width) var(--ep-key-value-table-border-style) var(--ep-key-value-table-border-color);

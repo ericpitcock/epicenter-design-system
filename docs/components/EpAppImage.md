@@ -128,7 +128,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   const imgEl = useTemplateRef<HTMLImageElement>('imgEl')
   const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
 
-  // `visible`: no src until the box is near the viewport. The root keeps its
+  // `visible`: no src until the box is near the viewport. The src, srcset,
+  // and sizes bind as attributes (.attr): bound as properties, Vue writes an
+  // empty src for undefined and then removes it, and WebKit answers that
+  // empty src with an `error` event. The root keeps its
   // aspect-ratio box meanwhile, so the layout doesn't move when it arrives.
   const released = useInView(rootEl, {
     rootMargin,
@@ -154,6 +157,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 
   const onError = (event: Event): void => {
+    // An img with no src hasn't failed: it's waiting on `visible`. WebKit can
+    // still fire `error` on one, and the error state would drop the img for
+    // good.
+    if (!imgEl.value?.getAttribute('src')) return
     settleError()
     emit('error', event)
   }
@@ -298,15 +305,20 @@ defaults on its root class, and a declaration on the element beats an inherited 
       v2 note: art-directed <picture> requires the <img> as a direct child, so
       it would drop in here without changing the container. Deliberately out
       of scope — format fallback belongs to CDN Accept negotiation.
+
+      `sizes`, then `srcset`, then `src`, after everything else that decides
+      how to fetch. Vue sets attributes in this order, and Safari fetches as
+      soon as it has a source. A `srcset` without its `sizes` is picked from
+      as if the image filled the window, and a `src` without its `srcset` is
+      the full image, so either way round it downloads one too many.
     -->
     <img
       v-if="state !== 'error'"
       ref="imgEl"
       class="ep-app-image__img"
       :class="mode === 'free' ? 'ep-app-image__img--free' : 'ep-app-image__img--fit'"
-      :src="released ? src : undefined"
-      :srcset="released ? srcset : undefined"
-      :sizes="released && srcset ? sizes : undefined"
+      :sizes.attr="released && srcset ? sizes : undefined"
+      :srcset.attr="released ? srcset : undefined"
       :alt.attr="resolvedAlt"
       :width="width"
       :height="height"
@@ -315,6 +327,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       :decoding="decoding"
       :crossorigin="crossorigin"
       :referrerpolicy="resolvedReferrerPolicy"
+      :src.attr="released ? src : undefined"
       draggable="false"
       @load="onLoad"
       @error="onError"

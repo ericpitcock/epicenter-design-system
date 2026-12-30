@@ -2,7 +2,7 @@
 // @root .ep-tooltip-wrapper
 .ep-tooltip-wrapper {
   --ep-tooltip-padding: 1rem;
-  --ep-tooltip-bg-color: var(--interface-overlay);
+  --ep-tooltip-bg-color: var(--interface-surface);
   --ep-tooltip-text-color: var(--text-color);
   --ep-tooltip-border-radius: var(--border-radius--default);
   --ep-tooltip-font-size: var(--font-size--small);
@@ -12,10 +12,8 @@
   // other bold element came out bold.
   --ep-tooltip-font-variation-settings: var(--font-weight--regular);
 
-  // --shadow--tooltip has existed since the shadow scale was written and was
-  // wired to nothing, so a tooltip had no edge at all: --interface-overlay sits
-  // two steps from --interface-surface in both themes, and with no border and
-  // no shadow the bubble read as text printed onto whatever was behind it.
+  // The bubble is the color of the surface it usually floats over and has no
+  // border, so the shadow is its only edge.
   --ep-tooltip-box-shadow: var(--shadow--tooltip);
   --ep-tooltip-duration: var(--duration--default);
   --ep-tooltip-transition: opacity var(--ep-tooltip-duration) ease;

@@ -107,6 +107,7 @@ export const Tabs = args => ({
   },
   template: `
     <ep-container
+      class="ep-level-1"
       :style="{
         '--ep-container-max-width': '120rem',
         '--ep-container-bg-color': 'var(--interface-surface)',

@@ -76,6 +76,7 @@ export const KeyValueTable = (args) => ({
   },
   template: `
   <ep-container
+    class="ep-level-1"
     :style="{
       '--ep-container-padding': '0 3rem',
       '--ep-container-content-padding': '3rem 0 10rem 0',

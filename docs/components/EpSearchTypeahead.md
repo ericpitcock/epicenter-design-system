@@ -40,7 +40,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-search-typeahead-bg-color` | `var(--interface-overlay)` | — |
+| `--ep-search-typeahead-bg-color` | `var(--interface-surface)` | — |
 | `--ep-search-typeahead-item-selected-bg-color` | `var(--primary-color)` | selected |
 
 ### Border
@@ -80,6 +80,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
 |---|---|---|
 | `--ep-search-typeahead-offset` | `0.4rem` | — |
 | `--ep-search-typeahead-z-index` | `var(--z-index--dropdown)` | — |
+
+### Effect
+
+| Property | Default | State |
+|---|---|---|
+| `--ep-search-typeahead-shadow` | `var(--shadow--dropdown)` | — |
 
 ## Component Code
 
@@ -294,11 +300,12 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-search-typeahead-offset: 0.4rem;
   --ep-search-typeahead-max-height: 50vh;
   --ep-search-typeahead-padding: 1rem;
-  --ep-search-typeahead-bg-color: var(--interface-overlay);
+  --ep-search-typeahead-bg-color: var(--interface-surface);
   --ep-search-typeahead-border-width: var(--border-width--hairline);
   --ep-search-typeahead-border-style: solid;
   --ep-search-typeahead-border-color: var(--border-color--lighter);
   --ep-search-typeahead-border-radius: var(--border-radius--default);
+  --ep-search-typeahead-shadow: var(--shadow--dropdown);
   --ep-search-typeahead-z-index: var(--z-index--dropdown);
 
   --ep-search-typeahead-item-padding: 0.9rem 1.4rem;
@@ -326,6 +333,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
   border-color: var(--ep-search-typeahead-border-color);
   border-radius: var(--ep-search-typeahead-border-radius);
   background-color: var(--ep-search-typeahead-bg-color);
+  box-shadow: var(--ep-search-typeahead-shadow);
   overflow-y: auto;
 
   &__item {

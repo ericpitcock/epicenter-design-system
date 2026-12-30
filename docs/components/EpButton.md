@@ -307,9 +307,15 @@ defaults on its root class, and a declaration on the element beats an inherited 
     --ep-button-padding-inline-end: var(--ep-button-icon-padding-inline);
   }
 
-  &:not(:has(.ep-button__label)) {
-    --ep-button-padding-inline-start: var(--ep-button-icon-padding-inline);
-    --ep-button-padding-inline-end: var(--ep-button-icon-padding-inline);
+  // A lone icon makes a square button, whatever the icon's own width. The ratio
+  // follows the height, so it holds at every size and any custom height.
+  &:has(> .ep-button__icon:only-child) {
+    --ep-button-padding-inline-start: 0;
+    --ep-button-padding-inline-end: 0;
+
+    min-width: 0;
+    justify-content: center;
+    aspect-ratio: 1;
   }
 
   @include hover {

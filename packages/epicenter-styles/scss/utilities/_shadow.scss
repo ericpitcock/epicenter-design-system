@@ -1,10 +1,13 @@
 // Elevation scale.
 // Named for the role each elevation plays, matching the --z-index--* steps, so
 // a component that sits at --z-index--dropdown casts --shadow--dropdown.
+// Anything over live content shares --shadow--floating. A dialog has a backdrop,
+// so its shadow is tighter.
 :root {
-  --shadow--modal: 0 1rem 1rem var(--box-shadow-color);
-  --shadow--tooltip: 0 0.5rem 1rem var(--box-shadow-color);
-  --shadow--dropdown: 0 0.5rem 1rem var(--box-shadow-color);
+  --shadow--floating: 0 0.8rem 3rem var(--box-shadow-color--floating);
+  --shadow--modal: 0 0.5rem 1rem var(--box-shadow-color);
+  --shadow--tooltip: var(--shadow--floating);
+  --shadow--dropdown: var(--shadow--floating);
   --shadow--sticky: 0 0.2rem 1rem var(--box-shadow-color);
   --shadow--overlap: 0 0.2rem 0.5rem var(--box-shadow-color);
 }

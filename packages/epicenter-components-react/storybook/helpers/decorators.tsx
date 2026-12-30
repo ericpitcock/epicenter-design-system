@@ -2,13 +2,13 @@ import type { Decorator } from '@storybook/react'
 import React from 'react'
 
 export const centeredBg: Decorator = (Story) => (
-  <div className="decorator decorator--centered decorator--bg">
+  <div className="decorator decorator--centered decorator--bg ep-level-0">
     <Story />
   </div>
 )
 
 export const centeredSurface: Decorator = (Story) => (
-  <div className="decorator decorator--centered decorator--surface">
+  <div className="decorator decorator--centered decorator--surface ep-level-1">
     <Story />
   </div>
 )
@@ -20,37 +20,37 @@ export const centeredCyanBlueGradient: Decorator = (Story) => (
 )
 
 export const paddedBg: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--bg">
+  <div className="decorator decorator--padded decorator--bg ep-level-0">
     <Story />
   </div>
 )
 
 export const paddedSurface: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--surface">
+  <div className="decorator decorator--padded decorator--surface ep-level-1">
     <Story />
   </div>
 )
 
 export const surfaceOverflow: Decorator = (Story) => (
-  <div className="decorator decorator--surface decorator--overflow">
+  <div className="decorator decorator--surface ep-level-1 decorator--overflow">
     <Story />
   </div>
 )
 
 export const surface: Decorator = (Story) => (
-  <div className="decorator--padded decorator--surface" style={{ minHeight: '100%' }}>
+  <div className="decorator--padded decorator--surface ep-level-1" style={{ minHeight: '100%' }}>
     <Story />
   </div>
 )
 
 export const paddedSurfaceOverflow: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--surface decorator--overflow">
+  <div className="decorator decorator--padded decorator--surface ep-level-1 decorator--overflow">
     <Story />
   </div>
 )
 
 export const paddedBgOverflow: Decorator = (Story) => (
-  <div className="decorator decorator--padded decorator--bg decorator--overflow">
+  <div className="decorator decorator--padded decorator--bg ep-level-0 decorator--overflow">
     <Story />
   </div>
 )

@@ -137,7 +137,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
 
   const model = defineModel<boolean>({ default: false })
 
-  defineOptions({ name: 'EpToast' })
+  // A Teleport root has no element for attributes to fall through to, so class
+  // and style are bound to the toast itself.
+  defineOptions({ name: 'EpToast', inheritAttrs: false })
 
   let timer: ReturnType<typeof setTimeout> | undefined
   let remaining = 0
@@ -226,6 +228,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
 <template>
   <Teleport to="body">
     <section
+      v-bind="$attrs"
       :class="[
         'ep-toast',
         `ep-toast--${placement}`,

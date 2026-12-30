@@ -54,6 +54,17 @@ Worth knowing: because sorting is a click handler on a `<th>` rather than a butt
 | Header appears in the wrong place | An ancestor with `transform`, `filter`, `perspective`, `backdrop-filter` or `contain: paint` makes itself the containing block for `position: fixed`. |
 | Clicks on the pinned header do nothing | Something is intercepting them — check for `inert` or `pointer-events: none` on an ancestor of `.ep-table-fixed-viewport`. |
 
+##### Known issues in Safari
+
+Both affect Vue and React, with or without sticky columns. Measured frame by frame in a WebKit window on Safari 27.2, December 2026, with simulated scrolling. Chrome is not known to be affected.
+
+**The header jumps as it pins and unpins.** Safari scrolls the page before the main thread hears about it, and `useFixedHeader` shows the copy from an `IntersectionObserver`. For a frame or two the real header has scrolled away and the copy is not there yet, and the reverse happens on the way back up. Once pinned, the copy holds still.
+
+- **Tried:** revealing the copy with a `view-timeline` animation on `.ep-table-container`. It fixed the way down, but Safari sometimes hid the copy up to three frames late on the way up.
+- **Recommended fix:** move the copy out of `.ep-table-container`, into a wrapper around both, and pin it with native `position: sticky`, so nothing has to be switched on or off. The copy would then need `timeline-scope` on the wrapper to keep following the container's sideways scroll. The wrapper changes the DOM of fixed-header tables, so check any that are flex or grid items.
+
+**The pinned header can trail the body when scrolling sideways,** by up to 10px on about 5% of frames, although Safari supports scroll-driven animations. Simplifying the keyframes did not help, and writing the transform from a scroll handler was worse. A non-passive `wheel` listener on the container did keep the two together, but it makes scrolling wait on the main thread, so it was not adopted.
+
 ##### Migrating from 2.0.0-beta.6
 
 `useFixedHeader` now takes a single options object — `{ fixedTop?, scrollElement? }` — instead of four positional arguments, and returns `{ cellWidths, fixedHeader, measure, tableComponent, tableHead }`.
@@ -86,6 +97,43 @@ const columns = [
   …
 ]
 ```
+
+### `sticky`
+`sticky: 'start'` keeps a column at the left edge while the table scrolls sideways, and `sticky: 'end'` keeps it at the right. EpTable measures the columns and handles the offsets, backgrounds, edge line, and fixed header.
+
+```javascript
+const columns = [
+  { key: 'date', label: 'Date', sticky: 'start' },
+  { key: 'location', label: 'Location' },
+  { key: 'total', label: 'Total', sticky: 'end' },
+]
+```
+
+- **Sticky columns sit together at their edge:** `start` columns first, `end` columns last. EpTable logs a warning otherwise, because they would not line up with a fixed header.
+- **The actions menu** sticks with `stickyActionsMenu`, and always sticks when there is an `end` column, since it renders after them.
+- **A custom header** binds the `stickyCell` slot prop on each `<th>`, in both the `thead` and `thead-fixed` slots. For an actions menu cell, bind `stickyActionsCell()`. `EpTableHead` and `EpTableSortableHeader` do this themselves.
+
+```vue
+<template #thead="{ visibleColumns, stickyCell }">
+  <thead>
+    <tr>
+      <th
+        v-for="column in visibleColumns"
+        :key="column.key"
+        v-bind="stickyCell(column)"
+      >
+        <div><span class="label">{{ column.label }}</span></div>
+      </th>
+    </tr>
+  </thead>
+</template>
+```
+
+Sticky cells need an opaque background. It takes the color of the level the table is on, so mark an area directly on the page with `ep-level-0`. On any other background, set `--ep-table-sticky-column-bg-color`.
+
+`.ep-table-container` has to be the element that scrolls sideways. If an ancestor scrolls instead, the columns still stick, but the edge line never shows: set `--ep-table-sticky-column-rest-border-color` to keep it on, and give that ancestor its own `scroll-padding`.
+
+Sticky columns take their full width at every screen size, so stick only narrow ones on small screens.
 
 ### `filterable`
 If `filterable: true`, you’ll need to use `useColumnFilters` to manage column filtering functionality.
@@ -225,6 +273,7 @@ The `sorter` function receives two values and should return a number: -1 for sor
 | `hiddenColumns` | - | `Array` | `-` |
 | `selectable` | - | `boolean` | `-` |
 | `showActionsMenu` | - | `boolean` | `-` |
+| `stickyActionsMenu` | Keeps the actions menu in view. Implied by any `sticky: 'end'` column. | `boolean` | `-` |
 | `stickyHeader` | - | `boolean` | `-` |
 | `striped` | - | `boolean` | `-` |
 
@@ -270,6 +319,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-table-head-width` | `auto` | — |
 | `--ep-table-min-width` | `0` | — |
 | `--ep-table-pin-sentinel-size` | `0.1rem` | — |
+| `--ep-table-sticky-column-shadow-width` | `2rem` | — |
+| `--ep-table-sticky-end-width` | `0` | — |
+| `--ep-table-sticky-start-width` | `0` | — |
 | `--ep-table-width` | `auto` | — |
 
 ### Border
@@ -279,6 +331,9 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | `--ep-table-border-color` | `var(--border-color)` | — |
 | `--ep-table-border-style` | `solid` | — |
 | `--ep-table-border-width` | `var(--border-width--hairline)` | — |
+| `--ep-table-sticky-column-border-color` | `var(--border-color)` | — |
+| `--ep-table-sticky-column-border-width` | `var(--border-width--hairline)` | — |
+| `--ep-table-sticky-column-rest-border-color` | `transparent` | — |
 
 ### Spacing
 
@@ -293,9 +348,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
 |---|---|---|
 | `--ep-table-cell-vertical-align` | `middle` | — |
 | `--ep-table-container-overflow` | `auto` | — |
-| `--ep-table-fixed-offset` | `0` | — |
+| `--ep-table-fixed-offset` | `0rem` | — |
 | `--ep-table-fixed-top` | `0` | — |
 | `--ep-table-fixed-z-index` | `10` | — |
+| `--ep-table-sticky-column-offset` | `0` | — |
+| `--ep-table-sticky-column-z-index` | `1` | — |
 | `--ep-table-sticky-top` | `0` | — |
 | `--ep-table-sticky-z-index` | `var(--z-index--sticky)` | — |
 
@@ -313,25 +370,32 @@ defaults on its root class, and a declaration on the element beats an inherited 
 | Property | Default | State |
 |---|---|---|
 | `--ep-table-fixed-box-shadow` | `0 0.2rem 1.1rem var(--box-shadow-color)` | — |
+| `--ep-table-fixed-end-translate-x` | `0` | — |
+| `--ep-table-fixed-start-translate-x` | `0` | — |
 
 ### Surface
 
 | Property | Default | State |
 |---|---|---|
-| `--ep-table-header-bg-color` | `var(--interface-surface)` | — |
-| `--ep-table-row-hover-bg-color` | `light-dark(hsl(var(--gray-10)), hsl(var(--gray-450)))` | hover |
+| `--ep-table-header-bg-color` | `var(--interface-level)` | — |
+| `--ep-table-row-hover-bg-color` | `color-mix(in oklab, var(--primary-color) 15%, var(--interface-level))` | hover |
 | `--ep-table-row-selected-bg-color` | `var(--primary-color)` | selected |
-| `--ep-table-row-stripe-bg-color` | `var(--interface-foreground)` | — |
+| `--ep-table-row-stripe-bg-color` | `var(--interface-level--accent)` | — |
+| `--ep-table-sticky-column-bg-color` | `var(--interface-level)` | — |
+| `--ep-table-sticky-column-end-shadow-bg-image` | `linear-gradient( to left, var(--ep-table-sticky-column-shadow-bg-color), color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%, color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%, transparent )` | — |
+| `--ep-table-sticky-column-shadow-bg-color` | `var(--box-shadow-color)` | — |
+| `--ep-table-sticky-column-start-shadow-bg-image` | `linear-gradient( to right, var(--ep-table-sticky-column-shadow-bg-color), color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%, color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%, transparent )` | — |
 
 ## Component Code
 
 ```vue
 <script setup lang="ts">
-  import { computed, useTemplateRef } from 'vue'
+  import { computed, provide, useTemplateRef } from 'vue'
 
   import type { TableColumn, TableRow } from '../../types'
 
   import EpTableCell from './EpTableCell.vue'
+  import { stickyColumnsKey, useStickyColumns } from './useStickyColumns'
 
   interface Props {
     bordered?: boolean
@@ -342,6 +406,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
     hiddenColumns?: string[]
     selectable?: boolean
     showActionsMenu?: boolean
+    /** Keeps the actions menu in view. Implied by any `sticky: 'end'` column. */
+    stickyActionsMenu?: boolean
     stickyHeader?: boolean
     striped?: boolean
   }
@@ -354,6 +420,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
     hiddenColumns = [],
     selectable = false,
     showActionsMenu = false,
+    stickyActionsMenu = false,
     stickyHeader = false,
     striped = false,
   } = defineProps<Props>()
@@ -370,6 +437,20 @@ defaults on its root class, and a declaration on the element beats an inherited 
   })
 
   const tableContainer = useTemplateRef<HTMLDivElement>('tableContainer')
+  const tableElement = useTemplateRef<HTMLTableElement>('tableElement')
+
+  const { stickyCell, stickyActionsCell } = useStickyColumns({
+    columns: visibleColumns,
+    container: tableContainer,
+    showActionsMenu: () => showActionsMenu,
+    stickyActionsMenu: () => stickyActionsMenu,
+    table: tableElement,
+  })
+
+  // EpTableHead and EpTableSortableHeader are rendered by the consumer, into
+  // the header slots, so they pick this up by injection. A custom header binds
+  // the same helper from the slot props.
+  provide(stickyColumnsKey, { stickyCell, stickyActionsCell })
 
   const classes = computed(() => {
     return {
@@ -419,7 +500,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
       <!-- @slot Table header slot. Use this to define your table headers with columns and sorting. -->
       <slot
         name="thead"
-        v-bind="{ visibleColumns, showActionsMenu }"
+        v-bind="{ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell }"
       />
       <tbody>
         <tr
@@ -431,7 +512,10 @@ defaults on its root class, and a declaration on the element beats an inherited 
             v-for="column in visibleColumns"
             :key="`body-${column.key}`"
           >
-            <td>
+            <td
+              :class="stickyCell(column).class"
+              :style="stickyCell(column).style"
+            >
               <!-- @slot Custom cell content for a specific column. The slot name is dynamically generated as `cell-${column.key}`. -->
               <slot
                 v-if="$slots[`cell-${column.key}`]"
@@ -447,7 +531,8 @@ defaults on its root class, and a declaration on the element beats an inherited 
           </template>
           <td
             v-if="showActionsMenu"
-            class="ep-table__actions-menu"
+            :class="['ep-table__actions-menu', stickyActionsCell().class]"
+            :style="stickyActionsCell().style"
           >
             <!-- @slot Actions menu for each row. Receives the current row data. -->
             <slot
@@ -485,7 +570,7 @@ defaults on its root class, and a declaration on the element beats an inherited 
         <!-- @slot Fixed header slot for when using fixed header mode. Syncs with the main table header. -->
         <slot
           name="thead-fixed"
-          v-bind="{ visibleColumns, showActionsMenu }"
+          v-bind="{ visibleColumns, showActionsMenu, stickyCell, stickyActionsCell }"
         />
       </table>
     </div>
@@ -516,13 +601,11 @@ defaults on its root class, and a declaration on the element beats an inherited 
   --ep-table-body-width: auto;
 
   // Surface
-  --ep-table-header-bg-color: var(--interface-surface);
+  --ep-table-header-bg-color: var(--interface-level);
 
-  // These were previously declared under .dark-theme / .light-theme, which meant
-  // they did not exist at all unless a theme class was applied. As light-dark()
-  // pairs they work off the OS preference too, like every other themed value.
-  --ep-table-row-stripe-bg-color: var(--interface-foreground);
-  --ep-table-row-hover-bg-color: light-dark(hsl(var(--gray-10)), hsl(var(--gray-450)));
+  --ep-table-row-stripe-bg-color: var(--interface-level--accent);
+  // Tinted, so a striped row still shows it is hovered. Opaque, for sticky cells.
+  --ep-table-row-hover-bg-color: color-mix(in oklab, var(--primary-color) 15%, var(--interface-level));
   --ep-table-row-selected-bg-color: var(--primary-color);
   // Was var(--white), which nothing declares — selected rows had no text color.
   --ep-table-row-selected-text-color: var(--text--white);
@@ -555,16 +638,59 @@ defaults on its root class, and a declaration on the element beats an inherited 
   // `ep-table-track-x` keyframes, which the container's scroll timeline drives.
   // It is the scroll distance PLUS ONE PIXEL, to match `animation-range-end`
   // below; see the note there for why the range overshoots the scroll.
-  --ep-table-fixed-offset: 0;
+  --ep-table-fixed-offset: 0rem;
+  // The same tracking without a scroll timeline: how far a sticky column's cell
+  // is pushed back against the pinned header's own offset. Written by
+  // useFixedHeader's fallback, and left at zero wherever the timeline runs.
+  --ep-table-fixed-start-translate-x: 0;
+  --ep-table-fixed-end-translate-x: 0;
   // The pin marker's box. Small but not zero: a zero-area target is unreliable
   // for an IntersectionObserver. Not a design knob.
   --ep-table-pin-sentinel-size: 0.1rem;
+
+  // Sticky columns. Their cells need an opaque background, or the columns
+  // passing beneath show through; a striped row hands its own color down by
+  // reassigning this one.
+  --ep-table-sticky-column-bg-color: var(--interface-level);
+  --ep-table-sticky-column-z-index: 1;
+  --ep-table-sticky-column-border-width: var(--border-width--hairline);
+  --ep-table-sticky-column-border-color: var(--border-color);
+  // The soft shadow the edge casts on what passes beneath it.
+  --ep-table-sticky-column-shadow-width: 2rem;
+  --ep-table-sticky-column-shadow-bg-color: var(--box-shadow-color);
+  // Eased stops, so it falls off the way a blur does.
+  --ep-table-sticky-column-start-shadow-bg-image: linear-gradient(
+    to right,
+    var(--ep-table-sticky-column-shadow-bg-color),
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,
+    transparent
+  );
+  --ep-table-sticky-column-end-shadow-bg-image: linear-gradient(
+    to left,
+    var(--ep-table-sticky-column-shadow-bg-color),
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 55%, transparent) 25%,
+    color-mix(in srgb, var(--ep-table-sticky-column-shadow-bg-color) 20%, transparent) 55%,
+    transparent
+  );
+  // The edge while nothing is hidden beneath the column.
+  --ep-table-sticky-column-rest-border-color: transparent;
+  // Where one sticky column rests, set on each of its cells by EpTable: the
+  // combined width of the sticky columns between it and its edge.
+  --ep-table-sticky-column-offset: 0;
+  // Total width stuck to each side. Measured by EpTable, not a design knob.
+  --ep-table-sticky-start-width: 0;
+  --ep-table-sticky-end-width: 0;
 
   overflow: var(--ep-table-container-overflow);
   width: var(--ep-table-container-width);
   min-width: var(--ep-table-container-min-width);
   height: var(--ep-table-container-height);
   padding: var(--ep-table-container-padding);
+  // Keeps a control reached by keyboard from scrolling to rest underneath a
+  // sticky column.
+  scroll-padding-left: var(--ep-table-sticky-start-width);
+  scroll-padding-right: var(--ep-table-sticky-end-width);
 
   // Names this element's inline scroll as a timeline the pinned header animates
   // against. Declared rather than looked up with `scroll(nearest)`: the pinned
@@ -700,6 +826,97 @@ defaults on its root class, and a declaration on the element beats an inherited 
         position: sticky;
         z-index: var(--ep-table-sticky-z-index);
         top: var(--ep-table-sticky-top);
+
+        // The corner passes over the header and the sticky column alike.
+        &.ep-table__sticky-cell {
+          z-index: calc(var(--ep-table-sticky-z-index) + 1);
+        }
+      }
+    }
+  }
+
+  // A cell of a column that stays in view while the table scrolls sideways.
+  // One class deep, so the row hover and selected colors above still win.
+  &__sticky-cell {
+    position: sticky;
+    z-index: var(--ep-table-sticky-column-z-index);
+    background: var(--ep-table-sticky-column-bg-color);
+    // Collapsed row borders belong to the table and are painted beneath this
+    // cell, whose background would otherwise cover its half of them.
+    background-clip: padding-box;
+
+    &--start {
+      left: var(--ep-table-sticky-column-offset);
+    }
+
+    &--end {
+      right: var(--ep-table-sticky-column-offset);
+    }
+
+    // The line between the sticky columns and what passes under them. Not a
+    // border: a collapsed border stays behind as the cell sticks. The resting
+    // color is a shadow on the cell, and the line itself is laid over it.
+    &--start-edge {
+      box-shadow: inset calc(-1 * var(--ep-table-sticky-column-border-width)) 0 0 var(--ep-table-sticky-column-rest-border-color);
+    }
+
+    &--end-edge {
+      box-shadow: inset var(--ep-table-sticky-column-border-width) 0 0 var(--ep-table-sticky-column-rest-border-color);
+    }
+
+    // The line and its shadow in one box, hanging off the cell over what
+    // scrolls. A gradient rather than a box-shadow, which would also fall
+    // across the sticky column itself.
+    &--start-edge::after,
+    &--end-edge::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--ep-table-sticky-column-shadow-width);
+      box-sizing: border-box;
+      background-clip: padding-box;
+      content: '';
+      pointer-events: none;
+    }
+
+    &--start-edge::after {
+      left: calc(100% - var(--ep-table-sticky-column-border-width));
+      border-left: var(--ep-table-sticky-column-border-width) solid var(--ep-table-sticky-column-border-color);
+      background-image: var(--ep-table-sticky-column-start-shadow-bg-image);
+    }
+
+    &--end-edge::after {
+      right: calc(100% - var(--ep-table-sticky-column-border-width));
+      border-right: var(--ep-table-sticky-column-border-width) solid var(--ep-table-sticky-column-border-color);
+      background-image: var(--ep-table-sticky-column-end-shadow-bg-image);
+    }
+
+    // Drawn only while something is hidden beneath: over the first pixel of the
+    // scroll for the start edge, and the last for the end edge. A table that
+    // does not overflow has an inactive timeline, and stays at rest.
+    // Only the opacity animates. A color in the keyframes is resolved once and
+    // kept, so a `light-dark()` token would hold the old theme's color after
+    // the theme changes.
+    @supports (animation-timeline: --x) {
+      &--start-edge::after,
+      &--end-edge::after {
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-name: ep-table-edge;
+        animation-timeline: --ep-table-scroll-x;
+        animation-timing-function: linear;
+        opacity: 0;
+      }
+
+      &--start-edge::after {
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 1px;
+      }
+
+      &--end-edge::after {
+        animation-direction: reverse;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: calc(100% - 1px) 100%;
       }
     }
   }
@@ -746,10 +963,52 @@ defaults on its root class, and a declaration on the element beats an inherited 
       animation-timeline: --ep-table-scroll-x;
       animation-timing-function: linear;
     }
+
+    // The pinned header does not scroll, it is translated, so `sticky` has
+    // nothing to act on here. A sticky column's cell runs the opposite
+    // translation on the same timeline and holds still.
+    .ep-table__sticky-cell {
+      position: relative;
+      right: auto;
+      left: auto;
+    }
+
+    .ep-table__sticky-cell--start {
+      transform: translateX(var(--ep-table-fixed-start-translate-x));
+    }
+
+    .ep-table__sticky-cell--end {
+      transform: translateX(var(--ep-table-fixed-end-translate-x));
+    }
+
+    @supports (animation-timeline: --x) {
+      .ep-table__sticky-cell {
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ep-table-scroll-x;
+        animation-timing-function: linear;
+      }
+
+      // Ranges match the header's own, overshoot included, so the two
+      // translations cancel at every scroll position.
+      .ep-table__sticky-cell--start {
+        animation-name: ep-table-hold-start;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px);
+      }
+
+      .ep-table__sticky-cell--end {
+        animation-name: ep-table-hold-end;
+        /* stylelint-disable-next-line unit-disallowed-list */
+        animation-range: 0 calc(100% + 1px);
+      }
+    }
   }
 
   &--striped {
     tbody tr:nth-child(even) {
+      --ep-table-sticky-column-bg-color: var(--ep-table-row-stripe-bg-color);
+
       background-color: var(--ep-table-row-stripe-bg-color);
     }
   }
@@ -770,6 +1029,42 @@ defaults on its root class, and a declaration on the element beats an inherited 
   }
 }
 
+// A start column's cell in the pinned header: the header's translation, undone.
+@keyframes ep-table-hold-start {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--ep-table-fixed-offset)));
+  }
+}
+
+// An end column's cell starts a full scroll distance to the left of its own
+// place and arrives there at the far right. The added pixel takes back the one
+// `--ep-table-fixed-offset` carries.
+@keyframes ep-table-hold-end {
+  from {
+    /* stylelint-disable-next-line unit-disallowed-list */
+    transform: translateX(calc(var(--ep-table-fixed-offset) + 1px));
+  }
+
+  to {
+    /* stylelint-disable-next-line unit-disallowed-list */
+    transform: translateX(1px);
+  }
+}
+
+@keyframes ep-table-edge {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 // The pinned header's clipping box, sized over `.ep-table-container`'s
 // scrollport by useFixedHeader. The header is wider than the container whenever
 // the table overflows, and being fixed it is not clipped by the container's own
@@ -778,18 +1073,19 @@ defaults on its root class, and a declaration on the element beats an inherited 
 // from the top of the window. Passing a `scrollElement` other than `window` to
 // useFixedHeader changes when the header pins, not where.
 .ep-table-fixed-viewport {
-  // `clip`, not `hidden`: `hidden` would make this a scroll container, and
-  // though nothing could scroll it by hand, focusing a control in the pinned
-  // header or a `scrollIntoView` would — leaving it permanently offset with
-  // nothing to reset it. Clipping only the inline axis lets a menu opened from
-  // a pinned header still escape downward.
+  // `clip-path`, not `overflow-x: hidden`: `hidden` would make this a scroll
+  // container, and though nothing could scroll it by hand, focusing a control in
+  // the pinned header or a `scrollIntoView` would — leaving it permanently offset
+  // with nothing to reset it. Not `overflow-x: clip` either: Safari then cuts
+  // the last pixel off the translated header, which is its bottom border.
+  // Clipping only the sides lets a menu opened from a pinned header still escape
+  // downward.
   position: fixed;
   z-index: var(--ep-table-fixed-z-index);
   top: var(--ep-table-fixed-top);
   left: 0;
   box-shadow: var(--ep-table-fixed-box-shadow);
-  overflow-x: clip;
-  overflow-y: visible;
+  clip-path: inset(-100vh 0);
 }
 
 ```
