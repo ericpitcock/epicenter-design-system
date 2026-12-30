@@ -137,7 +137,7 @@ export type { EpBadgeProps } from './components/badge/EpBadge';
 export type { EpDividerProps } from './components/divider/EpDivider';
 export type { EpStatusIndicatorProps } from './components/status-indicator/EpStatusIndicator';
 export type { EpItemCountProps } from './components/item-count/EpItemCount';
-export type { EpLoadingStateProps } from './components/loading-state/EpLoadingState';
+export type { EpLoadingStateProps, EpLoadingSurface } from './components/loading-state/EpLoadingState';
 export type { EpContainerProps } from './components/container/EpContainer';
 export type { EpFlexProps } from './components/flexbox/EpFlex';
 export type { EpHeaderProps } from './components/header/EpHeader';

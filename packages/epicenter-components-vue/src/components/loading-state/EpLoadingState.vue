@@ -8,9 +8,17 @@
     message: string
   }
 
+  type LoadingSurface =
+    | 'aurora'
+    | 'halo'
+    | 'ripple'
+    | 'scan'
+
   interface Props {
     /** Message object containing icon and message text to display while loading. */
     message?: LoadingMessage
+    /** Animated full-bleed background shown instead of the default loader. */
+    surface?: LoadingSurface
   }
 
   const {
@@ -18,6 +26,7 @@
       icon: '',
       message: '',
     },
+    surface,
   } = defineProps<Props>()
 
   defineOptions({ name: 'EpLoadingState' })
@@ -38,10 +47,17 @@
 <template>
   <div class="ep-loading">
     <div
+      v-if="surface"
+      class="ep-loading-surface"
+      :class="`ep-loading-surface--${surface}`"
+      aria-hidden="true"
+    />
+    <div
+      v-if="!surface || $slots.loader"
       ref="iconContainer"
       class="ep-loading__icon-container"
     >
-      <!-- @slot Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring. -->
+      <!-- @slot Loader shown above the message, such as an EpLoaderDots. Defaults to a spinning ring, or to nothing when `surface` is set. -->
       <slot name="loader">
         <svg
           width="38"

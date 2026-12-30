@@ -20,6 +20,13 @@ const loaderComponents = {
   Squares: EpLoaderSquares,
 }
 
+const surfaces = [
+  'aurora',
+  'halo',
+  'ripple',
+  'scan',
+]
+
 export default {
   title: 'Components/Loading State',
   component: EpLoadingState,
@@ -29,13 +36,19 @@ export default {
       name: 'Loading',
       control: { type: 'boolean' },
     },
+    surface: {
+      name: 'Surface',
+      options: ['none', ...surfaces],
+      control: { type: 'select' },
+    },
     loader: {
       name: 'Loader',
       options: Object.keys(loaderComponents),
       control: { type: 'radio' },
+      if: { arg: 'surface', eq: 'none' },
     },
     loaderColor: {
-      name: 'Loader Color',
+      name: 'Color',
       options: ['Default', 'Primary'],
       control: { type: 'radio' },
     },
@@ -210,8 +223,12 @@ export const LoadingState = args => {
               v-if="args.loading"
               :class="{ 'ep-loading--primary': args.loaderColor === 'Primary' }"
               :message="message"
+              :surface="args.surface === 'none' ? undefined : args.surface"
             >
-              <template #loader>
+              <template
+                v-if="args.surface === 'none'"
+                #loader
+              >
                 <component :is="loader" />
               </template>
             </ep-loading-state>
@@ -241,7 +258,48 @@ export const LoadingState = args => {
 
 LoadingState.args = {
   loading: true,
+  surface: 'none',
   loader: 'Dots',
   loaderColor: 'Default',
   message: 'Loading data…',
+}
+
+const galleryStyles = {
+  display: 'grid',
+  width: '100%',
+  gap: '2rem',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(36rem, 1fr))',
+}
+
+export const Surfaces = args => ({
+  components: { EpLoadingState },
+  setup() {
+    return { args, galleryStyles, surfaces }
+  },
+  template: `
+    <div :style="galleryStyles">
+      <div
+        v-for="surface in surfaces"
+        :key="surface"
+        style="position: relative; height: 26rem;"
+      >
+        <ep-loading-state
+          :class="{ 'ep-loading--primary': args.loaderColor === 'Primary' }"
+          :message="{ message: args.message || surface }"
+          :surface="surface"
+        />
+      </div>
+    </div>
+  `,
+})
+
+Surfaces.args = {
+  loaderColor: 'Primary',
+  message: '',
+}
+
+Surfaces.argTypes = {
+  loading: { table: { disable: true } },
+  surface: { table: { disable: true } },
+  loader: { table: { disable: true } },
 }

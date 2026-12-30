@@ -1,0 +1,187 @@
+// Full-bleed loading treatments: one element that fills EpLoadingState, painted
+// by its two pseudo-elements. Everything is CSS, so Vue and React share it.
+// Three rules hold for every variant:
+//   - only transform, translate, rotate, scale and opacity animate, so the work
+//     stays on the compositor however large the surface is
+//   - the resting state, with no animation, is a finished picture: that is what
+//     a user who prefers reduced motion sees
+//   - color comes from the two tone properties, never from the variant
+
+// Eased stops. A straight fade to transparent shows its edge on a large area.
+@function soft-stops($color, $reach: 100%) {
+  @return #{$color} 0%,
+    color-mix(in oklab, #{$color} 74%, transparent) #{$reach * 0.25},
+    color-mix(in oklab, #{$color} 36%, transparent) #{$reach * 0.5},
+    color-mix(in oklab, #{$color} 10%, transparent) #{$reach * 0.75},
+    transparent #{$reach};
+}
+
+// A square that still covers the surface when turned.
+@mixin centered-square {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: var(--ep-loading-surface-width);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.ep-loading-surface {
+  --ep-loading-surface-tone-color: color-mix(in oklab, var(--text-color) 60%, transparent);
+  --ep-loading-surface-accent-tone-color: color-mix(in oklab, var(--text-color) 40%, transparent);
+  --ep-loading-surface-opacity: 0.16;
+  --ep-loading-surface-duration: 8s;
+  --ep-loading-surface-size: 1.2rem;
+  --ep-loading-surface-inset: 0;
+  --ep-loading-surface-width: 150cqmax;
+  --ep-loading-surface-bg-color: transparent;
+  --ep-loading-surface-bg-image: none;
+  --ep-loading-surface-accent-bg-image: none;
+
+  position: absolute;
+  z-index: var(--z-index--negative);
+  overflow: hidden;
+  // The pseudo-elements size against the surface with cqmax, so a rotating or
+  // growing square covers it at any aspect ratio.
+  border-radius: inherit;
+  background-color: var(--ep-loading-surface-bg-color);
+  container-type: size;
+  inset: 0;
+  opacity: var(--ep-loading-surface-opacity);
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    position: absolute;
+    animation-duration: var(--ep-loading-surface-duration);
+    animation-iteration-count: infinite;
+    background-image: var(--ep-loading-surface-bg-image);
+    content: '';
+    inset: var(--ep-loading-surface-inset);
+  }
+
+  &::after {
+    background-image: var(--ep-loading-surface-accent-bg-image);
+  }
+
+  // The brand color and its rotated hue, for the surface as for a loader.
+  .ep-loading--primary & {
+    --ep-loading-surface-tone-color: var(--primary-color);
+    --ep-loading-surface-accent-tone-color: var(--accent-color);
+  }
+
+  // Two fields of color drifting past each other.
+  &--aurora {
+    --ep-loading-surface-opacity: 0.28;
+    --ep-loading-surface-duration: 9s;
+    --ep-loading-surface-inset: -30%;
+    --ep-loading-surface-bg-image: radial-gradient(45% 50% at 34% 36%, #{soft-stops(var(--ep-loading-surface-tone-color))});
+    --ep-loading-surface-accent-bg-image: radial-gradient(42% 48% at 68% 64%, #{soft-stops(var(--ep-loading-surface-accent-tone-color))});
+
+    &::before,
+    &::after {
+      animation-direction: alternate;
+      animation-name: ep-loading-surface-drift;
+      animation-timing-function: ease-in-out;
+    }
+
+    &::after {
+      animation-delay: calc(var(--ep-loading-surface-duration) * -0.4);
+      animation-direction: alternate-reverse;
+    }
+  }
+
+  // A glow running around the inside edge; the middle stays clear.
+  &--halo {
+    --ep-loading-surface-opacity: 0.5;
+    --ep-loading-surface-duration: 6s;
+    --ep-loading-surface-size: 5.6rem;
+    --ep-loading-surface-bg-image: conic-gradient(transparent 0%, var(--ep-loading-surface-tone-color) 22%, transparent 48%, var(--ep-loading-surface-accent-tone-color) 74%, transparent 100%);
+
+    mask-image:
+      linear-gradient(to right, #{soft-stops(black, 50%)}),
+      linear-gradient(to left, #{soft-stops(black, 50%)}),
+      linear-gradient(to bottom, #{soft-stops(black, 50%)}),
+      linear-gradient(to top, #{soft-stops(black, 50%)});
+    mask-position: left, right, top, bottom;
+    mask-repeat: no-repeat;
+    mask-size:
+      calc(var(--ep-loading-surface-size) * 2) 100%,
+      calc(var(--ep-loading-surface-size) * 2) 100%,
+      100% calc(var(--ep-loading-surface-size) * 2),
+      100% calc(var(--ep-loading-surface-size) * 2);
+
+    &::before {
+      @include centered-square;
+
+      animation-name: ep-loading-surface-turn;
+      animation-timing-function: linear;
+    }
+  }
+
+  // Rings spreading from the center through a grid of dots.
+  &--ripple {
+    --ep-loading-surface-opacity: 0.45;
+    --ep-loading-surface-duration: 5s;
+    --ep-loading-surface-bg-color: color-mix(in oklab, var(--ep-loading-surface-tone-color) 22%, transparent);
+    --ep-loading-surface-bg-image: radial-gradient(closest-side, transparent 45%, var(--ep-loading-surface-tone-color) 75%, transparent 100%);
+    --ep-loading-surface-accent-bg-image: radial-gradient(closest-side, transparent 45%, var(--ep-loading-surface-accent-tone-color) 75%, transparent 100%);
+
+    mask-image: radial-gradient(circle, black 0.1rem, transparent 0.15rem);
+    mask-position: center;
+    mask-size: var(--ep-loading-surface-size) var(--ep-loading-surface-size);
+
+    &::before,
+    &::after {
+      @include centered-square;
+
+      animation-name: ep-loading-surface-spread;
+      animation-timing-function: linear;
+      scale: 0.5;
+    }
+
+    &::after {
+      animation-delay: calc(var(--ep-loading-surface-duration) * -0.5);
+      scale: 1;
+    }
+  }
+
+  // Fine horizontal lines, lit by a beam passing down them.
+  &--scan {
+    --ep-loading-surface-opacity: 0.32;
+    --ep-loading-surface-duration: 4s;
+    --ep-loading-surface-size: 0.4rem;
+    --ep-loading-surface-bg-color: color-mix(in oklab, var(--ep-loading-surface-tone-color) 18%, transparent);
+    --ep-loading-surface-bg-image: linear-gradient(to bottom, transparent 10%, color-mix(in oklab, var(--ep-loading-surface-accent-tone-color) 35%, transparent) 50%, var(--ep-loading-surface-tone-color) 80%, transparent 90%);
+
+    mask-image: linear-gradient(to bottom, black 0.1rem, transparent 0.1rem);
+    mask-size: 100% var(--ep-loading-surface-size);
+
+    &::before {
+      animation-name: ep-loading-surface-fall;
+      animation-timing-function: linear;
+    }
+  }
+}
+
+@keyframes ep-loading-surface-drift {
+  from { transform: translate(-12%, -8%) scale(0.9); }
+  50% { transform: translate(8%, -4%) scale(1.15); }
+  to { transform: translate(14%, 12%) scale(1); }
+}
+
+@keyframes ep-loading-surface-turn {
+  to { rotate: 1turn; }
+}
+
+@keyframes ep-loading-surface-spread {
+  from { opacity: 0; scale: 0; }
+  25% { opacity: 1; }
+  to { opacity: 0; scale: 1.2; }
+}
+
+@keyframes ep-loading-surface-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
