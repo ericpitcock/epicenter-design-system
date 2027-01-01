@@ -4,16 +4,16 @@ $names: ('interface-level-0', 'interface-level-1', 'interface-level-2', 'interfa
 
 :root {
   --interface-level-0: light-dark(oklch(from var(--neutral-color) 0.945 c h), oklch(from var(--neutral-color) 0.2591 c h));
-  --interface-level-1: light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.29 c h));
+  --interface-level-1: light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.275 c h));
   --interface-level-2: light-dark(oklch(from var(--neutral-color) 1 c h), oklch(from var(--neutral-color) 0.32 c h));
   --interface-level-0--accent: light-dark(oklch(from var(--neutral-color) 0.925 c h), oklch(from var(--neutral-color) 0.239 c h));
-  --interface-level-1--accent: light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.27 c h));
+  --interface-level-1--accent: light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.265 c h));
   --interface-bg: light-dark(var(--interface-level-0), var(--interface-level-0));
   --interface-bg--accent: light-dark(var(--interface-level-0--accent), var(--interface-level-0--accent));
   --interface-surface: light-dark(var(--interface-level-1), var(--interface-level-1));
   --interface-surface--accent: light-dark(var(--interface-level-1--accent), var(--interface-level-1--accent));
   --interface-surface--inverse: light-dark(oklch(from var(--neutral-color) 0.2376 c h), oklch(from var(--neutral-color) 0.9542 c h));
-  --border-color: light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.37 c h));
+  --border-color: light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.35 c h));
   --border-color--lighter: light-dark(oklch(from var(--neutral-color) 0.8 c h), oklch(from var(--neutral-color) 0.44 c h));
   --border-color--disabled: light-dark(oklch(from var(--neutral-color) 0.91 c h), oklch(from var(--neutral-color) 0.34 c h));
   --muted-fill: light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12));

@@ -186,7 +186,7 @@
     },
     {
       "name": "--border-color",
-      "default": "light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.37 c h))",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.86 c h), oklch(from var(--neutral-color) 0.35 c h))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
@@ -1716,13 +1716,13 @@
     },
     {
       "name": "--interface-level-1",
-      "default": "light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.29 c h))",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.975 c h), oklch(from var(--neutral-color) 0.275 c h))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },
     {
       "name": "--interface-level-1--accent",
-      "default": "light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.27 c h))",
+      "default": "light-dark(oklch(from var(--neutral-color) 0.955 c h), oklch(from var(--neutral-color) 0.265 c h))",
       "file": "packages/epicenter-styles/scss/color/_themes.scss",
       "themeAware": true
     },

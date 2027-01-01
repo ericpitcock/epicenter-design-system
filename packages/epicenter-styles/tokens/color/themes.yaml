@@ -14,17 +14,18 @@ interface-level-0:
   dark: oklch(from var(--neutral-color) 0.2591 c h)
   light: oklch(from var(--neutral-color) 0.945 c h)
 interface-level-1:
-  dark: oklch(from var(--neutral-color) 0.29 c h)
+  dark: oklch(from var(--neutral-color) 0.275 c h)
   light: oklch(from var(--neutral-color) 0.975 c h)
 interface-level-2:
   dark: oklch(from var(--neutral-color) 0.32 c h)
   light: oklch(from var(--neutral-color) 1 c h)
-# An accent is 0.02 darker than its level: stripes and hovers.
+# An accent is 0.02 darker than its level: stripes and hovers. Level 1 in dark is
+# only 0.01 darker, so table stripes stay quiet.
 interface-level-0--accent:
   dark: oklch(from var(--neutral-color) 0.239 c h)
   light: oklch(from var(--neutral-color) 0.925 c h)
 interface-level-1--accent:
-  dark: oklch(from var(--neutral-color) 0.27 c h)
+  dark: oklch(from var(--neutral-color) 0.265 c h)
   light: oklch(from var(--neutral-color) 0.955 c h)
 
 # The page and the surfaces on it, by name. --interface-foreground and
@@ -47,7 +48,7 @@ interface-surface--inverse:
 
 # Borders
 border-color:
-  dark: oklch(from var(--neutral-color) 0.37 c h)
+  dark: oklch(from var(--neutral-color) 0.35 c h)
   light: oklch(from var(--neutral-color) 0.86 c h)
 # Stronger than --border-color: lighter in dark, darker in light.
 border-color--lighter:
